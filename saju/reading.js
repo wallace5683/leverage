@@ -47,7 +47,7 @@
   function isPa(x, y) { if (x % 2 === y % 2) return false; var e = x % 2 ? y : x, o = x % 2 ? x : y; return (e + 9) % 12 === o; }
   function natalRel(c) {
     var cols = [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; });
-    var zl = cols.map(function (x) { return x[1].z; }), out = { list: [], bonus: [0, 0, 0, 0, 0], formed: [], shift: [] };
+    var zl = cols.map(function (x) { return x[1].z; }), out = { list: [], bonus: [0, 0, 0, 0, 0], formed: [], shift: [], gchong: [] };
     function has(z) { return zl.indexOf(z) >= 0; }
     SAMHAP.forEach(function (h) {
       var n = h.slice(0, 3).filter(has).length;
@@ -70,6 +70,12 @@
       if ((a.z === 0 && b.z === 3) || (a.z === 3 && b.z === 0)) out.list.push('子卯 형(' + pos + '): 예의와 감정이 부딪치기 쉽습니다.');
       if (a.z === b.z && [4, 6, 9, 11].indexOf(a.z) >= 0) out.list.push(zs(a.z) + zs(b.z) + ' 자형(' + pos + '): 같은 기운이 겹쳐 스스로를 볶기 쉽습니다.');
       var dg = Math.abs(a.g - b.g);
+      if (dg === 6) {
+        var atk = (el(a.g) + 2) % 5 === el(b.g) ? a : b, vic = atk === a ? b : a;
+        out.gchong.push({ atk: atk.g, vic: vic.g, pos: pos });
+        out.bonus[el(vic.g)] -= 0.3;
+        out.list.push(GAN[Math.min(a.g, b.g)] + GAN[Math.max(a.g, b.g)] + ' 충(天干沖, ' + pos + '): ' + GAN[atk.g] + '木火土金水'[el(atk.g)] + pp(E_KO[el(atk.g)], '이', '가') + ' ' + GAN[vic.g] + '木火土金水'[el(vic.g)] + pp(E_KO[el(vic.g)], '을', '를') + ' 극충(剋沖)하여 두 천간의 작용이 서로 부딪칩니다.');
+      }
       if (dg === 5) {
         var e = GANHAP_E[Math.min(a.g, b.g)], dayIn = cols[i][0] === '일' || cols[j][0] === '일';
         var hwa = !dayIn && (ZHI_E[c.month.z] === e || out.formed.some(function (f) { return f.e === e; }));
@@ -271,6 +277,15 @@
         }
       });
     });
+    a.rel.gchong.forEach(function (q) {
+      var ae = el(q.atk), ve = el(q.vic), rv = a.role[grp(c.dayGan, ve)], nmC = GAN[Math.min(q.atk, q.vic)] + GAN[Math.max(q.atk, q.vic)] + '충';
+      [['세운', o.se], ['대운', o.dae], ['일운', il]].forEach(function (x) {
+        var p = x[1]; if (!p || rv === 0) return;
+        var e = el(p.g);
+        if (e === ve) (rv > 0 ? good : bad).unshift({ t: x[0] + ' ' + GAN[p.g] + ' · 원국 ' + nmC + ' 반극(反剋)', txt: x[0] + '의 ' + GAN[p.g] + pp(GK[p.g], '이', '가') + ' 원국 ' + GAN[q.vic] + pp(GK[q.vic], '을', '를') + ' 도와 ' + GAN[q.atk] + pp(GK[q.atk], '을', '를') + ' 되받아칩니다. ' + (rv > 0 ? '눌려 있던 희용의 글자가 힘을 되찾으니, 그동안 막혀 있던 일을 이때 다시 꺼내십시오.' : '눌려 있던 기신 쪽 글자가 살아나니, 그 십성의 일은 무리하지 마십시오.') });
+        else if (e === ae) (rv > 0 ? bad : good).unshift({ t: x[0] + ' ' + GAN[p.g] + ' · 원국 ' + nmC + ' 가중', txt: x[0] + '의 ' + GAN[p.g] + pp(GK[p.g], '이', '가') + ' 원국 ' + GAN[q.atk] + pp(GK[q.atk], '을', '를') + ' 거들어 ' + GAN[q.vic] + pp(GK[q.vic], '을', '를') + ' 더 세게 칩니다. ' + (rv > 0 ? '희용의 글자가 다치기 쉬우니 그 십성의 일은 지키는 쪽으로 운용하십시오.' : '기신 쪽 글자를 한 번 더 눌러 주니 오히려 부담이 덜어집니다.') });
+      });
+    });
     // 원국의 국을 풀어 주는 충은 좋은 기운에 이미 적었으니 일반 충 문구는 뺍니다
     good.forEach(function (g) { var m = g.t.match(/^일운 (.)(.)충으로/); if (m) rel = rel.filter(function (r) { return r.indexOf(m[1] + m[2] + '충: ') !== 0 || r.indexOf('자리의') < 0; }); });
     if (c.kong && c.kong.indexOf(il.gz[1]) >= 0) rel.push('공망(' + c.kong + '): 오늘 지지가 공망이라 기대만큼 결과가 차지 않기 쉽습니다. 큰 결정은 미루고 준비와 점검에 쓰세요.');
@@ -456,10 +471,14 @@
     lack.forEach(function (i) { o1.push(EN2(i) + pp(E_KO[i], '이', '가') + ' 불급(不及)합니다. ' + EH[i] + pp(E_KO[i], '은', '는') + ' ' + EM[i][1] + '의 기운을 주관하는데, 불급하면 ' + EM[i][3] + '. 보완: ' + EM_FIX[i][1] + '.'); });
     if (!over.length && !lack.length) o1.push('어느 오행도 태과하거나 불급하지 않아 오행이 고르게 유통되는 구조입니다.');
     a.rel.list.forEach(function (t) { o1.push(t); });
+    a.rel.gchong.forEach(function (q) {
+      var ae = el(q.atk), ve = el(q.vic), rv = a.role[grp(dg, ve)], win = a.es[ve] > a.es[ae] * 1.2;
+      o1.push('천간충의 승패: ' + (win ? '원국에서 ' + EH[ve] + ' 세력이 더 커서 ' + GAN[q.vic] + pp(GK[q.vic], '이', '가') + ' 충을 버텨 냅니다(反剋). ' : GAN[q.atk] + pp(GK[q.atk], '이', '가') + ' 이겨 ' + GAN[q.vic] + pp(GK[q.vic], '이', '가') + ' 손상됩니다. ') + (rv > 0 ? GAN[q.vic] + pp(GK[q.vic], '은', '는') + ' 희용 쪽 글자이므로, 운에서 같은 ' + EH[ve] + pp(E_KO[ve], '이', '가') + ' 더해져 ' + GAN[q.atk] + pp(GK[q.atk], '을', '를') + ' 이기는 해에 막힌 일이 풀리고, ' + EH[ae] + pp(E_KO[ae], '이', '가') + ' 더해지는 해에는 손상이 커집니다.' : rv < 0 ? GAN[q.vic] + pp(GK[q.vic], '은', '는') + ' 기신 쪽 글자이므로 이 충은 오히려 기신을 눌러 주는 작용을 합니다. 운에서 ' + EH[ve] + pp(E_KO[ve], '이', '가') + ' 더해져 충을 되받아칠 때를 조심하십시오.' : '운에서 어느 쪽이 더해지느냐에 따라 두 천간이 맡은 십성의 일이 번갈아 흔들립니다.'));
+    });
     var stemCols = [['년간', c.year], ['월간', c.month], ['일간', c.day], ['시간', c.time]].filter(function (x) { return x[1]; }), sg = [];
     for (var si = 0; si + 1 < stemCols.length; si++) {
       var p1 = stemCols[si], p2 = stemCols[si + 1], e1 = el(p1[1].g), e2 = el(p2[1].g);
-      if (Math.abs(p1[1].g - p2[1].g) === 5) continue;
+      if (Math.abs(p1[1].g - p2[1].g) === 5 || Math.abs(p1[1].g - p2[1].g) === 6) continue;
       if ((e1 + 1) % 5 === e2) sg.push(p1[0] + ' ' + GAN[p1[1].g] + pp(GK[p1[1].g], '이', '가') + ' ' + p2[0] + ' ' + GAN[p2[1].g] + pp(GK[p2[1].g], '을', '를') + ' 생(生)');
       else if ((e2 + 1) % 5 === e1) sg.push(p2[0] + ' ' + GAN[p2[1].g] + pp(GK[p2[1].g], '이', '가') + ' ' + p1[0] + ' ' + GAN[p1[1].g] + pp(GK[p1[1].g], '을', '를') + ' 생(生)');
       else if ((e1 + 2) % 5 === e2) sg.push(p1[0] + ' ' + GAN[p1[1].g] + pp(GK[p1[1].g], '이', '가') + ' ' + p2[0] + ' ' + GAN[p2[1].g] + pp(GK[p2[1].g], '을', '를') + ' 극(剋)');
