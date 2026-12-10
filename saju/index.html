@@ -82,7 +82,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .natal{margin-top:20px}.natal ul{margin:4px 0;padding-left:20px}.natal li{margin:3px 0}
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
 .dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:light-dark(#f6e2df,#47221d);color:light-dark(#a3352b,#ffb3a8)}.adv.g i{background:light-dark(#e3f0e6,#1f3a2b)!important;color:light-dark(#1f6b3a,#9fd8b4)!important}#dayp li,.natal li{margin:6px 0;line-height:1.65}
-.story{margin:12px 0 4px;font-size:16px;line-height:1.85}.story p{margin:0 0 12px}
+.story{margin:14px 0 4px;font-size:16px;line-height:1.8;max-width:46em;word-break:keep-all;overflow-wrap:anywhere}.story section{margin:0 0 18px}.story h5{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--ink)}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
 .secs{margin-top:12px;border-top:1px solid var(--line)}.secs section{padding:2px 0 6px}
 @media(max-width:760px){.ov{grid-template-columns:minmax(0,1fr)}}
@@ -195,6 +195,8 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
+const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let cur='',n=0;for(const x of ss){if(cur&&(n>=2||cur.length+x.length>80)){out.push(cur);cur='';n=0}cur+=(cur?' ':'')+x;n++}if(cur)out.push(cur);return out};
+const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const now=new Date();
@@ -273,7 +275,7 @@ function renderDay(){
  const ys=r.yStem;
  h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>총운</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
    <p class="sub2"><span class="nw">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span> · <span class="nw">오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span></p></div></div>
-  <div class="story">${r.story.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  ${storyH(r.story)}
   <details class="more"><summary>자세한 근거 · 운별 십신과 희기</summary>
   <div class="scroll"><table class="un4"><thead><tr><th>구분</th><th>간지</th><th>십신</th><th><span class="lg">일간 12운성</span><span class="sh">일간</span></th><th><span class="lg">용신 ${ys} 12운성</span><span class="sh">용신${ys}</span></th><th>희기</th></tr></thead><tbody>
   ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
@@ -304,7 +306,7 @@ function renderNatal(){
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
-  <div class="story">${n.story.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  ${storyH(n.story)}
   <details class="more"><summary>자세한 근거 · 오행·성정·격국·진로</summary>
   <div class="secs">
   ${sec('1. 원국 오행과 조후(調候)',n.balance)}
