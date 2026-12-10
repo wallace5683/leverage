@@ -1183,5 +1183,5 @@
     return { pct: pct, hi: hi, lo: lo, txt: txt };
   }
   var E_EN = ['wood', 'fire', 'earth', 'metal', 'water'];
-  return { glossary: glossary, period: period, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
+  return { pv: pval, glossary: glossary, period: period, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
 });

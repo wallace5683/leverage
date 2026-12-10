@@ -108,7 +108,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 @keyframes rxGlow{0%,100%{box-shadow:0 0 0 2px var(--wood)}50%{box-shadow:0 0 0 2px var(--wood),0 0 12px 3px light-dark(rgba(31,122,77,.55),rgba(95,207,147,.6))}}
 @media (prefers-reduced-motion:reduce){#out .rc.rx-chong,#out .rc.rx-hap{animation:none}}
 .unw .pillars.un .ch{background:light-dark(#f3efe6,#26262b)}
-.rgt{min-width:0}.unw{margin-top:12px}
+.rgt{min-width:0}.dae.lst div.sel{border-color:var(--seal);border-style:solid;box-shadow:inset 0 0 0 1px var(--seal)}.dae.lst div{cursor:pointer}.dae.lst .yc.g{background:light-dark(#e3f2e9,#1c3326)}.dae.lst .yc.b{background:light-dark(#fae5e0,#3d201b)}.unw{margin-top:12px}
 .dae div[data-i]{cursor:pointer}.dae div.sel{border-color:var(--ink,currentColor);border-style:dashed}.dae div.now.sel{border-style:solid}
 .daep{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.daep .dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.daep h4{margin:0;font-size:16px;word-break:keep-all}.dp10 h4{margin:18px 0 0;font-size:18px}.dp10 .story{margin-top:8px}.daep .head{margin:8px 0 0;word-break:keep-all}
 .yr.dy .yb{border:0;font:inherit;color:inherit;cursor:pointer}.yr.dy .yb.on{box-shadow:inset 0 0 0 2px var(--seal)}
@@ -290,7 +290,7 @@ function compute(p){
  <p class="kp"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</button>${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p></div>
  <div class="rgt"><div class="daew"><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map((d,i)=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
-  return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p><div id="daep" class="daep"></div>`;
+  return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><div class="daew"><div class="note" style="margin:8px 0 6px" id="serh">세운</div><div class="dae lst" id="ser"></div></div><div class="daew"><div class="note" style="margin:8px 0 6px" id="wolh">월운</div><div class="dae lst" id="wolr"></div></div><div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p><div id="daep" class="daep"></div>`;
  renderUn();
  const n=document.querySelector('#dae .now'); if(n) n.parentNode.scrollLeft=n.offsetLeft-n.parentNode.offsetLeft-80;
 }
@@ -307,6 +307,15 @@ function renderUn(){
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}`;
  const di=daeIdx(y,m,d);
  document.querySelectorAll('#dae > div').forEach((e,i)=>e.classList.toggle('sel',i===di));
+ const card=(k,v,lab,p,on,cls,pl)=>`<div class="${cls||''}${on?' sel':''}" data-k="${k}" data-v="${v}" role="button" tabindex="0" aria-label="${pl} ${p.gz} 보기"><small>${lab}</small><span class="hz"><span class="rc ${p.ge}" data-s="l" data-p="${pl} ${p.gz}의" data-t="g" data-v="${p.g}">${p.gz[0]}</span><span class="rc ${p.ze}" data-s="l" data-p="${pl} ${p.gz}의" data-t="z" data-v="${p.z}">${p.gz[1]}</span></span><small>${p.tg}<br>${p.tz}</small></div>`;
+ const y0=di>=0?chart.daYun[di].y:y-(y%10),yrs=[];for(let k=0;k<10;k++){const Y=y0+k,q=C.day(Y,7,1,chart),sv=(0.35*(q.dae?RD.pv(A,q.dae):0)+0.3*RD.pv(A,q.se))/0.65;yrs.push({Y,p:q.se,c:sv>0.15?'g':sv<-0.15?'b':'n'})}
+ const seY=o.se.gz,curY=yrs.find(x=>x.p.gz===seY)?yrs.find(x=>x.p.gz===seY).Y:y;
+ $('serh').textContent=`세운 · ${y0}~${y0+9}년 (색은 그 해의 흐름: 초록 좋음, 빨강 쉬어 감)`;
+ $('ser').innerHTML=yrs.map(x=>card('y',x.Y,x.Y+'년',x.p,x.Y===curY,'yc '+x.c,x.Y+'년 세운')).join('');
+ const ms=[];for(let k=1;k<=12;k++)ms.push({M:k,p:C.day(y,k,15,chart).wol});
+ $('wolh').textContent=`월운 · ${y}년 (각 달 절입 뒤 기준)`;
+ $('wolr').innerHTML=ms.map(x=>card('m',x.M,x.M+'월',x.p,x.p.gz===o.wol.gz&&(x.M===m||ms.filter(z=>z.p.gz===o.wol.gz).length===1),'',y+'년 '+x.M+'월 월운')).join('');
+ ['ser','wolr'].forEach(id=>{const b=$(id),s0=b.querySelector('.sel');if(s0)b.scrollLeft=s0.offsetLeft-b.offsetLeft-b.clientWidth/2+s0.offsetWidth/2});
  const box=$('daep');
  if(di<0){box.innerHTML=`<p class="note">${y}년 ${m}월 ${d}일은 대운이 시작되기 전이라 월주가 바탕이 됩니다.</p>`;return}
  const dy=chart.daYun[di],ys=[];for(let k=0;k<10;k++){const Y=dy.y+k;ys.push({y:Y,p:C.day(Y,7,1,chart).se})}
@@ -314,8 +323,6 @@ function renderUn(){
  const t=new Date(),isNow=daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===di;
  box.innerHTML=`<div class="dph"><h4>${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 · 대운 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h4>${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<button type="button" id="dnow">오늘로 돌아가기</button>'}</div>
   <p class="head">${esc(r.head)}</p>
-  <div class="yr dy">${r.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></button>`).join('')}</div>
-  <p class="tll"><span><i class="sw g"></i>좋은 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>쉬어 갈 해</span><span>해를 누르면 그 해로 이동합니다</span></p>
   <div class="dp10"><h4>대운 10년 풀이</h4>${storyH(r.story)}</div>`;
 }
 function goDate(y,m,d){const dm=new Date(y,m,0).getDate();sel={y,m,d:Math.min(d,dm)};cur={y,m};renderCal();renderSide()}
@@ -494,9 +501,9 @@ function rxPick(el){
   if(o===el||(src!=='n'&&o.dataset.s!=='n'))return;
   const r=rxRel(t,v,+o.dataset.v);if(!r)return;
   o.classList.add('rx-'+r[0]);
-  if(o.dataset.s!=='d')out.push(`${rxName(o)} ${CH[+o.dataset.v]} · ${[v,+o.dataset.v].sort((x,y)=>x-y).map(i=>CH[i]).join('')} ${r[1]}`);
+  if(o.dataset.s!=='d'&&o.dataset.s!=='l')out.push(`${rxName(o)} ${CH[+o.dataset.v]} · ${[v,+o.dataset.v].sort((x,y)=>x-y).map(i=>CH[i]).join('')} ${r[1]}`);
  });
- $('rxl').textContent=rxName(el)+' '+CH[v]+' 기준: '+(out.length?out.join(', '):'원국'+(src==='n'?'·운 기둥':'')+'에서 크게 반응하는 글자가 없습니다')+(src==='n'?'. 대운 목록에서 반응하는 글자도 함께 표시했습니다.':'.');
+ $('rxl').textContent=rxName(el)+' '+CH[v]+' 기준: '+(out.length?out.join(', '):'원국'+(src==='n'?'·운 기둥':'')+'에서 크게 반응하는 글자가 없습니다')+(src==='n'?'. 대운·세운·월운 목록에서 반응하는 글자도 함께 표시했습니다.':'.');
 }
 // 배지를 누르면 쉬운 용어 풀이(떠 있는 말풍선이라 화면이 밀리지 않습니다)
 function tipHide(){const t=$('tip');if(t){t.hidden=true;document.querySelectorAll('.tp[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'))}}
@@ -509,10 +516,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('.tp');if(b){e.st
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
 addEventListener('resize',tipHide);
 $('out').addEventListener('click',e=>{const dc=e.target.closest('#dae > div');if(dc){e.stopPropagation();rxClear();pickDae(+dc.dataset.i);return}
+ const lc=e.target.closest('.lst > div');if(lc){e.stopPropagation();rxClear();if(lc.dataset.k==='y')goDate(+lc.dataset.v,sel.m,sel.d);else goDate(sel.y,+lc.dataset.v,sel.d);return}
  const yb=e.target.closest('#daep .yb');if(yb){goDate(+yb.dataset.y,sel.m,sel.d);return}
  if(e.target.closest('#dnow')){const t=new Date();goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
  const r=e.target.closest('.rc');if(r){e.stopPropagation();rxPick(r)}});
 $('out').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const dc=e.target.closest('#dae > div');if(dc){e.preventDefault();pickDae(+dc.dataset.i);return}
+ const lc=e.target.closest('.lst > div');if(lc){e.preventDefault();if(lc.dataset.k==='y')goDate(+lc.dataset.v,sel.m,sel.d);else goDate(sel.y,+lc.dataset.v,sel.d);return}
  const r=e.target.closest('.rc');if(r){e.preventDefault();rxPick(r)}});
 document.addEventListener('click',e=>{if(!e.target.closest('#out .rc'))rxClear()});
 $('tu').addEventListener('change',()=>{$('bt').disabled=$('tu').checked});
