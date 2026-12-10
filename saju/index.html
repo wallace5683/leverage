@@ -263,7 +263,7 @@ function renderDay(){
   ${r.bad.length?`<h4>조심할 기운, 이렇게 대처하세요</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
   ${!r.good.length&&!r.bad.length?'<p>크게 치우친 기운이 없는 날입니다. 하던 일을 차분히 이어 가세요.</p>':''}
   ${r.rel.length?`<h4>합·충·공망</h4><ul>${r.rel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
-  <p class="note">원국 분석과 같은 기준입니다. 궁통보감 조후 용신, 지장간과 계절 온도, 원국 삼합·방합을 깨거나 완성하는지, 자평진전 격국의 반기는·꺼리는 십신을 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 매긴 규칙 기반 해설입니다. 참고로만 써 주세요.</p>`;
+  <p class="note">원국 분석과 같은 기준입니다. 궁통보감 조후 용신, 원국에 넘치는 오행(병), 지장간과 계절 온도, 원국 삼합·방합을 깨거나 완성하는지, 자평진전 격국의 반기는·꺼리는 십신을 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 매긴 규칙 기반 해설입니다. 참고로만 써 주세요.</p>`;
  $('dayp').innerHTML=h;
 }
 function renderNatal(){
@@ -275,7 +275,7 @@ function renderNatal(){
  const sec=(title,arr)=>`<section><h4>${title}</h4>${arr.map(x=>`<p>${esc(x)}</p>`).join('')}</section>`;
  box.innerHTML=`<h3>원국 분석</h3>
   <div class="ov"><div>
-   <p style="margin:0"><span class="pill">${A.gyeok}</span><span class="pill">${A.mode} 용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span><span class="pill">기신 ${G[A.gi]}(${A.giE})</span></p>
+   <p style="margin:0"><span class="pill">${A.gyeok}</span><span class="pill">${A.mode} 용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span>${A.gi>=0?`<span class="pill">기신 ${G[A.gi]}(${A.giE})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">병 ${G[g]}(${A.bingE[i]})</span>`).join('')}</p>
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>

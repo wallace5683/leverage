@@ -112,13 +112,24 @@
     var extra = JT.split('').slice(2).map(function (ch) { return grp(dg, el(GAN.indexOf(ch))); });
     var auto = { yong: yong, mode: mode };
     if (ov != null && ov !== '') { yong = grp(dg, +ov); hee = (yong + 4) % 5; mode = '직접 지정'; why = '직접 정한 용신입니다'; extra = []; }
-    // 기신: 용신(안 되면 희신)을 극하는 오행 중 조후표에 없는 것
-    var listed = [yong, hee].concat(extra), gi = (yong + 3) % 5;
-    if (listed.indexOf(gi) >= 0) gi = listed.indexOf((hee + 3) % 5) < 0 ? (hee + 3) % 5 : [0, 1, 2, 3, 4].filter(function (g) { return listed.indexOf(g) < 0; })[0];
-    var gu = (gi + 4) % 5;
-    var role = [0, 0, 0, 0, 0]; role[gi] = -1; if (listed.indexOf(gu) < 0) role[gu] = -0.5;
+    // 병약(病藥): 합국까지 쳐서 원국의 30% 이상을 차지하는 오행이 조후표에 없으면 병으로 봅니다
+    var listed = [yong, hee].concat(extra), bing = [];
+    gs.forEach(function (v, g) { if (v / total >= 0.3 && listed.indexOf(g) < 0) bing.push(g); });
+    // 기신: 용신을 극하는 오행. 그것이 조후표에 있으면 계절의 적(겨울 수, 여름 화), 그다음 병, 그다음 희신을 극하는 오행 순
+    var cold = grp(dg, 4), hot = grp(dg, 1), gi = (yong + 3) % 5;
+    if (listed.indexOf(gi) >= 0) {
+      var cand = [season === 'winter' ? cold : season === 'summer' ? hot : -1, (hee + 3) % 5].filter(function (g) { return g >= 0 && listed.indexOf(g) < 0 && bing.indexOf(g) < 0 && !(season === 'winter' && g === hot) && !(season === 'summer' && g === cold); });
+      gi = cand.length ? cand[0] : -1;
+    }
+    if (bing.indexOf(gi) >= 0) gi = -1;
+    var role = [0, 0, 0, 0, 0];
+    if (gi >= 0) { role[gi] = -1; var gu = (gi + 4) % 5; if (listed.indexOf(gu) < 0) role[gu] = -0.5; }
     extra.forEach(function (g) { if (g !== gi) role[g] = Math.max(role[g], 0.3); });
     role[hee] = 0.6; role[yong] = 1;
+    // 병을 낳는 오행도 조금 꺼립니다. 단 토가 금을 낳는 경우는 젖은 흙(辰丑)만 금을 낳으므로(조토불생금) 지지에서 따로 봅니다
+    var wetMetal = false;
+    bing.forEach(function (g) { role[g] = -1; var f = (g + 4) % 5; if ((dE + g) % 5 === 3) { wetMetal = role[f] === 0; return; } if (role[f] === 0) role[f] = -0.3; });
+    var badset = (gi >= 0 ? [gi] : []).concat(bing);
     // 자평진전 격국: 록·양인 먼저, 다음은 월지 장간 중 천간에 드러난 것(정기→중기→여기), 없으면 정기
     var gyeok;
     if (LOK[dg] === mz) gyeok = '건록격';
@@ -135,14 +146,14 @@
     return {
       es: es, total: total, ratio: ratio, strong: strong, gs: gs,
       yong: yong, hee: hee, gi: gi, gu: gu, role: role, why: why, mode: mode, season: season, rel: rel, auto: auto, dg: dg,
-      yongE: E_KO[(dE + yong) % 5], heeE: E_KO[(dE + hee) % 5], giE: E_KO[(dE + gi) % 5],
+      yongE: E_KO[(dE + yong) % 5], heeE: E_KO[(dE + hee) % 5], giE: gi >= 0 ? E_KO[(dE + gi) % 5] : '', bing: bing, bingE: bing.map(function (g) { return E_KO[(dE + g) % 5]; }), badset: badset, wetMetal: wetMetal,
       gyeok: gyeok, gy: GYEOK[gyeok], dayE: E_KO[dE], GR: GROUP
     };
   }
 
   function val(a, t) {
     var g = groupOf(t), v = a.role[g], k = 0.3;
-    if (a.gy.good.indexOf(t) >= 0 && g !== a.gi) v += k;
+    if (a.gy.good.indexOf(t) >= 0 && a.badset.indexOf(g) < 0) v += k;
     if (a.gy.bad.indexOf(t) >= 0 && g !== a.yong && g !== a.hee) v -= k;
     return v;
   }
@@ -153,6 +164,7 @@
     var h = HIDE[p.z].split(''), v = 0;
     h.forEach(function (ch, i) { var t = TG[grp(a.dg, el(GAN.indexOf(ch)))][(a.dg % 2) === (GAN.indexOf(ch) % 2) ? 0 : 1]; v += HR[h.length][i] * (i === 0 ? val(a, t) : a.role[groupOf(t)]); });
     v += (a.season && WARM[a.season][p.z]) || 0;
+    if (a.wetMetal && (p.z === 1 || p.z === 4)) v -= 0.3;
     a.rel.formed.forEach(function (f) { if (!f.m.some(function (m) { return Math.abs(m - p.z) === 6; })) return; var k = f.full ? 0.5 : 0.3; v += a.role[grp(a.dg, f.e)] < 0 ? k : a.role[grp(a.dg, f.e)] > 0 ? -k : 0; });
     return v;
   }
@@ -201,8 +213,10 @@
     });
     var yE = (el(a.dg) + a.yong) % 5;
     if (E_EN[yE] === il.ge || E_EN[yE] === il.ze) good.unshift({ t: '용신 ' + E_KO[yE], txt: '오늘 일진에 용신 ' + E_KO[yE] + pp(E_KO[yE], '이', '가') + ' 들어옵니다. 미뤄 둔 중요한 일을 오늘 꺼내 보세요.' });
-    var gE = (el(a.dg) + a.gi) % 5;
-    if (E_EN[gE] === il.ge || E_EN[gE] === il.ze) bad.unshift({ t: '기신 ' + E_KO[gE], txt: '오늘 일진에 기신 ' + E_KO[gE] + pp(E_KO[gE], '이', '가') + ' 들어옵니다. 용신 ' + E_KO[yE] + '의 행동(' + YONG_ADV[yE].split('.')[0] + ')으로 균형을 맞춰 보세요.' });
+    a.badset.forEach(function (g) {
+      var gE = (el(a.dg) + g) % 5, isB = a.bing.indexOf(g) >= 0, nm = isB ? '넘치는 ' + E_KO[gE] + '(병)' : '기신 ' + E_KO[gE];
+      if (E_EN[gE] === il.ge || E_EN[gE] === il.ze) bad.unshift({ t: nm, txt: '오늘 일진에 ' + nm + pp(E_KO[gE], '이', '가') + ' 더해집니다. ' + (isB ? '이미 넘치는 기운이 더 쌓이는 날이라, ' + EM_FIX[gE][0] + '.' : '용신을 누르는 기운이라, 용신 ' + E_KO[yE] + '의 행동(' + YONG_ADV[yE].split('.')[0] + ')으로 균형을 맞춰 보세요.') });
+    });
     var stage = '일간이 오늘 지지에서 ' + il.stage + '에 놓여 ' + STAGE_TXT[il.stage] + '입니다.';
     // 합충: 원국 + 운
     var rel = [];
@@ -310,7 +324,8 @@
   function natal(a, c, now) {
     var dg = c.dayGan, d = DM[dg], dE = el(dg), T = a.total, pct = a.es.map(function (v) { return v / T; });
     var gp = a.gs.map(function (v) { return v / T; });
-    var out = {}, yE = (dE + a.yong) % 5, hE = (dE + a.hee) % 5, gE = (dE + a.gi) % 5;
+    var out = {}, yE = (dE + a.yong) % 5, hE = (dE + a.hee) % 5, gE = a.gi >= 0 ? (dE + a.gi) % 5 : -1, bE = a.bing.map(function (g) { return (dE + g) % 5; });
+    var badTxt = (gE >= 0 ? '기신 ' + E_KO[gE] + pp(E_KO[gE], '은', '는') + ' 용신과 희신을 누르는 기운' : '') + (gE >= 0 && bE.length ? ', ' : '') + (bE.length ? bE.map(function (e) { return E_KO[e]; }).join('·') + pp(E_KO[bE[bE.length - 1]], '은', '는') + ' 원국에 이미 넘쳐 병이 된 기운(병약론)이라 더 들어오면 기신처럼 부담' : '');
     // 1. 오행 균형
     var over = [], lack = [], o1 = [];
     pct.forEach(function (v, i) { if (v >= 0.3) over.push(i); else if (v < 0.08) lack.push(i); });
@@ -320,9 +335,9 @@
     if (!over.length && !lack.length) o1.push('어느 한 기운이 크게 넘치거나 빠지지 않아 비교적 고르게 짜인 사주입니다.');
     if (a.rel.list.length) o1.push('원국 안의 합·충·형: ' + a.rel.list.join(' '));
     o1.push('자평진전은 태어난 달의 기운으로 그릇의 모양(격국)을 정합니다. 이 사주는 ' + a.gyeok + '입니다. ' + a.gy.txt);
-    if (a.mode === '조후') o1.push('용신은 궁통보감의 조후로 정했습니다. 사주를 하나의 정원이라 보면, 꽃이 피려면 그 계절에 맞는 온도와 물이 먼저 맞아야 하는 것과 같습니다. ' + a.why + '. 용신 ' + E_KO[yE] + pp(E_KO[yE], '은', '는') + ' 이 사주의 약이고, 희신 ' + E_KO[hE] + pp(E_KO[hE], '은', '는') + ' 그 약을 돕는 기운, 기신 ' + E_KO[gE] + pp(E_KO[gE], '은', '는') + ' 용신을 꺼 버리는 기운입니다.' + (a.season === 'winter' ? ' 겨울 태생이라 지지에서는 巳午未처럼 따뜻한 글자와 戌未 같은 마른 흙이 반갑고, 亥子丑 같은 찬 글자는 부담입니다.' : a.season === 'summer' ? ' 여름 태생이라 지지에서는 亥子丑처럼 차가운 글자와 辰 같은 젖은 흙이 반갑고, 巳午未 같은 뜨거운 글자는 부담입니다.' : ''));
-    else o1.push('용신은 직접 정한 ' + E_KO[yE] + pp(E_KO[yE], '을', '를') + ' 따릅니다. 희신은 ' + E_KO[hE] + ', 기신은 ' + E_KO[gE] + '으로 계산합니다. 궁통보감 조후로 자동 판단하면 ' + E_KO[(dE + a.auto.yong) % 5] + '입니다.');
-    o1.push('좋은 기운을 더 키우려면: ' + YONG_ADV[yE] + ' 기신 ' + E_KO[gE] + pp(E_KO[gE], '이', '가') + ' 몰려올 때는 ' + EM_FIX[gE][0] + '.');
+    if (a.mode === '조후') o1.push('용신은 궁통보감의 조후로 정했습니다. 사주를 하나의 정원이라 보면, 꽃이 피려면 그 계절에 맞는 온도와 물이 먼저 맞아야 하는 것과 같습니다. ' + a.why + '. 용신 ' + E_KO[yE] + pp(E_KO[yE], '은', '는') + ' 이 사주의 약이고, 희신 ' + E_KO[hE] + pp(E_KO[hE], '은', '는') + ' 그 약을 돕는 기운입니다. ' + badTxt + '입니다.' + (a.season === 'winter' ? ' 겨울 태생이라 지지에서는 巳午未처럼 따뜻한 글자와 戌未 같은 마른 흙이 반갑고, 亥子丑 같은 찬 글자는 부담입니다.' : a.season === 'summer' ? ' 여름 태생이라 지지에서는 亥子丑처럼 차가운 글자와 辰 같은 젖은 흙이 반갑고, 巳午未 같은 뜨거운 글자는 부담입니다.' : ''));
+    else o1.push('용신은 직접 정한 ' + E_KO[yE] + pp(E_KO[yE], '을', '를') + ' 따릅니다. 희신은 ' + E_KO[hE] + '으로 계산하고, ' + badTxt + '으로 봅니다. 궁통보감 조후로 자동 판단하면 ' + E_KO[(dE + a.auto.yong) % 5] + '입니다.');
+    o1.push('좋은 기운을 더 키우려면: ' + YONG_ADV[yE] + (gE >= 0 ? ' 기신 ' + E_KO[gE] + pp(E_KO[gE], '이', '가') + ' 들어올 때는 ' + EM_FIX[gE][0] + '.' : '') + bE.map(function (e) { return ' 넘치는 ' + E_KO[e] + pp(E_KO[e], '이', '가') + ' 더 들어올 때는 ' + EM_FIX[e][0] + '.'; }).join(''));
     out.balance = o1;
     // 2. 성격
     var top = [0, 1, 2, 3, 4].sort(function (x, y) { return gp[y] - gp[x]; })[0];
