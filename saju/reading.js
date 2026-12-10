@@ -42,6 +42,13 @@
   var SAMHAP = [[8, 0, 4, 4], [11, 3, 7, 0], [2, 6, 10, 1], [5, 9, 1, 3]]; // 세 지지(가운데가 왕지), 오행
   var BANGHAP = [[2, 3, 4, 0], [5, 6, 7, 1], [8, 9, 10, 3], [11, 0, 1, 4]];
   var GANHAP_E = [2, 3, 4, 0, 1];
+  // 합의 결과 오행: 육합(子丑土·寅亥木·卯戌火·辰酉金·巳申水·午未火), 삼합·반합(申子辰水·巳酉丑金·寅午戌火·亥卯未木), 방합(계절)
+  var YUK_E = { 0: 2, 2: 0, 3: 1, 4: 3, 5: 4, 6: 1 };
+  function yukE(a, b) { return YUK_E[Math.min(a, b)]; }
+  function samE(z) { return [4, 3, 1, 0][z % 4]; }
+  function bangE(a, b) { var s1 = Math.floor(((a + 10) % 12) / 3), s2 = Math.floor(((b + 10) % 12) / 3); return s1 === s2 ? [0, 1, 3, 4][s1] : -1; }
+  function ganE(a, b) { return GANHAP_E[Math.min(a, b) % 5]; }
+  function hapR(e, dg, guk) { return ' → ' + '木火土金水'[e] + (guk ? '국' : '') + (dg == null ? '' : '(' + GROUP[grp(dg, e)] + ')'); }
   function zs(z) { return ZHI[z]; }
   // 원국의 합·충·형. 삼합·방합·반합은 그 오행에 힘을 더하고, 천간합은 조건이 맞으면 오행이 바뀐 것으로 칩니다.
   function isPa(x, y) { if (x % 2 === y % 2) return false; var e = x % 2 ? y : x, o = x % 2 ? x : y; return (e + 9) % 12 === o; }
@@ -51,15 +58,15 @@
     function has(z) { return zl.indexOf(z) >= 0; }
     SAMHAP.forEach(function (h) {
       var n = h.slice(0, 3).filter(has).length;
-      if (n === 3) { out.bonus[h[3]] += 2; out.formed.push({ e: h[3], m: h.slice(0, 3), full: true }); out.list.push(h.slice(0, 3).map(zs).join('') + ' 삼합 ' + E_KO[h[3]] + '국(' + '木火土金水'[h[3]] + '局): 세 지지가 회국(會局)하여 ' + '木火土金水'[h[3]] + ' 세력이 크게 뭉칩니다.'); }
-      else if (n === 2 && has(h[1])) { out.bonus[h[3]] += 0.8; var mm = h.slice(0, 3).filter(has); out.formed.push({ e: h[3], m: mm, full: false }); out.list.push(mm.map(zs).join('') + ' 반합(半合): 왕지를 포함한 두 지지가 모여 ' + '木火土金水'[h[3]] + ' 세력이 강해집니다.'); }
+      if (n === 3) { out.bonus[h[3]] += 2; out.formed.push({ e: h[3], m: h.slice(0, 3), full: true }); out.list.push(h.slice(0, 3).map(zs).join('') + ' 삼합(三合)' + hapR(h[3], c.dayGan, 1) + ': 세 지지가 회국(會局)하여 ' + '木火土金水'[h[3]] + ' 세력이 크게 뭉칩니다.'); }
+      else if (n === 2 && has(h[1])) { out.bonus[h[3]] += 0.8; var mm = h.slice(0, 3).filter(has); out.formed.push({ e: h[3], m: mm, full: false }); out.list.push(mm.map(zs).join('') + ' 반합(半合)' + hapR(h[3], c.dayGan) + ': 왕지를 포함한 두 지지가 모여 ' + '木火土金水'[h[3]] + ' 세력이 강해집니다.'); }
     });
     BANGHAP.forEach(function (h) {
-      if (h.slice(0, 3).every(has)) { out.bonus[h[3]] += 2; out.formed.push({ e: h[3], m: h.slice(0, 3), full: true }); out.list.push(h.slice(0, 3).map(zs).join('') + ' 방합(方合): 한 계절의 세 지지가 모여 ' + '木火土金水'[h[3]] + ' 세력이 매우 강합니다.'); }
+      if (h.slice(0, 3).every(has)) { out.bonus[h[3]] += 2; out.formed.push({ e: h[3], m: h.slice(0, 3), full: true }); out.list.push(h.slice(0, 3).map(zs).join('') + ' 방합(方合)' + hapR(h[3], c.dayGan, 1) + ': 한 계절의 세 지지가 모여 ' + '木火土金水'[h[3]] + ' 세력이 매우 강합니다.'); }
     });
     for (var i = 0; i < cols.length; i++) for (var j = i + 1; j < cols.length; j++) {
       var a = cols[i][1], b = cols[j][1], pos = cols[i][0] + '·' + cols[j][0], dA = DOM_S[cols[i][0]], dB = DOM_S[cols[j][0]], both = dA + pp(dA, '과', '와') + ' ' + dB, LG = function (nm) { return '원국 ' + cols[i][0] + '간 ' + GAN[a.g] + ' ↔ ' + cols[j][0] + '간 ' + GAN[b.g] + ' · ' + nm; }, LB = function (nm) { return '원국 ' + PNM[cols[i][0]] + ' ' + zs(a.z) + ' ↔ ' + PNM[cols[j][0]] + ' ' + zs(b.z) + ' · ' + nm; };
-      if ((a.z + b.z) % 12 === 1) out.list.push(LB('육합(六合)') + ': ' + both + pp(dB, '이', '가') + ' 서로 끌어당겨 함께 움직입니다. 한쪽의 일이 다른 쪽에 도움이 되기 쉽습니다.');
+      if ((a.z + b.z) % 12 === 1) out.list.push(LB('육합(六合)' + hapR(yukE(a.z, b.z), c.dayGan)) + ': ' + both + pp(dB, '이', '가') + ' 서로 끌어당겨 함께 움직입니다. 한쪽의 일이 다른 쪽에 도움이 되기 쉽습니다.');
       if (Math.abs(a.z - b.z) === 6) {
         var hit = out.formed.filter(function (f) { return f.m.indexOf(a.z) >= 0 || f.m.indexOf(b.z) >= 0; });
         out.list.push(LB('충(沖)') + ': ' + both + ' 사이에 변화와 이동이 잦습니다. 한쪽 일 때문에 다른 쪽 계획이 바뀌기 쉽습니다.' + (hit.length ? ' 이 충이 ' + '木火土金水'[hit[0].e] + '국을 흔들어 결속을 일부 풀어 줍니다(沖開).' : ''));
@@ -80,7 +87,7 @@
         var e = GANHAP_E[Math.min(a.g, b.g)], dayIn = cols[i][0] === '일' || cols[j][0] === '일';
         var hwa = !dayIn && (ZHI_E[c.month.z] === e || out.formed.some(function (f) { return f.e === e; }));
         if (hwa) [a, b].forEach(function (p) { out.shift.push([el(p.g), e]); });
-        out.list.push(LG('천간합(天干合)') + ': ' + (dayIn ? '일간이 ' + tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g) + ' ' + GAN[(cols[i][0] === '일' ? b : a).g] + '과 합하여(日干合), 그 십성이 맡은 일(' + G_EASY[groupOf(tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g))] + ')에 마음이 많이 쏠립니다.' : hwa ? '木火土金水'[e] + '로 화(化)하여(合化) ' + '木火土金水'[e] + ' 세력을 보탭니다.' : '서로 묶여 각자의 작용이 약해집니다(合絆).'));
+        out.list.push(LG('천간합(天干合)' + hapR(e, c.dayGan)) + ': ' + (dayIn ? '일간이 ' + tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g) + ' ' + GAN[(cols[i][0] === '일' ? b : a).g] + '과 합하여(日干合), 그 십성이 맡은 일(' + G_EASY[groupOf(tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g))] + ')에 마음이 많이 쏠립니다.' : hwa ? '木火土金水'[e] + '로 화(化)하여(合化) ' + '木火土金水'[e] + ' 세력을 보탭니다.' : '서로 묶여 각자의 작용이 약해집니다(合絆).'));
       }
     }
     var tz = [2, 5, 8].filter(has).length, cz = [1, 10, 7].filter(has).length;
@@ -309,13 +316,13 @@
     var rel = [];
     (o.rel || []).forEach(function (r) {
       var m = r.match(/^(..)(합|충) \((.)(간|지)\)$/); if (!m) return;
-      var lab = '오늘 ' + m[1][0] + ' ↔ 원국 ' + m[3] + (m[4] === '간' ? '간 ' : '지 ') + m[1][1] + ' · ' + m[2] + (m[2] === '충' ? '(沖)' : '(合)');
+      var lab = '오늘 ' + m[1][0] + ' ↔ 원국 ' + m[3] + (m[4] === '간' ? '간 ' : '지 ') + m[1][1] + ' · ' + (m[2] === '충' ? '충(沖)' : (m[4] === '간' ? '천간합(天干合)' + hapR(ganE(GAN.indexOf(m[1][0]), GAN.indexOf(m[1][1])), c.dayGan) : '육합(六合)' + hapR(yukE(ZHI.indexOf(m[1][0]), ZHI.indexOf(m[1][1])), c.dayGan)));
       rel.push(lab + ': ' + DOM[m[3]] + (m[2] === '충' ? ' 약속·일정이 어긋나거나 의견이 엇갈리기 쉽습니다.\n대처: 관련된 약속은 한 번 더 확인하고, 말은 부드럽게 하세요.' : ' 새 인연이나 약속이 생기기 좋습니다.\n운용: 먼저 연락해 보세요. 다만 끌려가지 않게 기한을 정해 두세요.'));
     });
     [['대운', o.dae], ['세운', o.se], ['월운', o.wol]].forEach(function (r) {
       var q = r[1]; if (!q) return;
       if (Math.abs(q.z - il.z) === 6) rel.push(il.gz[1] + q.gz[1] + ' 충: 일운이 ' + r[0] + '을 충합니다. ' + (r[0] === '세운' ? '올해의 계획' : r[0] === '월운' ? '이번 달 일정' : '큰 방향') + '과 어긋나는 일이 생기면 오늘은 바로 정하지 말고 하루 두고 보세요.');
-      if ((q.z + il.z) % 12 === 1) rel.push(il.gz[1] + q.gz[1] + ' 육합: 일운이 ' + r[0] + '과 합합니다. ' + (r[0] === '세운' ? '올해' : r[0] === '월운' ? '이번 달' : '요즘') + ' 붙잡고 있는 일을 한 걸음 진행해 보세요.');
+      if ((q.z + il.z) % 12 === 1) rel.push(il.gz[1] + q.gz[1] + ' 육합' + hapR(yukE(q.z, il.z), c.dayGan) + ': 일운이 ' + r[0] + '과 합합니다. ' + (r[0] === '세운' ? '올해' : r[0] === '월운' ? '이번 달' : '요즘') + ' 붙잡고 있는 일을 한 걸음 진행해 보세요.');
     });
     var zl = [c.year, c.month, c.day, c.time].filter(Boolean).map(function (p) { return p.z; });
     [['일운', il], ['월운', o.wol], ['세운', o.se], ['대운', o.dae]].forEach(function (x) {
@@ -337,7 +344,7 @@
         var others = mem.filter(function (m) { return m !== z; });
         if (others.every(function (m) { return zl.indexOf(m) >= 0; }) && zl.indexOf(z) < 0) {
           var r1 = a.role[grp(c.dayGan, h[3])];
-          rel.push(mem.map(zs).join('') + ' 합: ' + nm + '이 원국과 ' + E_KO[h[3]] + '국을 완성합니다. ' + (r1 > 0 ? '필요한 ' + E_KO[h[3]] + ' 기운이 크게 모이니 중요한 일을 이때 추진하세요.' : r1 < 0 ? E_KO[h[3]] + ' 기운이 한꺼번에 몰려 무게가 실리기 쉽습니다. 일을 나누고 쉬는 시간을 꼭 챙기세요.' : E_KO[h[3]] + ' 기운이 크게 모입니다.'));
+          rel.push(mem.map(zs).join('') + ' ' + (h[3] === samE(h[1]) && SAMHAP.indexOf(h) >= 0 ? '삼합(三合)' : '방합(方合)') + hapR(h[3], c.dayGan, 1) + ': ' + nm + '이 원국과 ' + E_KO[h[3]] + '국을 완성합니다. ' + (r1 > 0 ? '필요한 ' + E_KO[h[3]] + ' 기운이 크게 모이니 중요한 일을 이때 추진하세요.' : r1 < 0 ? E_KO[h[3]] + ' 기운이 한꺼번에 몰려 무게가 실리기 쉽습니다. 일을 나누고 쉬는 시간을 꼭 챙기세요.' : E_KO[h[3]] + ' 기운이 크게 모입니다.'));
         }
       });
     });
@@ -394,7 +401,7 @@
     mk('일·직장', 1, (fg != null ? 0.4 * dyF + 0.6 * fg : 0.3 * dyF) + 0.25 * mR - (sang ? 0.25 : 0),
       fg != null ? '오늘은 직장과 책임의 기운(관성)이 들어오는 날입니다.' : '오늘은 ' + G_EASY[gS] + (gZ !== gS ? pp(G_EASY[gS], '과', '와') + ' ' + G_EASY[gZ] : '') + '의 기운이 중심인 날입니다.',
       fg != null ? ['맡은 일이 인정받거나 중요한 역할이 주어지기 쉬우니 보고와 발표를 오늘로 잡아 보세요.', '책임은 늘지만 감당할 만하니 하던 일을 차분히 이어 가세요.', '책임이 무거워지기 쉬우니 일정을 여유 있게 잡고 실수 없이 기본을 챙기세요.'] : ['하던 일이 순조롭게 풀리니 밀린 일을 처리하기 좋습니다.', '큰 변화 없이 하던 일을 이어 가면 됩니다.', '새 일을 벌이기보다 정리와 마무리에 쓰는 편이 좋습니다.'],
-      (mR < 0 ? '직장 자리(월지 ' + ZHI[c.month.z] + ')를 오늘 ' + zi + ' 충하니 갑작스러운 일정 변경이나 자리 이동에 대비하세요.' : mR > 0 ? '직장 자리(월지 ' + ZHI[c.month.z] + ')와 오늘 ' + zi + ' 합하니 동료나 윗사람과 손발이 잘 맞습니다.' : '') + (sang ? ' 말과 표현의 기운(상관)이 강해 윗사람과 의견이 갈리기 쉬우니, 하고 싶은 말은 한 번 걸러서 하세요.' : ''));
+      (mR < 0 ? '직장 자리(월지 ' + ZHI[c.month.z] + ')를 오늘 ' + zi + ' 충하니 갑작스러운 일정 변경이나 자리 이동에 대비하세요.' : mR > 0 ? '직장 자리(월지 ' + ZHI[c.month.z] + ')와 오늘 ' + zi + ' 합하여 ' + '木火土金水'[yukE(c.month.z, il.z)] + '(' + GROUP[grp(c.dayGan, yukE(c.month.z, il.z))] + ') 기운이 되니 동료나 윗사람과 손발이 잘 맞습니다.' : '') + (sang ? ' 말과 표현의 기운(상관)이 강해 윗사람과 의견이 갈리기 쉬우니, 하고 싶은 말은 한 번 걸러서 하세요.' : ''));
     // 인간관계: 비겁, 년지(바깥 관계) 합충, 천을귀인
     var fb = avg(has(0)), yR = palRel(c.year), gu = GUIN[c.dayGan].indexOf(il.z) >= 0;
     mk('인간관계', 1, (fb != null ? 0.4 * dyF + 0.6 * fb : 0.3 * dyF) + 0.2 * yR + (gu ? 0.3 : 0),
@@ -406,7 +413,7 @@
     mk('연애·가정', 1, (fl != null ? 0.4 * dyF + 0.6 * fl : 0.3 * dyF) + 0.3 * dR + (dohwa ? 0.1 : 0),
       fl != null ? '오늘은 배우자를 뜻하는 ' + (c.gender ? '재성' : '관성') + pp(c.gender ? '재성' : '관성', '이', '가') + ' 들어와 연인이나 배우자와 관련된 일이 생기기 쉬운 날입니다.' : '오늘은 연애와 가정에 큰 움직임이 있는 날은 아닙니다.',
       ['함께 시간을 보내거나 마음을 표현하기 좋습니다.', '평소처럼 다정하게 지내면 됩니다.', '기대가 엇갈리기 쉬우니 서운한 마음은 부드럽게 말하고, 피곤함을 가족에게 쏟지 않도록 조심하세요.'],
-      (dR < 0 ? '배우자 자리(일지 ' + ZHI[c.day.z] + ')를 오늘 ' + zi + ' 충하니 중요한 이야기는 다른 날로 미루세요.' : dR > 0 ? '배우자 자리(일지 ' + ZHI[c.day.z] + ')와 오늘 ' + zi + ' 합해 가까운 사이가 더 가까워지기 좋습니다.' : '') + (dohwa ? ' 도화(년살)의 날이라 사람들의 관심이 모이고 새 인연이 생기기 쉽습니다.' : ''));
+      (dR < 0 ? '배우자 자리(일지 ' + ZHI[c.day.z] + ')를 오늘 ' + zi + ' 충하니 중요한 이야기는 다른 날로 미루세요.' : dR > 0 ? '배우자 자리(일지 ' + ZHI[c.day.z] + ')와 오늘 ' + zi + ' 합하여 ' + '木火土金水'[yukE(c.day.z, il.z)] + '(' + GROUP[grp(c.dayGan, yukE(c.day.z, il.z))] + ') 기운이 되니 가까운 사이가 더 가까워지기 좋습니다.' : '') + (dohwa ? ' 도화(년살)의 날이라 사람들의 관심이 모이고 새 인연이 생기기 쉽습니다.' : ''));
     // 건강·컨디션: 일간의 12운성, 넘치는 오행, 일지 충
     var sw = STG_W[stg(c.dayGan, il.z)], overE = a.bing.map(function (g) { return (el(c.dayGan) + g) % 5; }), heavy = overE.indexOf(el(il.g)) >= 0 || overE.indexOf(el(GAN.indexOf(HIDE[il.z][0]))) >= 0;
     var ORG2 = ['간과 근육, 눈', '심장과 혈액순환', '위장과 소화', '호흡기와 피부', '신장과 허리'];
@@ -470,7 +477,7 @@
       var D = DOM[x[0]];
       if (z === il.z) w = ['복음(伏吟)', D + ' 예전에 있었던 일이 되풀이되거나 다시 불거지기 쉽습니다.\n대처: 지난번과 같은 실수를 하지 않도록 그때 기록을 한 번 살펴보세요.'];
       else if (Math.abs(z - il.z) === 6) w = ['충(沖)', D + ' 변화가 생기거나 일정·계획을 바꿀 일이 생기기 쉽습니다.\n대처: 중요한 약속은 한 번 더 확인하고, 말은 부드럽게 하세요.'];
-      else if ((z + il.z) % 12 === 1) w = ['육합(六合)', D + ' 사람과 손잡고 협력할 일이 생깁니다.\n운용: 먼저 연락하고 함께할 일을 제안해 보세요.'];
+      else if ((z + il.z) % 12 === 1) w = ['육합(六合)' + hapR(yukE(z, il.z), c.dayGan), D + ' 사람과 손잡고 협력할 일이 생깁니다.\n운용: 먼저 연락하고 함께할 일을 제안해 보세요.'];
       else if (XING.some(function (p) { return p[0] === il.z && p[1] === z; })) w = ['형(刑)', D + ' 의견이 엇갈려 조율할 일이 생기기 쉽습니다.\n대처: 결론을 서두르지 말고 상대 입장을 한 번 듣고 정하세요.'];
       else if ((z + il.z) % 12 === 7) w = ['해(害)', D + ' 작은 서운함이나 오해가 생기기 쉽습니다.\n대처: 섭섭한 일은 쌓아 두지 말고 가볍게 먼저 말하세요.'];
       else if (isPa(z, il.z)) w = ['파(破)', D + ' 약속이나 계획이 바뀌기 쉽습니다.\n대처: 일정과 약속을 한 번 더 확인해 두세요.'];
@@ -751,7 +758,9 @@
       var hd = t.split(': ')[0], body = (t.split(': ').slice(1).join(': ') || '').split('\n')[0];
       var m = hd.match(/^원국 (\S+) (\S+) ↔ (\S+) (\S+) · (.+)$/);
       var rd = function (pos, ch) { return pos.slice(-1) === '간' ? GK[GAN.indexOf(ch)] : '자축인묘진사오미신유술해'[ZHI.indexOf(ch)]; };
-      return m ? m[1] + ' ' + m[2] + pp(rd(m[1], m[2]), '과', '와') + ' ' + m[3] + ' ' + m[4] + pp(rd(m[3], m[4]), '은', '는') + ' ' + m[5] + ' 관계입니다. ' + body : '원국에 ' + hd + '이 있습니다. ' + body;
+      var hs = function (k) { var q = k.split(' → '); return q.length < 2 ? null : [q[0], q[1]]; };
+      if (m) { var h5 = hs(m[5]); return m[1] + ' ' + m[2] + pp(rd(m[1], m[2]), '과', '와') + ' ' + m[3] + ' ' + m[4] + pp(rd(m[3], m[4]), '은', '는') + ' ' + (h5 ? h5[0] + ' 관계로, 합하면 ' + h5[1] + ' 기운이 됩니다. ' : m[5] + ' 관계입니다. ') + body; }
+      var hh = hs(hd); return hh ? '원국에 ' + hh[0] + '이' + ' 있어 ' + hh[1] + ' 기운으로 모입니다. ' + body : '원국에 ' + hd + '이 있습니다. ' + body;
     });
     if (!relT.length) relT.push('원국 글자끼리 크게 합하거나 부딪치는 관계가 없어, 기운이 서로 방해 없이 제 역할을 하는 편입니다.');
     var GMANY = ['동료와 형제의 기운이 많아 자존심과 독립심이 강하고, 남의 지시보다 내 방식으로 움직이려 합니다. 일에서는 내 몫을 분명히 할 때, 관계에서는 경쟁보다 협력을 택할 때 잘 풀립니다.', '표현과 재능의 기운이 많아 말과 손재주가 뛰어나고 하고 싶은 것이 많습니다. 일에서는 만들어 내고 보여 주는 일이 맞고, 관계에서는 말이 앞서지 않게 조절하면 좋습니다.', '돈과 현실의 기운이 많아 계산이 빠르고 실속을 잘 챙깁니다. 일에서는 성과가 숫자로 드러나는 일이 맞고, 관계에서는 손익보다 마음을 먼저 보이면 더 깊어집니다.', '직장과 규칙의 기운이 많아 책임감이 강하고 체면과 평판을 중시합니다. 일에서는 조직과 제도 안에서 인정받기 쉽고, 관계에서는 스스로를 너무 몰아붙이지 않는 것이 과제입니다.', '배움과 도움의 기운이 많아 생각이 깊고 공부와 자격에 강합니다. 일에서는 전문 지식이 무기가 되고, 관계에서는 생각만 하다 늦어지지 않게 먼저 움직이면 좋습니다.'];
@@ -789,7 +798,7 @@
       var brk = a.rel.formed.filter(function (f) { return f.m.some(function (m) { return Math.abs(m - z) === 6; }) && a.role[grp(dg, f.e)] < 0; })[0];
       if (brk) r.push('지지 ' + x.gz[1] + pp(zk, '이', '가') + ' 원국에 뭉친 ' + EH[brk.e] + '국을 흔들어 풀어 주어 막혀 있던 기운이 트입니다');
       else if (rel && rel[0] === '충') r.push('지지 ' + x.gz[1] + pp(zk, '이', '가') + ' 원국 ' + rel[1][0] + ' ' + ZHI[rel[1][1].z] + pp('자축인묘진사오미신유술해'[rel[1][1].z], '과', '와') + ' 충하여 ' + rel[1][2] + ' 쪽에 이동과 변화가 많아집니다');
-      else if (rel) r.push('지지 ' + x.gz[1] + pp(zk, '이', '가') + ' 원국 ' + rel[1][0] + ' ' + ZHI[rel[1][1].z] + pp('자축인묘진사오미신유술해'[rel[1][1].z], '과', '와') + ' 합하여 ' + rel[1][2] + ' 쪽에서 손발이 잘 맞습니다');
+      else if (rel) r.push('지지 ' + x.gz[1] + pp(zk, '이', '가') + ' 원국 ' + rel[1][0] + ' ' + ZHI[rel[1][1].z] + pp('자축인묘진사오미신유술해'[rel[1][1].z], '과', '와') + ' 합하여 ' + '木火土金水'[yukE(z, rel[1][1].z)] + '(' + GROUP[grp(dg, yukE(z, rel[1][1].z))] + ') 기운이 되니, ' + rel[1][2] + ' 쪽에서 손발이 잘 맞습니다');
       else r.push('지지 ' + x.gz[1] + pp(zk, '은', '는') + ' ' + (zval(a, x.p) > 0.15 ? '계절의 균형을 맞춰 주는 글자입니다' : zval(a, x.p) < -0.15 ? '원국의 치우침을 조금 더 키우는 글자입니다' : '원국과 크게 얽히지 않는 글자입니다'));
       return r.join(', ') + '.';
     };
@@ -840,11 +849,76 @@
     out.career = careerTxt(a, c);
     return out;
   }
+
+  var DO_P = {
+    비견: ['뜻이 맞는 사람과 힘을 모아 함께 움직이세요', '내 방식만 고집하지 말고 나눌 몫을 먼저 정해 두세요'],
+    겁재: ['미뤄 둔 일을 과감하게 밀어붙이세요', '돈 거래와 보증은 아끼고 지출의 한도를 정해 두세요'],
+    식신: ['만들고 표현하는 일을 꾸준히 이어 가세요', '늘어지지 않게 작은 목표를 정해 하나씩 끝내세요'],
+    상관: ['아이디어와 재능을 밖으로 드러내 보세요', '규칙과 윗사람에 대한 불만은 말보다 글로 정리하세요'],
+    편재: ['새 사람과 기회를 만나고 활동 범위를 넓히세요', '큰 지출과 투자는 범위를 정하고 한 번 더 따져 보세요'],
+    정재: ['계획한 일과 살림을 차근차근 정리하세요', '작은 돈에 매달리지 말고 필요한 곳에는 쓰세요'],
+    편관: ['어려운 과제에 도전하고 결단을 내리세요', '일정을 빡빡하게 잡지 말고 건강과 안전을 먼저 챙기세요'],
+    정관: ['맡은 자리에서 신뢰를 쌓고 공식적인 일을 매듭지으세요', '완벽하게 하려다 굳지 않게 쉬는 시간을 확보하세요'],
+    편인: ['기획, 연구, 공부에 몰입하세요', '혼자 고민을 키우지 말고 확인하고 물어보세요'],
+    정인: ['배우고, 자격을 갖추고, 도움을 청하세요', '미루는 일이 쌓이지 않게 마감을 정해 두세요']
+  };
+  // 대운·세운·월운 한 기둥의 풀이(점수식은 day()와 같은 pval을 씁니다)
+  function period(a, c, kind, p, opt) {
+    opt = opt || {};
+    if (!p) return null;
+    var dg = c.dayGan, v = pval(a, p), vs = val(a, p.tg), vz = zval(a, p), gS = groupOf(p.tg), gZ = groupOf(p.tz);
+    var YR = kind === '세운' || kind === '년운', U = kind === '대운' ? '10년' : YR ? '해' : '달', TH = kind === '대운' ? '이 10년' : YR ? '이 해' : '이달';
+    var gr = grade(v), zk = '자축인묘진사오미신유술해'[p.z];
+    var mood = v >= 0.35 ? '순풍이 부는 ' + U : v >= 0.12 ? '힘이 붙는 ' + U : v > -0.12 ? '큰 기복 없는 ' + U : v > -0.35 ? '숨을 고르며 다지는 ' + U : '내실을 다지는 ' + U;
+    var theme = G_EASY[gS] + (gZ !== gS ? pp(G_EASY[gS], '과', '와') + ' ' + G_EASY[gZ] : '');
+    var head = kind + ' ' + p.gz + pp(zk, '은', '는') + ' ' + mood + '입니다. ' + theme + '의 일이 중심이 됩니다.';
+    var story = [];
+    var t1 = TH + '의 천간 ' + p.gz[0] + pp(GK[p.g], '은', '는') + ' ' + p.tg + '(' + TGH[p.tg] + ')' + pp(p.tg, '으로', '로') + ' ' + (vs > 0.15 ? KW[p.tg][0] + '의 기운이 살아납니다.' : vs < -0.15 ? KW[p.tg][1] + ' 쪽으로 기울기 쉬운 기운입니다.' : KW[p.tg][0] + '의 기운이 무난하게 작용합니다.') + ' ';
+    t1 += '지지 ' + p.gz[1] + pp(zk, '은', '는') + ' ' + p.tz + '(' + TGH[p.tz] + ')' + pp(p.tz, '으로', '로') + ' ' + (vz > 0.15 ? '바탕을 받쳐 주어 ' + KW[p.tz][0] + pp(KW[p.tz][0], '이', '가') + ' 힘을 얻습니다.' : vz < -0.15 ? '바탕에서 ' + KW[p.tz][1] + pp(KW[p.tz][1], '이', '가') + ' 드러나기 쉽습니다.' : '바탕에서 크게 치우치지 않습니다.');
+    var s1 = stg(dg, p.z), s2 = stg(a.yStem, p.z);
+    t1 += ' 일간 ' + GAN[dg] + pp(GK[dg], '은', '는') + ' 이 지지에서 ' + s1 + '(' + STAGE_TXT[s1] + ')에, 용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '은', '는') + ' ' + s2 + '에 놓입니다.';
+    story.push({ h: '십성으로 본 ' + (kind === '대운' ? '10년' : YR ? '한 해' : '한 달'), t: t1 });
+    // 원국과의 합충
+    var cols = [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; });
+    var rl = [];
+    cols.forEach(function (x) {
+      var q = x[1], d = Math.abs(q.g - p.g), nzk = '자축인묘진사오미신유술해'[q.z];
+      if (d === 5) { var e = ganE(q.g, p.g); rl.push('운의 ' + p.gz[0] + pp(GK[p.g], '이', '가') + ' 원국 ' + x[0] + '간 ' + GAN[q.g] + pp(GK[q.g], '과', '와') + ' 천간합하여 ' + '木火土金水'[e] + '(' + GROUP[grp(dg, e)] + ') 기운이 됩니다. ' + DOM[x[0]] + ' 마음이 묶이는 일이 생기기 쉽습니다.'); }
+      else if (d === 6) rl.push('운의 ' + p.gz[0] + pp(GK[p.g], '이', '가') + ' 원국 ' + x[0] + '간 ' + GAN[q.g] + pp(GK[q.g], '과', '와') + ' 천간충하니 ' + DOM[x[0]] + ' 생각이 엇갈리기 쉽습니다. 결정은 한 번 더 살피세요.');
+      if (Math.abs(q.z - p.z) === 6) rl.push('운의 ' + p.gz[1] + pp(zk, '이', '가') + ' 원국 ' + PNM[x[0]] + ' ' + ZHI[q.z] + pp(nzk, '과', '와') + ' 충하니 ' + DOM[x[0]] + ' 이동과 변화가 생기기 쉽습니다. 일정에 여유를 두세요.');
+      else if ((q.z + p.z) % 12 === 1) { var e2 = yukE(q.z, p.z); rl.push('운의 ' + p.gz[1] + pp(zk, '이', '가') + ' 원국 ' + PNM[x[0]] + ' ' + ZHI[q.z] + pp(nzk, '과', '와') + ' 육합하여 ' + '木火土金水'[e2] + '(' + GROUP[grp(dg, e2)] + ') 기운이 되니 ' + DOM[x[0]] + ' 손발이 잘 맞습니다.'); }
+      else if ((q.z + p.z) % 12 === 7) rl.push('운의 ' + p.gz[1] + pp(zk, '이', '가') + ' 원국 ' + PNM[x[0]] + ' ' + ZHI[q.z] + pp(nzk, '과', '와') + ' 해(害)가 되니 ' + DOM[x[0]] + ' 작은 서운함은 그때그때 푸세요.');
+    });
+    var zl = cols.map(function (x) { return x[1].z; });
+    SAMHAP.concat(BANGHAP).forEach(function (h) {
+      var mem = h.slice(0, 3); if (mem.indexOf(p.z) < 0 || zl.indexOf(p.z) >= 0) return;
+      var oth = mem.filter(function (m) { return m !== p.z; });
+      if (!oth.every(function (m) { return zl.indexOf(m) >= 0; })) return;
+      var r1 = a.role[grp(dg, h[3])], nm = SAMHAP.indexOf(h) >= 0 ? '삼합' : '방합';
+      rl.push('운의 ' + p.gz[1] + pp(zk, '이', '가') + ' 원국과 ' + mem.map(zs).join('') + ' ' + nm + '을 이루어 ' + '木火土金水'[h[3]] + '국(' + GROUP[grp(dg, h[3])] + ')으로 모입니다. ' + (r1 > 0 ? '필요한 기운이 크게 모이니 중요한 일을 이때 추진하세요.' : r1 < 0 ? '한쪽 기운이 몰리니 무리한 확장은 아끼세요.' : '모인 기운을 차분히 쓰면 좋습니다.'));
+    });
+    a.rel.formed.forEach(function (f) {
+      if (!f.m.some(function (m) { return Math.abs(m - p.z) === 6; })) return;
+      var r0 = a.role[grp(dg, f.e)];
+      rl.push('운의 ' + p.gz[1] + pp(zk, '이', '가') + ' 원국에 뭉친 ' + f.m.map(zs).join('') + ' ' + '木火土金水'[f.e] + '국을 충으로 흔듭니다. ' + (r0 < 0 ? '기신 쪽으로 묶였던 기운이 풀려 막힌 일이 트이기 쉽습니다.' : r0 > 0 ? '용신 쪽으로 모인 힘이 흩어지기 쉬우니 가진 것을 지키세요.' : '흐름이 바뀌는 계기가 됩니다.'));
+    });
+    story.push({ h: '원국과의 만남', t: rl.length ? rl.join(' ') : '원국 글자와 크게 합하거나 맞서지 않아, 운의 기운이 그대로 들어옵니다.' });
+    var k = sinsal(c.year.z, p.z);
+    var t3 = (vs > 0.12 ? DO_P[p.tg][0] : DO_P[p.tg][1]) + '. ' + (p.tz !== p.tg ? (vz > 0.12 ? DO_P[p.tz][0] : DO_P[p.tz][1]) + '. ' : '');
+    t3 += '지지 ' + p.gz[1] + pp(zk, '은', '는') + ' 태어난 해 기준 ' + SS[k] + '(' + SSH[k] + ')이라 ' + SS_EV[k][0] + '기 쉽습니다. ' + (v > 0 ? SS_EV[k][1] : SS_EV[k][2]) + '.';
+    story.push({ h: '이렇게 쓰세요', t: t3 });
+    var out = { kind: kind, gz: p.gz, v: v, grade: gr, head: head, story: story };
+    if (opt.years) out.years = opt.years.map(function (y) {
+      var yv = (0.35 * v + 0.3 * pval(a, y.p)) / 0.65;
+      return { y: y.y, gz: y.p.gz, v: yv, c: yv > 0.15 ? 'g' : yv < -0.15 ? 'b' : 'n', grade: grade(yv)[0] };
+    });
+    return out;
+  }
   // 궁합: 일간 생극·일지 합충·용신 보완·대운 흐름. 모든 명식에 같은 규칙을 씁니다.
   var EHG = '木火土金水';
   function stemRel(g1, g2) {
     var e1 = el(g1), e2 = el(g2), d = Math.abs(g1 - g2);
-    if (d === 5) return { v: 0.7, k: '천간합(天干合)', t: GAN[g1] + GAN[g2] + '이 합을 이루어, 처음 만났을 때부터 서로에게 끌리고 마음이 쉽게 묶이는 사이입니다.' };
+    if (d === 5) return { v: 0.7, k: '천간합(天干合) → ' + EHG[ganE(g1, g2)], t: GAN[g1] + GAN[g2] + '이 합하여 ' + EHG[ganE(g1, g2)] + ' 기운을 이루니, 처음 만났을 때부터 서로에게 끌리고 마음이 쉽게 묶이는 사이입니다.' };
     if (d === 6) return { v: -0.5, k: '천간충(天干沖)', t: GAN[g1] + pp(GK[g1], '과', '와') + ' ' + GAN[g2] + pp(GK[g2], '이', '가') + ' 서로 맞서는 자리라, 생각하는 방식이 정반대여서 의견이 자주 갈리기 쉽습니다.' };
     if (e1 === e2) return { v: 0.25, k: '비화(比和)', t: '같은 ' + EHG[e1] + ' 기운이라 친구처럼 대등하고 말이 잘 통하지만, 둘 다 자기 방식을 고집하면 경쟁이 되기 쉽습니다.' };
     if ((e1 + 1) % 5 === e2) return { v: 0.4, k: '상생(相生)', t: EHG[e1] + pp(E_KO[e1], '이', '가') + ' ' + EHG[e2] + pp(E_KO[e2], '을', '를') + ' 낳는 관계라, 한쪽이 베풀고 다른 쪽이 그 덕을 받으며 자라는 사이입니다.', giver: 0 };
@@ -854,9 +928,9 @@
   }
   function branchRel(z1, z2) {
     var zz = ZHI[z1] + ZHI[z2];
-    if ((z1 + z2) % 12 === 1) return { v: 0.7, k: '육합(六合)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 육합을 이루어, 함께 살 때 생활의 리듬이 잘 맞고 정이 깊어지는 사이입니다.' };
+    if ((z1 + z2) % 12 === 1) return { v: 0.7, k: '육합(六合) → ' + EHG[yukE(z1, z2)], t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 육합으로 ' + EHG[yukE(z1, z2)] + ' 기운을 함께 만들어, 함께 살 때 생활의 리듬이 잘 맞고 정이 깊어지는 사이입니다.' };
     if (Math.abs(z1 - z2) === 6) return { v: -0.6, k: '충(沖)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 충이라, 생활 습관과 속도가 달라 가까이 있을수록 서로 맞춰 갈 일이 많습니다.' };
-    if (z1 !== z2 && z1 % 4 === z2 % 4) return { v: 0.45, k: '삼합(三合)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 삼합의 한 팀이라, 같은 목표를 향할 때 손발이 잘 맞습니다.' };
+    if (z1 !== z2 && z1 % 4 === z2 % 4) return { v: 0.45, k: '삼합(三合) → ' + EHG[samE(z1)], t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 삼합의 한 팀(' + EHG[samE(z1)] + ' 기운)이라, 같은 목표를 향할 때 손발이 잘 맞습니다.' };
     if ((z1 + z2) % 12 === 7) return { v: -0.35, k: '해(害)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 해(害)라, 작은 서운함이 쌓이기 쉬우니 그때그때 풀어 주는 것이 좋습니다.' };
     if (isPa(z1, z2)) return { v: -0.2, k: '파(破)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 파(破)라, 약속이 어긋나는 일이 생기기 쉬우니 중요한 일은 확인을 한 번 더 하세요.' };
     if (z1 === z2) return { v: [4, 6, 9, 11].indexOf(z1) >= 0 ? -0.15 : 0.2, k: '같은 지지', t: '두 사람의 배우자 자리(일지)가 같은 ' + ZHI[z1] + '라 생활 방식이 닮았' + ([4, 6, 9, 11].indexOf(z1) >= 0 ? '지만, 자형(自刑)이라 서로의 단점도 거울처럼 비쳐 보이기 쉽습니다.' : '고 편안합니다.') };
@@ -910,7 +984,7 @@
       var p1 = c1[q[0]], p2 = c2[q[0]]; if (!p1 || !p2 || q[0] === 'day') return;
       var z1 = p1.z, z2 = p2.z, zz = ZHI[z1] + ZHI[z2], gHap = Math.abs(p1.g - p2.g) === 5, gCh = Math.abs(p1.g - p2.g) === 6;
       var tz = (z1 + z2) % 12 === 1 ? '합' : Math.abs(z1 - z2) === 6 ? '충' : XING(z1, z2) ? '형' : (z1 !== z2 && z1 % 4 === z2 % 4) ? '삼합' : '';
-      if (tz === '합' || tz === '삼합' || gHap) palT.push(q[1] + '끼리 ' + (gHap ? GAN[Math.min(p1.g, p2.g)] + GAN[Math.max(p1.g, p2.g)] + ' 천간합' : zz + ' ' + (tz === '합' ? '육합' : '삼합')) + '을 이루어, ' + q[2] + ' 쪽에서 손발이 잘 맞고 서로 힘이 되어 줍니다.');
+      if (tz === '합' || tz === '삼합' || gHap) palT.push(q[1] + '끼리 ' + (gHap ? GAN[Math.min(p1.g, p2.g)] + GAN[Math.max(p1.g, p2.g)] + ' 천간합' : zz + ' ' + (tz === '합' ? '육합' : '삼합')) + '으로 ' + EHG[gHap ? ganE(p1.g, p2.g) : tz === '합' ? yukE(z1, z2) : samE(z1)] + ' 기운을 이루어, ' + q[2] + ' 쪽에서 손발이 잘 맞고 서로 힘이 되어 줍니다.');
       else if (tz === '충' || gCh) palT.push(q[1] + '끼리 ' + (gCh ? GAN[Math.min(p1.g, p2.g)] + GAN[Math.max(p1.g, p2.g)] + ' 천간충' : zz + ' 충') + '이라, ' + q[2] + ' 쪽에서 생각과 속도가 달라 서로 맞춰 갈 일이 생기기 쉽습니다. 이 영역의 일은 미리 충분히 이야기해 두면 좋습니다.');
       else if (tz === '형') palT.push(q[1] + '끼리 ' + zz + ' 형(刑)이라, ' + q[2] + ' 쪽에서 작은 일로 예민해지기 쉬우니 서로의 방식을 한 번 더 존중해 주세요.');
     });
@@ -973,5 +1047,5 @@
     return { pct: pct, hi: hi, lo: lo, txt: txt };
   }
   var E_EN = ['wood', 'fire', 'earth', 'metal', 'water'];
-  return { gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
+  return { period: period, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
 });
