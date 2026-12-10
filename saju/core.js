@@ -93,7 +93,9 @@
       day: pillar(ecL.getDay(), dayGan), time: b.timeKnown ? pillar(ecL.getTime(), dayGan) : null,
       forward: yun.isForward(), start: start,
       startText: yun.getStartYear() + '년 ' + yun.getStartMonth() + '개월 ' + yun.getStartDay() + '일',
-      daYun: dys
+      daYun: dys,
+      hide: { year: ecA.getYearHideGan(), month: ecA.getMonthHideGan(), day: ecL.getDayHideGan(), time: b.timeKnown ? ecL.getTimeHideGan() : [] },
+      kong: ecL.getDayXunKong()
     };
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
