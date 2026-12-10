@@ -84,9 +84,19 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .natal{margin-top:20px}.natal ul{margin:4px 0;padding-left:20px}.natal li{margin:3px 0}
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
 .dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:light-dark(#f6e2df,#47221d);color:light-dark(#a3352b,#ffb3a8)}.adv.g i{background:light-dark(#e3f0e6,#1f3a2b)!important;color:light-dark(#1f6b3a,#9fd8b4)!important}#dayp li,.natal li{margin:6px 0;line-height:1.65}
-.story{margin:14px 0 4px;font-size:16px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}.story section{margin:0 0 18px}.story.fl h4{margin:4px 0 10px}.story h5 .tag{font-weight:500;margin-left:4px}
+.story{margin:14px 0 4px;font-size:16px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}.story section{margin:0 0 18px}#dayp .story.fl h4,.story.fl h4{margin:22px 0 12px;padding-top:14px;border-top:1px solid var(--line);font-size:21px;font-weight:800;color:var(--ink)}.story.fl h4::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.8em;vertical-align:.1em}.story h5 .tag{font-weight:500;margin-left:4px}
+.tl{display:flex;gap:2px;margin:10px 0 4px;padding-top:22px;min-width:0}
+.tb{position:relative;min-width:0;border-radius:6px;padding:6px 0 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent}
+.tb.g{background:light-dark(#d5ecdf,#1f4a34)}.tb.n{background:light-dark(#eceae4,#2c2c31)}.tb.b{background:light-dark(#f6d9d3,#55271f)}.tb.pre{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)}
+.tb .hz{font:700 15px/1.1 "Noto Serif KR",serif;writing-mode:vertical-rl;letter-spacing:1px}.tb span{font-size:12px;color:var(--mute);white-space:nowrap}.tb.pre{justify-content:flex-end}
+@media (min-width:700px){.tb .hz{writing-mode:horizontal-tb;font-size:16px}}.tb.cur{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tb.pk{border-color:var(--earth)}
+.tb .now{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font:700 11px/1 sans-serif;font-style:normal;background:var(--ink);color:var(--bg);padding:3px 5px;border-radius:4px;white-space:nowrap}
+.tb .star{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-style:normal;color:var(--earth);font-size:15px}.tb.cur.pk .star{top:auto;bottom:100%;left:auto;right:-2px;transform:none;display:none}
+.tll{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin:4px 0 10px}.tll .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.tll .sw.g{background:light-dark(#d5ecdf,#1f4a34)}.tll .sw.n{background:light-dark(#eceae4,#2c2c31)}.tll .sw.b{background:light-dark(#f6d9d3,#55271f)}
+.stg>div{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:0 0 12px}.stg h6{margin:0 0 4px;font-size:15px;font-weight:700}
+.glance{margin:14px 0 6px;padding:12px 16px;border-radius:10px;background:light-dark(#f4f1ea,#232327);word-break:keep-all}.glance h5{margin:0 0 6px;font-size:17px;font-weight:800}.glance h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.glance ul{margin:0;padding-left:1.2em;line-height:1.75;font-size:16px}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
-.story h5{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--ink)}.story p{margin:0 0 8px}
+.story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
 .ghs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 table.ght{border-collapse:collapse;font-size:14px}table.ght th,table.ght td{padding:4px;text-align:center;white-space:nowrap}table.ght th{color:var(--mute);font-weight:500}table.ght th.r{text-align:end}
@@ -213,7 +223,8 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
 const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let cur='',n=0;for(const x of ss){if(cur&&(n>=2||cur.length+x.length>140)){out.push(cur);cur='';n=0}cur+=(cur?' ':'')+x;n++}if(cur)out.push(cur);return out};
-const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
+const tlH=tl=>`<div class="tl" role="img" aria-label="0~100세 대운 흐름">${tl.map(x=>`<div class="tb ${x.c}${x.cur?' cur':''}${x.peak?' pk':''}" style="flex:${x.to-x.from+1}" title="${x.from}~${x.to}세 ${x.gz}">${x.cur?'<i class="now">지금</i>':''}${x.peak?'<i class="star">★</i>':''}${x.pre?'':`<b class="hz">${x.gz}</b>`}<span>${x.from}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>순풍</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>내실</span><span>★ 전성기</span><span>빗금은 대운 전, 숫자는 시작 나이</span></p>`;
+const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const now=new Date();
@@ -325,6 +336,7 @@ function renderNatal(){
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
+  ${n.glance?`<div class="glance"><h5>한눈에 보기</h5><ul>${n.glance.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
   ${storyH(n.story)}
   <details class="more"><summary>자세한 근거 · 오행·성정·격국·진로</summary>
   <div class="secs">
@@ -363,7 +375,7 @@ function renderGh(){
  const [si,sj]=ghSel, r=si<sj?M[key(si,sj)]:RD.gunghap(L[si].a,L[si].c,L[sj].a,L[sj].c,L[si].n,L[sj].n);
  const gb=RD.groupBalance(L), EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], mx=Math.max(...gb.pct);
  const meN=L[me].n;
- const head=grp?[{h:'나와 잘 맞는 사람',t:`고른 사람 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 부딪히기 쉬우니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 가장 덜 맞는 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 부딪히는 사이는 아닙니다.`)},{h:'모였을 때의 기운',t:gb.txt}]:[];
+ const head=grp?[{h:'나와 잘 맞는 사람',t:`고른 사람 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 조율이 필요한 사이이니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 조율이 조금 더 필요한 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 어긋나는 사이는 아닙니다.`)},{h:'모였을 때의 기운',t:gb.txt}]:[];
  const bar=`<div>${gb.pct.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${Math.round(v*100)}%</span></div>`).join('')}</div>`;
  box.innerHTML=`<div class="ghtop"><h3>궁합 <small class="note">${L.map(x=>esc(x.n)).join(' · ')}</small></h3><span class="sp"></span><button type="button" data-ga="back">다시 고르기</button><button type="button" data-ga="reset">초기화</button></div>
   ${grp?`${storyH(head)}
