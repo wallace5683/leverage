@@ -149,6 +149,7 @@ table.un4 .hz{font-size:18px}
       <option value="127.15">전주</option><option value="127.49">청주</option><option value="127.38">대전</option><option value="126.85">광주</option>
       <option value="128.60">대구</option><option value="129.31">울산</option><option value="129.08">부산</option><option value="128.90">강릉</option><option value="126.53">제주</option></select></label>
      <label>자시(23시~)<select id="zi"><option value="1">23시부터 다음 날 일주</option><option value="2">야자시: 자정까지 당일 일주</option></select></label>
+     <label>용신<select id="ys"><option value="">자동 (조후·억부)</option><option value="0">목으로 지정</option><option value="1">화로 지정</option><option value="2">토로 지정</option><option value="3">금으로 지정</option><option value="4">수로 지정</option></select></label>
      <label class="chk"><input type="checkbox" id="lp"> 윤달</label>
      <label class="chk"><input type="checkbox" id="tu"> 시각 모름</label>
      <label class="chk"><input type="checkbox" id="ds" checked> 서머타임 자동 차감</label>
@@ -198,12 +199,12 @@ const tg=p=>p&&p.tg?p.tg+'·'+p.tz:'';
 function readForm(){
  const [y,m,d]=$('bd').value.split('-').map(Number), tu=$('tu').checked||!$('bt').value, [h,mi]=tu?[12,0]:$('bt').value.split(':').map(Number);
  return {id:editing||'p'+Date.now(),name:$('nm').value.trim()||'명식',
-  y,m,d,h,mi,timeKnown:!tu,calendar:$("cl").value,leap:$('lp').checked,gender:+$('gd').value,lon:$('lon').value?+$('lon').value:null,dst:$('ds').checked,ziSect:+$('zi').value};
+  y,m,d,h,mi,timeKnown:!tu,calendar:$("cl").value,leap:$('lp').checked,gender:+$('gd').value,lon:$('lon').value?+$('lon').value:null,yong:$('ys').value,dst:$('ds').checked,ziSect:+$('zi').value};
 }
 function fillForm(p){
  $('nm').value=p.name;$('gd').value=p.gender;$("cl").value=p.calendar;$('bd').value=ymd(p.y,p.m,p.d);
  $('bt').value=p.timeKnown?String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):'';$('tu').checked=!p.timeKnown;
- $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;
+ $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;$('ys').value=p.yong||'';
 }
 function renderProfiles(){
  $('plist').innerHTML=profiles.map(p=>`<div class="pc${p.id===active?' on':''}"><button type="button" data-act="use" data-id="${esc(p.id)}">${esc(p.name)} · ${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''} · ${p.gender?'남':'여'}</button><button type="button" data-act="edit" data-id="${esc(p.id)}">수정</button><button type="button" data-act="del" data-id="${esc(p.id)}"${delArm===p.id?' class="warn"':''}>${delArm===p.id?'정말 삭제':'삭제'}</button></div>`).join('');
@@ -212,7 +213,7 @@ function renderProfiles(){
  $('editing').textContent=ep?`“${ep.name}” 수정 중`:profiles.length?'새 명식 입력 중':'';
 }
 function compute(p){
- try{chart=C.chart(p);A=RD.analyze(chart)}catch(e){chart=null;A=null;$('out').innerHTML='<p class="note">날짜를 계산하지 못했습니다. 음력 날짜와 윤달 여부를 확인해 주세요.</p>';return}
+ try{chart=C.chart(p);A=RD.analyze(chart,p.yong)}catch(e){chart=null;A=null;$('out').innerHTML='<p class="note">날짜를 계산하지 못했습니다. 음력 날짜와 윤달 여부를 확인해 주세요.</p>';return}
  const s=chart.solar, cols=[['시주',chart.time],['일주',chart.day],['월주',chart.month],['년주',chart.year]];
  const today=ymd(now.getFullYear(),now.getMonth()+1,now.getDate());
  $('who').textContent='· '+p.name;
@@ -261,7 +262,7 @@ function renderDay(){
   ${r.rel.length?`<h4>합·충·공망</h4><ul>${r.rel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   <h4>오늘의 조언</h4><p>${esc(r.adv.join(' '))}</p>
   <h4><label for="memo">이날의 기록</label></h4><textarea id="memo" placeholder="있었던 일, 컨디션, 느낌을 적어 두면 운과 나란히 볼 수 있습니다."></textarea><p class="note" id="ms"></p>
-  <p class="note">하루 흐름은 억부 용신에 자평진전 격국의 반기는·꺼리는 십신과 조후를 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 매긴 규칙 기반 해설입니다. 참고로만 써 주세요.</p>`;
+  <p class="note">하루 흐름은 용신(겨울·여름 태생은 조후 우선, 봄·가을은 억부)과 지장간, 계절 온도, 원국 삼합·방합을 깨거나 완성하는지, 자평진전 격국의 반기는·꺼리는 십신을 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 매긴 규칙 기반 해설입니다. 참고로만 써 주세요.</p>`;
  $('dayp').innerHTML=h;
  const ta=$('memo'); ta.value=store.get('saju.memo.'+active+'.'+key,'');
  ta.addEventListener('input',()=>{store.set('saju.memo.'+active+'.'+key,ta.value);$('ms').textContent='저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
@@ -278,18 +279,16 @@ function renderNatal(){
   <div class="ov"><div>
    <p class="note" style="margin:0">일간을 돕는 힘 ${Math.round(A.ratio*100)}% · <b>${A.label}</b></p>
    <div class="meter" role="img" aria-label="돕는 힘 ${Math.round(A.ratio*100)}%"><i style="width:${Math.round(A.ratio*100)}%"></i><b></b></div>
-   <p style="margin:8px 0 0"><span class="pill">${A.gyeok}</span><span class="pill">용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span><span class="pill">기신 ${G[A.gi]}(${A.giE})</span></p>
+   <p style="margin:8px 0 0"><span class="pill">${A.gyeok}</span><span class="pill">${A.mode} 용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span><span class="pill">기신 ${G[A.gi]}(${A.giE})</span></p>
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
   <div class="secs">
   ${sec('1. 사주 원국과 오행의 균형',n.balance)}
   ${sec('2. 성격과 타고난 기질',n.nature)}
-  ${sec('3. 재물운과 직업 적성',n.money)}
-  ${sec('4. 연애와 인간관계',n.love)}
-  ${sec('5. 종합 총평과 조언',n.summary)}
+  ${sec('3. 총평과 조언',n.summary)}
   </div>
-  <p class="note">${chart.timeKnown?'':'시각을 모르면 시주를 빼고 계산해 강약이 달라질 수 있습니다. '}자평진전(격국), 적천수·난강망(조후), 억부 원리를 규칙으로 옮긴 자동 풀이입니다. 원국 전체의 형·파·해와 세밀한 통변은 담지 못하니 참고용으로 읽어 주세요.</p>`;
+  <p class="note">${chart.timeKnown?'':'시각을 모르면 시주를 빼고 계산해 강약이 달라질 수 있습니다. '}자평진전(격국), 적천수·난강망(조후), 억부 원리와 원국의 삼합·방합·육합·충·형·천간합을 규칙으로 옮긴 자동 풀이입니다. 내 경험과 맞지 않으면 명식 수정에서 용신을 직접 지정할 수 있습니다.</p>`;
 }
 function renderSide(){renderDay()}
 function all(){renderCal();renderDay();renderNatal()}
