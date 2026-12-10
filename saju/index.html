@@ -108,7 +108,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 @keyframes rxGlow{0%,100%{box-shadow:0 0 0 2px var(--wood)}50%{box-shadow:0 0 0 2px var(--wood),0 0 12px 3px light-dark(rgba(31,122,77,.55),rgba(95,207,147,.6))}}
 @media (prefers-reduced-motion:reduce){#out .rc.rx-chong,#out .rc.rx-hap{animation:none}}
 .unw .pillars.un .ch{background:light-dark(#f3efe6,#26262b)}
-.daew{margin-top:16px}
+.rgt{min-width:0}.unw{margin-top:12px}
 .dae div[data-i]{cursor:pointer}.dae div.sel{border-color:var(--ink,currentColor);border-style:dashed}.dae div.now.sel{border-style:solid}
 .daep{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.daep .dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.daep h4{margin:0;font-size:16px;word-break:keep-all}.daep .head{margin:8px 0 0;word-break:keep-all}
 .yr.dy .yb{border:0;font:inherit;color:inherit;cursor:pointer}.yr.dy .yb.on{box-shadow:inset 0 0 0 2px var(--seal)}
@@ -286,10 +286,9 @@ function compute(p){
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}
  </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
  <p class="kp"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</span></p></div>
- <div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div>
- <div class="daew"><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
+ <div class="rgt"><div class="daew"><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map((d,i)=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
-  return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p><div id="daep" class="daep"></div>`;
+  return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p><div id="daep" class="daep"></div>`;
  renderUn();
  const n=document.querySelector('#dae .now'); if(n) n.parentNode.scrollLeft=n.offsetLeft-n.parentNode.offsetLeft-80;
 }
