@@ -160,7 +160,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
   <summary>명식 <span id="mpw" class="note" style="margin:0"></span></summary>
   <div class="plist"><div id="plist" class="plist" style="margin:0" aria-label="저장된 명식"></div><button type="button" id="new">+ 새 명식</button></div>
   <details class="form" id="fd" open>
-   <summary>명식 입력 <span id="who" class="note" style="margin:0"></span></summary>
+   <summary>명식</summary>
    <form id="f">
     <div class="fgrid">
      <label>이름(구분용)<input id="nm" maxlength="20" placeholder="예: 나"></label>
@@ -244,7 +244,7 @@ function compute(p){
  try{chart=C.chart(p);A=RD.analyze(chart,p.yong)}catch(e){chart=null;A=null;$('out').innerHTML='<p class="note">날짜를 계산하지 못했습니다. 음력 날짜와 윤달 여부를 확인해 주세요.</p>';return}
  const s=chart.solar, cols=[['시주',chart.time],['일주',chart.day],['월주',chart.month],['년주',chart.year]];
  const today=ymd(now.getFullYear(),now.getMonth()+1,now.getDate());
- $('who').textContent='· '+p.name+' · '+A.str.head;$('mpw').textContent='· '+p.name+' · '+A.str.head;
+ $('mpw').textContent='· '+p.name+' · '+A.str.head;
  $('out').innerHTML=`<div class="chart"><div><div class="pillars">
   ${cols.map(c=>`<div class="lb">${c[0]}</div>`).join('')}
   ${cols.map((c,i)=>`<div class="tg">${c[1]?(i===1?'일간':c[1].tg):''}</div>`).join('')}
@@ -384,7 +384,7 @@ function all(){renderCal();renderDay();renderNatal();renderGh()}
 function activate(id){
  const p=profiles.find(x=>x.id===id); active=p?p.id:null; store.set('saju.active',active);
  editing=p?p.id:null;
- if(p){fillForm(p);compute(p);$('fd').open=false}else{chart=null;A=null;$('out').innerHTML='';$('who').textContent='';$('mpw').textContent='';$('fd').open=true;$('mp').open=true}
+ if(p){fillForm(p);compute(p);$('fd').open=false}else{chart=null;A=null;$('out').innerHTML='';$('mpw').textContent='';$('fd').open=true;$('mp').open=true}
  renderProfiles();all();
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();if(!$('bd').value)return;const p=readForm();
