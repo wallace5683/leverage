@@ -99,6 +99,15 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 @media (min-width:700px){.yb .hz{writing-mode:horizontal-tb;font-size:15px}}
 .yb.g,.tll .sw.g{background:light-dark(#d5ecdf,#1f4a34)}.yb.n{background:light-dark(#eceae4,#2c2c31)}.yb.b{background:light-dark(#f6d9d3,#55271f)}.yb.m,.tll .sw.m{background:light-dark(#eef1d8,#3d4426)}
 .pc .rt{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:2px;vertical-align:1px}
+#out .rc{display:inline-block;cursor:pointer;border-radius:5px;padding:0 2px;transition:background .2s;-webkit-tap-highlight-color:transparent}
+#out .rc.rx-sel{background:light-dark(#fff0b8,#4d3f12);box-shadow:0 0 0 2px var(--earth)}
+#out .rc.rx-chong{background:light-dark(#fbd9d3,#5a2219);box-shadow:0 0 0 2px var(--fire);animation:rxShake 1.1s ease-in-out infinite}
+#out .rc.rx-hap{background:light-dark(#d6efe1,#1f4a34);box-shadow:0 0 0 2px var(--wood);animation:rxGlow 1.6s ease-in-out infinite}
+#out .rc.rx-weak{box-shadow:0 0 0 1px var(--mute);outline:1px dashed var(--mute);outline-offset:2px}
+@keyframes rxShake{0%,55%,100%{transform:translateX(0) rotate(0)}10%{transform:translateX(-3px) rotate(-4deg)}20%{transform:translateX(3px) rotate(4deg)}30%{transform:translateX(-2px) rotate(-2deg)}40%{transform:translateX(2px) rotate(2deg)}}
+@keyframes rxGlow{0%,100%{box-shadow:0 0 0 2px var(--wood)}50%{box-shadow:0 0 0 2px var(--wood),0 0 12px 3px light-dark(rgba(31,122,77,.55),rgba(95,207,147,.6))}}
+@media (prefers-reduced-motion:reduce){#out .rc.rx-chong,#out .rc.rx-hap{animation:none}}
+.rxl{font-size:13px;color:var(--mute);margin:6px 0 0;word-break:keep-all;min-height:1.4em}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
@@ -267,13 +276,13 @@ function compute(p){
  $('out').innerHTML=`<div class="chart"><div><div class="pillars">
   ${cols.map(c=>`<div class="lb">${c[0]}</div>`).join('')}
   ${cols.map((c,i)=>`<div class="tg">${c[1]?(i===1?'일간':c[1].tg):''}</div>`).join('')}
-  ${cols.map((c,i)=>`<div class="ch ${i===1?'me':''}">${c[1]?`<span class="hz"><span class="${c[1].ge}">${c[1].gz[0]}</span><br><span class="${c[1].ze}">${c[1].gz[1]}</span></span>`:'<span class="t">?<br>?</span>'}</div>`).join('')}
+  ${cols.map((c,i)=>`<div class="ch ${i===1?'me':''}">${c[1]?`<span class="hz"><span class="rc ${c[1].ge}" data-s="n" data-p="${c[0][0]}간" data-t="g" data-v="${c[1].g}" role="button" tabindex="0">${c[1].gz[0]}</span><br><span class="rc ${c[1].ze}" data-s="n" data-p="${c[0][0]}지" data-t="z" data-v="${c[1].z}" role="button" tabindex="0">${c[1].gz[1]}</span></span>`:'<span class="t">?<br>?</span>'}</div>`).join('')}
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}
- </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
+ </div><p class="rxl" id="rxl" aria-live="polite">글자를 누르면 원국·대운에서 합·충하는 글자가 함께 움직입니다.</p><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
  <p class="kp"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</span></p></div>
  <div><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map(d=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
-  return `<div class="${on?'now':''}"><small>${d.y}년~</small>${hz(d.p)}<small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div></div>`;
+  return `<div class="${on?'now':''}"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}" role="button" tabindex="0">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}" role="button" tabindex="0">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div></div>`;
  const n=document.querySelector('#dae .now'); if(n) n.parentNode.scrollLeft=n.offsetLeft-n.parentNode.offsetLeft-80;
 }
 function cell(y,m,d){
@@ -420,6 +429,36 @@ $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-ac
   delArm=null;profiles=profiles.filter(p=>p.id!==id);store.set('saju.profiles',profiles);activate(active===id?(profiles[0]||{}).id||null:active)}});
 $('new').addEventListener('click',()=>{editing=null;$('f').reset();$('bd').value='';$('bt').disabled=false;$('ds').checked=true;$('lon').value='126.98';renderProfiles();$('fd').open=true;$('nm').focus()});
 $('mp').open=store.get('saju.mpOpen',true);$('mp').addEventListener('toggle',()=>store.set('saju.mpOpen',$('mp').open));
+
+// 글자를 누르면 원국·대운에서 합·충·형·파·해 하는 글자를 움직임으로 보여 줍니다
+const GANS='甲乙丙丁戊己庚辛壬癸', ZHIS='子丑寅卯辰巳午未申酉戌亥';
+function rxRel(t,a,b){
+ if(a===b)return t==='z'&&[4,6,9,11].includes(a)?['weak','자형(自刑)']:null;
+ if(t==='g'){const d=Math.abs(a-b);return d===5?['hap','천간합']:d===6?['chong','천간충']:null}
+ if(Math.abs(a-b)===6)return['chong','충'];
+ if((a+b)%12===1)return['hap','육합'];
+ if(a%4===b%4)return['hap','반합(삼합)'];
+ const X=[[2,5,8],[1,10,7]];if(X.some(g=>g.includes(a)&&g.includes(b))||(a===0&&b===3)||(a===3&&b===0))return['weak','형'];
+ const e=a%2?b:a,o=a%2?a:b;if(a%2!==b%2&&(e+9)%12===o)return['weak','파'];
+ if((a+b)%12===7)return['weak','해'];
+ return null;
+}
+function rxClear(){document.querySelectorAll('#out .rc').forEach(e=>e.classList.remove('rx-sel','rx-chong','rx-hap','rx-weak'));const l=$('rxl');if(l)l.textContent='글자를 누르면 원국·대운에서 합·충하는 글자가 함께 움직입니다.'}
+function rxPick(el){
+ const was=el.classList.contains('rx-sel');rxClear();if(was)return;
+ el.classList.add('rx-sel');
+ const t=el.dataset.t,v=+el.dataset.v,src=el.dataset.s,CH=t==='g'?GANS:ZHIS,out=[];
+ document.querySelectorAll(`#out .rc[data-t="${t}"]`).forEach(o=>{
+  if(o===el||(src==='d'&&o.dataset.s==='d'))return;
+  const r=rxRel(t,v,+o.dataset.v);if(!r)return;
+  o.classList.add('rx-'+r[0]);
+  if(o.dataset.s==='n'||o.closest('.now'))out.push(`${o.dataset.s==='n'?'원국 '+o.dataset.p:o.dataset.p} ${CH[+o.dataset.v]} · ${[v,+o.dataset.v].sort((x,y)=>x-y).map(i=>CH[i]).join('')} ${r[1]}`);
+ });
+ $('rxl').textContent=(src==='n'?'원국 '+el.dataset.p:el.dataset.p)+' '+CH[v]+' 기준: '+(out.length?out.join(', '):'원국과 지금 대운에서 크게 반응하는 글자가 없습니다')+(src==='n'?'. 다른 대운에서 반응하는 글자도 함께 표시했습니다.':'.');
+}
+$('out').addEventListener('click',e=>{const r=e.target.closest('.rc');if(r){e.stopPropagation();rxPick(r)}});
+$('out').addEventListener('keydown',e=>{const r=e.target.closest('.rc');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();rxPick(r)}});
+document.addEventListener('click',e=>{if(!e.target.closest('#out .rc'))rxClear()});
 $('tu').addEventListener('change',()=>{$('bt').disabled=$('tu').checked});
 const move=k=>{cur.m+=k;if(cur.m<1){cur.m=12;cur.y--}if(cur.m>12){cur.m=1;cur.y++}renderCal()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
