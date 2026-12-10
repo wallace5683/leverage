@@ -107,7 +107,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 @keyframes rxShake{0%,55%,100%{transform:translateX(0) rotate(0)}10%{transform:translateX(-3px) rotate(-4deg)}20%{transform:translateX(3px) rotate(4deg)}30%{transform:translateX(-2px) rotate(-2deg)}40%{transform:translateX(2px) rotate(2deg)}}
 @keyframes rxGlow{0%,100%{box-shadow:0 0 0 2px var(--wood)}50%{box-shadow:0 0 0 2px var(--wood),0 0 12px 3px light-dark(rgba(31,122,77,.55),rgba(95,207,147,.6))}}
 @media (prefers-reduced-motion:reduce){#out .rc.rx-chong,#out .rc.rx-hap{animation:none}}
-.rxl{font-size:13px;color:var(--mute);margin:6px 0 0;word-break:keep-all;min-height:1.4em}
+.rxl{font-size:13px;line-height:1.5;color:var(--mute);margin:10px 0 0;word-break:keep-all;min-height:3em}@media (max-width:700px){.rxl{min-height:6em}}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
@@ -278,11 +278,11 @@ function compute(p){
   ${cols.map((c,i)=>`<div class="tg">${c[1]?(i===1?'일간':c[1].tg):''}</div>`).join('')}
   ${cols.map((c,i)=>`<div class="ch ${i===1?'me':''}">${c[1]?`<span class="hz"><span class="rc ${c[1].ge}" data-s="n" data-p="${c[0][0]}간" data-t="g" data-v="${c[1].g}" role="button" tabindex="0">${c[1].gz[0]}</span><br><span class="rc ${c[1].ze}" data-s="n" data-p="${c[0][0]}지" data-t="z" data-v="${c[1].z}" role="button" tabindex="0">${c[1].gz[1]}</span></span>`:'<span class="t">?<br>?</span>'}</div>`).join('')}
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}
- </div><p class="rxl" id="rxl" aria-live="polite">글자를 누르면 원국·대운에서 합·충하는 글자가 함께 움직입니다.</p><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
+ </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
  <p class="kp"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</span></p></div>
  <div><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map(d=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
-  return `<div class="${on?'now':''}"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}" role="button" tabindex="0">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}" role="button" tabindex="0">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div></div>`;
+  return `<div class="${on?'now':''}"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}" role="button" tabindex="0">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}" role="button" tabindex="0">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div></div><p class="rxl" id="rxl" aria-live="polite">글자를 누르면 원국·대운에서 합·충하는 글자가 함께 움직입니다.</p>`;
  const n=document.querySelector('#dae .now'); if(n) n.parentNode.scrollLeft=n.offsetLeft-n.parentNode.offsetLeft-80;
 }
 function cell(y,m,d){
