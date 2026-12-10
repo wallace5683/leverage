@@ -98,6 +98,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .yr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:10px 0 4px}.yb{border-radius:6px;padding:5px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.yb .yl{display:none}@media (min-width:700px){.yb .yl{display:inline}}.yb b{white-space:nowrap;font-size:12px;font-weight:600;color:var(--mute)}.yb .hz{font:700 14px/1.1 "Noto Serif KR",serif;writing-mode:vertical-rl}
 @media (min-width:700px){.yb .hz{writing-mode:horizontal-tb;font-size:15px}}
 .yb.g,.tll .sw.g{background:light-dark(#d5ecdf,#1f4a34)}.yb.n{background:light-dark(#eceae4,#2c2c31)}.yb.b{background:light-dark(#f6d9d3,#55271f)}.yb.m,.tll .sw.m{background:light-dark(#eef1d8,#3d4426)}
+.pc .rt{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:2px;vertical-align:1px}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
@@ -177,6 +178,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
    <form id="f">
     <div class="fgrid">
      <label>이름(구분용)<input id="nm" maxlength="20" placeholder="예: 나"></label>
+     <label>관계<select id="rl"><option value="">선택 안 함</option><option value="self">본인</option><option value="spouse">배우자·연인</option><option value="child">자녀</option><option value="parent">부모</option><option value="sib">형제자매</option><option value="kin">친척</option><option value="friend">친구</option><option value="work">동료·사업 파트너</option><option value="etc">기타</option></select></label>
      <label>성별<select id="gd"><option value="1">남</option><option value="0">여</option></select></label>
      <label>달력<select id="cl"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
      <label>생년월일<input id="bd" type="date" required min="1901-01-01" max="2099-12-31"></label>
@@ -231,6 +233,7 @@ const yrH=ys=>`<div class="yr">${ys.map(x=>`<div class="yb ${x.c}" title="${x.y}
 const glH=(t,arr)=>`<div class="glance"><h5>${t}</h5><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
 const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RELN={self:'본인',spouse:'배우자·연인',child:'자녀',parent:'부모',sib:'형제자매',kin:'친척',friend:'친구',work:'동료',etc:'기타'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const now=new Date();
 const RD=window.SajuReading;
@@ -243,15 +246,15 @@ const tg=p=>p&&p.tg?p.tg+'·'+p.tz:'';
 function readForm(){
  const [y,m,d]=$('bd').value.split('-').map(Number), tu=$('tu').checked||!$('bt').value, [h,mi]=tu?[12,0]:$('bt').value.split(':').map(Number);
  return {id:editing||'p'+Date.now(),name:$('nm').value.trim()||'명식',
-  y,m,d,h,mi,timeKnown:!tu,calendar:$("cl").value,leap:$('lp').checked,gender:+$('gd').value,lon:$('lon').value?+$('lon').value:null,yong:$('ys').value,dst:$('ds').checked,ziSect:+$('zi').value};
+  y,m,d,h,mi,timeKnown:!tu,calendar:$("cl").value,leap:$('lp').checked,gender:+$('gd').value,lon:$('lon').value?+$('lon').value:null,yong:$('ys').value,dst:$('ds').checked,ziSect:+$('zi').value,rel:$('rl').value};
 }
 function fillForm(p){
  $('nm').value=p.name;$('gd').value=p.gender;$("cl").value=p.calendar;$('bd').value=ymd(p.y,p.m,p.d);
  $('bt').value=p.timeKnown?String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):'';$('tu').checked=!p.timeKnown;
- $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;$('ys').value=p.yong||'';
+ $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;$('ys').value=p.yong||'';$('rl').value=p.rel||'';
 }
 function renderProfiles(){
- $('plist').innerHTML=profiles.map(p=>`<div class="pc${p.id===active?' on':''}"><button type="button" data-act="use" data-id="${esc(p.id)}"><span class="nw">${esc(p.name)}</span> · <span class="nw">${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''}</span> · <span class="nw">${p.gender?'남':'여'}</span></button><button type="button" data-act="edit" data-id="${esc(p.id)}">수정</button><button type="button" data-act="del" data-id="${esc(p.id)}"${delArm===p.id?' class="warn"':''}>${delArm===p.id?'정말 삭제':'삭제'}</button></div>`).join('');
+ $('plist').innerHTML=profiles.map(p=>`<div class="pc${p.id===active?' on':''}"><button type="button" data-act="use" data-id="${esc(p.id)}">${p.rel?`<span class="rt">${esc(RELN[p.rel]||'')}</span> `:''}<span class="nw">${esc(p.name)}</span> · <span class="nw">${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''}</span> · <span class="nw">${p.gender?'남':'여'}</span></button><button type="button" data-act="edit" data-id="${esc(p.id)}">수정</button><button type="button" data-act="del" data-id="${esc(p.id)}"${delArm===p.id?' class="warn"':''}>${delArm===p.id?'정말 삭제':'삭제'}</button></div>`).join('');
  const ep=profiles.find(p=>p.id===editing);
  $('save').textContent=ep?'수정 내용 저장':'명식 저장';
  $('editing').textContent=ep?`“${ep.name}” 수정 중`:profiles.length?'새 명식 입력 중':'';
@@ -331,7 +334,7 @@ function renderNatal(){
  if(!chart){box.hidden=true;return}
  box.hidden=false;
  const EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], max=Math.max(...A.es), G=RD.GROUP;
- const t=new Date(), n=RD.natal(A,chart,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart));
+ const t=new Date(), n=RD.natal(A,chart,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart),(profiles.find(p=>p.id===active)||{}).rel);
  const li=x=>`<li>${fmt(x)}</li>`;
  const sec=(title,arr)=>`<section><h4>${title}</h4><ul>${arr.map(li).join('')}</ul></section>`;
  const nOpen=!!box.querySelector('details.more[open]');
@@ -368,16 +371,16 @@ function renderGh(){
   <div class="row" id="ghrow">${ghRow()}</div>`;
   return}
  const L=[];
- profiles.filter(p=>ghPick.includes(p.id)).forEach(p=>{try{const c=C.chart(p);L.push({id:p.id,n:p.name||'이름 없음',c,a:RD.analyze(c,p.yong)})}catch(e){}});
+ profiles.filter(p=>ghPick.includes(p.id)).forEach(p=>{try{const c=C.chart(p);L.push({id:p.id,n:p.name||'이름 없음',c,a:RD.analyze(c,p.yong),rel:p.rel||''})}catch(e){}});
  if(L.length<2){ghShow=false;renderGh();return}
- const M={}, key=(i,j)=>i<j?i+'|'+j:j+'|'+i;
- for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)M[key(i,j)]=RD.gunghap(L[i].a,L[i].c,L[j].a,L[j].c,L[i].n,L[j].n);
- const me=Math.max(0,L.findIndex(x=>x.id===active)), grp=L.length>2;
+ const M={}, key=(i,j)=>i<j?i+'|'+j:j+'|'+i, relOf=(i,j)=>L[i].rel==='self'&&L[j].rel&&L[j].rel!=='self'?{kind:L[j].rel,self:0}:L[j].rel==='self'&&L[i].rel&&L[i].rel!=='self'?{kind:L[i].rel,self:1}:null;
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)M[key(i,j)]=RD.gunghap(L[i].a,L[i].c,L[j].a,L[j].c,L[i].n,L[j].n,relOf(i,j));
+ const me=L.findIndex(x=>x.rel==='self')>=0?L.findIndex(x=>x.rel==='self'):Math.max(0,L.findIndex(x=>x.id===active)), grp=L.length>2;
  if(!ghSel||!L[ghSel[0]]||!L[ghSel[1]]||ghSel[0]===ghSel[1])ghSel=null;
  const others=L.map((x,i)=>i).filter(i=>i!==me).map(i=>({i,s:M[key(me,i)].score})).sort((p,q)=>q.s-p.s);
  const bestO=others[0], worstO=others[others.length-1];
  if(!ghSel)ghSel=[me,bestO.i];
- const [si,sj]=ghSel, r=si<sj?M[key(si,sj)]:RD.gunghap(L[si].a,L[si].c,L[sj].a,L[sj].c,L[si].n,L[sj].n);
+ const [si,sj]=ghSel, r=si<sj?M[key(si,sj)]:RD.gunghap(L[si].a,L[si].c,L[sj].a,L[sj].c,L[si].n,L[sj].n,relOf(si,sj));
  const gb=RD.groupBalance(L), EKH=['木(목)','火(화)','土(토)','金(금)','水(수)'], EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], mx=Math.max(...gb.pct);
  const meN=L[me].n;
  const pairs=Object.entries(M).map(([k,v])=>{const [i,j]=k.split('|').map(Number);return {i,j,s:v.score}}).sort((p,q)=>q.s-p.s), avg=Math.round(pairs.reduce((t,p)=>t+p.s,0)/pairs.length), pb=pairs[0], pw=pairs[pairs.length-1];
@@ -408,7 +411,7 @@ function activate(id){
  renderProfiles();all();
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();if(!$('bd').value)return;const p=readForm();
- const i=profiles.findIndex(x=>x.id===p.id);if(i>=0)profiles[i]=p;else profiles.push(p);store.set('saju.profiles',profiles);activate(p.id)});
+ if(p.rel==='self')profiles.forEach(x=>{if(x.id!==p.id&&x.rel==='self')x.rel=''});const i=profiles.findIndex(x=>x.id===p.id);if(i>=0)profiles[i]=p;else profiles.push(p);store.set('saju.profiles',profiles);activate(p.id)});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
  if(act!=='del')delArm=null;
  if(act==='use')activate(id);
