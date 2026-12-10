@@ -85,6 +85,12 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:light-dark(#f6e2df,#47221d);color:light-dark(#a3352b,#ffb3a8)}.adv.g i{background:light-dark(#e3f0e6,#1f3a2b)!important;color:light-dark(#1f6b3a,#9fd8b4)!important}#dayp li,.natal li{margin:6px 0;line-height:1.65}
 .story{margin:14px 0 4px;font-size:16px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}.story section{margin:0 0 18px}.story h5{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--ink)}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
+.ghs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+table.ght{border-collapse:collapse;font-size:14px}table.ght th,table.ght td{padding:4px;text-align:center;white-space:nowrap}table.ght th{color:var(--mute);font-weight:500}table.ght th.r{text-align:end}
+table.ght button{min-height:40px;min-width:52px;border-radius:8px;border:1px solid var(--line);padding:0 8px;font-size:15px;font-variant-numeric:tabular-nums}table.ght button.on{outline:2px solid var(--ink);outline-offset:1px}
+table.ght button.g2,table.ght button.g1{background:light-dark(#dcefe4,#1f3a2b)}table.ght button.b1,table.ght button.b2{background:light-dark(#f7dcd6,#47221d)}table.ght button.g2,table.ght button.b2{font-weight:700}
+.ghd{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+@media (max-width:720px){.ghs{grid-template-columns:minmax(0,1fr)}}
 .secs{margin-top:12px;border-top:1px solid var(--line)}.secs section{padding:2px 0 6px}
 @media(max-width:760px){.ov{grid-template-columns:minmax(0,1fr)}}
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rel span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
@@ -188,6 +194,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
  </div>
  <section class="panel" id="dayp"></section>
  <section class="panel natal" id="natal" hidden></section>
+ <section class="panel gh" id="gh" hidden></section>
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준</p>
 </div>
 <script src="lunar.js"></script>
@@ -321,7 +328,34 @@ function renderNatal(){
  if(nOpen)box.querySelector('details.more').open=true;
 }
 function renderSide(){renderDay()}
-function all(){renderCal();renderDay();renderNatal()}
+let ghSel=null;
+function renderGh(){
+ const box=$('gh'), L=[];
+ profiles.forEach(p=>{try{const c=C.chart(p);L.push({id:p.id,n:p.name||'이름 없음',c,a:RD.analyze(c,p.yong)})}catch(e){}});
+ if(L.length<2){box.hidden=true;return}
+ box.hidden=false;
+ const M={}, key=(i,j)=>i<j?i+'|'+j:j+'|'+i;
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)M[key(i,j)]=RD.gunghap(L[i].a,L[i].c,L[j].a,L[j].c,L[i].n,L[j].n);
+ const me=Math.max(0,L.findIndex(x=>x.id===active));
+ const others=L.map((x,i)=>i).filter(i=>i!==me).map(i=>({i,s:M[key(me,i)].score})).sort((p,q)=>q.s-p.s);
+ const bestO=others[0], worstO=others[others.length-1];
+ if(!ghSel||!L[ghSel[0]]||!L[ghSel[1]]||ghSel[0]===ghSel[1])ghSel=[me,bestO.i];
+ const [si,sj]=ghSel, r=si<sj?M[key(si,sj)]:RD.gunghap(L[si].a,L[si].c,L[sj].a,L[sj].c,L[si].n,L[sj].n);
+ const gb=RD.groupBalance(L), EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], mx=Math.max(...gb.pct);
+ const meN=L[me].n;
+ const head=[{h:'나와 잘 맞는 사람',t:`저장된 명식 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(others.length>1?(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 부딪히기 쉬우니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 가장 덜 맞는 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 부딪히는 사이는 아닙니다.`):'')},{h:'모였을 때의 기운',t:gb.txt}];
+ box.innerHTML=`<h3>궁합</h3>
+  ${storyH(head)}
+  <div class="ghs"><div class="scroll"><table class="ght"><thead><tr><th></th>${L.map(x=>`<th>${esc(x.n)}</th>`).join('')}</tr></thead><tbody>
+  ${L.map((x,i)=>`<tr><th class="r">${esc(x.n)}</th>${L.map((y,j)=>i===j?'<td>—</td>':`<td><button type="button" class="${M[key(i,j)].grade[1]}${(i===si&&j===sj)||(i===sj&&j===si)?' on':''}" data-gi="${i}" data-gj="${j}" aria-label="${esc(x.n)}와 ${esc(y.n)} 궁합 ${M[key(i,j)].score}점">${M[key(i,j)].score}</button></td>`).join('')}</tr>`).join('')}
+  </tbody></table><p class="note">숫자를 누르면 두 사람의 궁합 풀이가 아래에 열립니다.</p></div>
+  <div>${gb.pct.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${Math.round(v*100)}%</span></div>`).join('')}</div></div>
+  <div class="ghd" id="ghd"><div class="verdict"><div class="gbig ${r.grade[1]}"><small>${esc(L[si].n)} · ${esc(L[sj].n)}</small>${r.score}점</div><div><p class="head">${esc(r.grade[0])}</p><p class="sub2"><span class="nw">일간 ${esc(r.parts.stem.k)}</span> · <span class="nw">일지 ${esc(r.parts.branch.k)}</span></p></div></div>
+  ${storyH(r.story)}
+  <details class="more"><summary>자세한 근거 · 점수 계산</summary><ul>${r.basis.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
+}
+$('gh').addEventListener('click',e=>{const b=e.target.closest('button[data-gi]');if(!b)return;ghSel=[+b.dataset.gi,+b.dataset.gj];renderGh();$('ghd').scrollIntoView({behavior:'smooth',block:'nearest'})});
+function all(){renderCal();renderDay();renderNatal();renderGh()}
 function activate(id){
  const p=profiles.find(x=>x.id===id); active=p?p.id:null; store.set('saju.active',active);
  editing=p?p.id:null;

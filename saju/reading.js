@@ -677,6 +677,74 @@
     out.career = careerTxt(a, c);
     return out;
   }
+  // 궁합: 일간 생극·일지 합충·용신 보완·대운 흐름. 모든 명식에 같은 규칙을 씁니다.
+  var EHG = '木火土金水';
+  function stemRel(g1, g2) {
+    var e1 = el(g1), e2 = el(g2), d = Math.abs(g1 - g2);
+    if (d === 5) return { v: 0.7, k: '천간합(天干合)', t: GAN[g1] + GAN[g2] + '이 합을 이루어, 처음 만났을 때부터 서로에게 끌리고 마음이 쉽게 묶이는 사이입니다.' };
+    if (d === 6) return { v: -0.5, k: '천간충(天干沖)', t: GAN[g1] + pp(GK[g1], '과', '와') + ' ' + GAN[g2] + pp(GK[g2], '이', '가') + ' 서로 부딪히는 자리라, 생각하는 방식이 정반대여서 말다툼이 잦기 쉽습니다.' };
+    if (e1 === e2) return { v: 0.25, k: '비화(比和)', t: '같은 ' + EHG[e1] + ' 기운이라 친구처럼 대등하고 말이 잘 통하지만, 둘 다 자기 방식을 고집하면 경쟁이 되기 쉽습니다.' };
+    if ((e1 + 1) % 5 === e2) return { v: 0.4, k: '상생(相生)', t: EHG[e1] + pp(E_KO[e1], '이', '가') + ' ' + EHG[e2] + pp(E_KO[e2], '을', '를') + ' 낳는 관계라, 한쪽이 베풀고 다른 쪽이 그 덕을 받으며 자라는 사이입니다.', giver: 0 };
+    if ((e2 + 1) % 5 === e1) return { v: 0.4, k: '상생(相生)', t: EHG[e2] + pp(E_KO[e2], '이', '가') + ' ' + EHG[e1] + pp(E_KO[e1], '을', '를') + ' 낳는 관계라, 한쪽이 베풀고 다른 쪽이 그 덕을 받으며 자라는 사이입니다.', giver: 1 };
+    if ((e1 + 2) % 5 === e2) return { v: -0.15, k: '상극(相剋)', t: EHG[e1] + pp(E_KO[e1], '이', '가') + ' ' + EHG[e2] + pp(E_KO[e2], '을', '를') + ' 누르는 관계라, 한쪽이 이끌고 다른 쪽이 맞춰 주는 모양이 되기 쉽습니다.', ctrl: 0 };
+    return { v: -0.15, k: '상극(相剋)', t: EHG[e2] + pp(E_KO[e2], '이', '가') + ' ' + EHG[e1] + pp(E_KO[e1], '을', '를') + ' 누르는 관계라, 한쪽이 이끌고 다른 쪽이 맞춰 주는 모양이 되기 쉽습니다.', ctrl: 1 };
+  }
+  function branchRel(z1, z2) {
+    var zz = ZHI[z1] + ZHI[z2];
+    if ((z1 + z2) % 12 === 1) return { v: 0.7, k: '육합(六合)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 육합을 이루어, 함께 살 때 생활의 리듬이 잘 맞고 정이 깊어지는 사이입니다.' };
+    if (Math.abs(z1 - z2) === 6) return { v: -0.6, k: '충(沖)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 충이라, 생활 습관과 속도가 달라 가까이 있을수록 부딪히기 쉽습니다.' };
+    if (z1 !== z2 && z1 % 4 === z2 % 4) return { v: 0.45, k: '삼합(三合)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 삼합의 한 팀이라, 같은 목표를 향할 때 손발이 잘 맞습니다.' };
+    if ((z1 + z2) % 12 === 7) return { v: -0.35, k: '해(害)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 해(害)라, 작은 서운함이 쌓이기 쉬우니 그때그때 풀어 주는 것이 좋습니다.' };
+    if (isPa(z1, z2)) return { v: -0.2, k: '파(破)', t: '두 사람의 배우자 자리(일지)가 ' + zz + ' 파(破)라, 약속이 어긋나는 일이 생기기 쉬우니 중요한 일은 확인을 한 번 더 하세요.' };
+    if (z1 === z2) return { v: [4, 6, 9, 11].indexOf(z1) >= 0 ? -0.15 : 0.2, k: '같은 지지', t: '두 사람의 배우자 자리(일지)가 같은 ' + ZHI[z1] + '라 생활 방식이 닮았' + ([4, 6, 9, 11].indexOf(z1) >= 0 ? '지만, 자형(自刑)이라 서로의 단점도 거울처럼 비쳐 보이기 쉽습니다.' : '고 편안합니다.') };
+    return { v: 0, k: '무난', t: '두 사람의 배우자 자리(일지)는 ' + zz + '로 특별히 합하거나 부딪히지 않아, 함께 만들어 가는 대로 흘러갑니다.' };
+  }
+  // b의 오행 구성이 a에게 얼마나 맞는지(a의 희기 기준)
+  function supply(a, b) {
+    var dE = el(a.dg), v = 0, T = b.total;
+    for (var e = 0; e < 5; e++) v += a.role[grp(a.dg, e)] * b.es[e] / T;
+    var yE = (dE + a.yong) % 5;
+    return { v: v, yE: yE, yPct: b.es[yE] / T, bad: a.badset.map(function (g) { return (dE + g) % 5; }) };
+  }
+  function daeAt(c, Y) { var d = null; (c.daYun || []).forEach(function (x) { if (x.y <= Y) d = x; }); return d; }
+  function gunghap(a1, c1, a2, c2, n1, n2) {
+    var sr = stemRel(c1.dayGan, c2.dayGan), br = branchRel(c1.day.z, c2.day.z), s12 = supply(a1, a2), s21 = supply(a2, a1);
+    var sup = (s12.v + s21.v) / 2;
+    var tot = 0.3 * sr.v + 0.3 * br.v + 0.4 * Math.max(-1, Math.min(1, sup * 2.2));
+    var score = Math.round(Math.max(5, Math.min(98, 55 + 45 * tot)));
+    var grade = score >= 75 ? ['아주 잘 맞음', 'g2'] : score >= 62 ? ['잘 맞음', 'g1'] : score >= 48 ? ['무난', 'n'] : score >= 35 ? ['노력 필요', 'b1'] : ['부딪히기 쉬움', 'b2'];
+    var Y0 = new Date().getFullYear(), good = [], hard = [], cur = null;
+    for (var y = Y0; y < Y0 + 40; y++) {
+      var d1 = daeAt(c1, y), d2 = daeAt(c2, y); if (!d1 || !d2) continue;
+      var v1 = pval(a1, d1.p), v2 = pval(a2, d2.p), k = v1 > 0.1 && v2 > 0.1 ? 'g' : v1 < -0.1 && v2 < -0.1 ? 'b' : '';
+      if (cur && cur.k === k) cur.to = y; else { if (cur && cur.k) (cur.k === 'g' ? good : hard).push(cur); cur = { k: k, from: y, to: y }; }
+    }
+    if (cur && cur.k) (cur.k === 'g' ? good : hard).push(cur);
+    var rng = function (r) { return r.from + (r.to > r.from ? '~' + r.to : '') + '년'; };
+    var IGA = function (n) { return n === '나' ? '내가' : n + pp(n, '이', '가'); };
+    var sTxt = function (s, me, you) { return you + '의 사주에는 ' + me + '에게 필요한 ' + EHG[s.yE] + '(' + E_KO[s.yE] + ') 기운이 ' + Math.round(s.yPct * 100) + '% 있어, ' + (s.v > 0.12 ? me + pp(me, '은', '는') + ' 곁에 있기만 해도 힘이 나고 마음이 편해지기 쉽습니다.' : s.v < -0.08 ? me + '에게는 다소 버거운 기운이 많아, 함께 오래 있으면 지치기 쉬우니 각자의 시간이 필요합니다.' : me + '에게 크게 보태지도 덜어 내지도 않는 무난한 기운입니다.'); };
+    var story = [];
+    var best = [['마음의 결', sr.v], ['생활의 합', br.v], ['서로 채워 주는 기운', sup * 2.2]].sort(function (x, y) { return y[1] - x[1]; });
+    story.push({ h: '한마디로', t: n1 + pp(n1, '과', '와') + ' ' + n2 + '의 궁합은 ' + score + '점, ' + grade[0] + '입니다. ' + (best[0][1] > 0.2 ? '가장 큰 힘은 ' + best[0][0] + '에서 나오고, ' : '') + (best[2][1] < -0.1 ? best[2][0] + ' 쪽은 서로 노력이 필요한 부분입니다.' : '크게 걸리는 부분 없이 무난하게 어울립니다.') });
+    story.push({ h: '마음의 결 · 일간 ' + GAN[c1.dayGan] + '·' + GAN[c2.dayGan], t: sr.t + (sr.giver === 0 ? ' 이 관계에서는 ' + IGA(n1) + ' 주로 챙겨 주는 쪽입니다.' : sr.giver === 1 ? ' 이 관계에서는 ' + IGA(n2) + ' 주로 챙겨 주는 쪽입니다.' : sr.ctrl === 0 ? ' 이 관계에서는 ' + IGA(n1) + ' 주도하는 편입니다.' : sr.ctrl === 1 ? ' 이 관계에서는 ' + IGA(n2) + ' 주도하는 편입니다.' : '') });
+    story.push({ h: '생활의 합 · 일지 ' + ZHI[c1.day.z] + '·' + ZHI[c2.day.z], t: br.t });
+    story.push({ h: '서로 채워 주는 기운', t: sTxt(s12, n1, n2) + ' ' + sTxt(s21, n2, n1) });
+    story.push({ h: '함께하는 시기', t: (good.length ? '두 사람의 대운이 함께 좋은 때는 ' + good.slice(0, 2).map(rng).join('과 ') + '입니다. 이때 함께 큰 계획을 세우면 힘이 배로 실립니다.' : '앞으로 두 사람의 대운이 동시에 크게 좋아지는 때는 뚜렷하지 않아, 한 사람이 좋을 때 다른 사람을 끌어 주는 방식이 잘 맞습니다.') + (hard.length ? ' 반대로 ' + hard.slice(0, 2).map(rng).join('과 ') + '에는 둘 다 버거운 때라, 큰일을 동시에 벌이기보다 서로 쉬어 가게 돕는 편이 좋습니다.' : '') });
+    var tip = br.v < -0.3 ? '생활 공간과 일정에서 각자의 영역을 정해 두면 부딪힘이 크게 줄어듭니다.' : sr.v < -0.3 ? '의견이 갈릴 때는 결론을 바로 내지 말고 하루쯤 묵혔다가 다시 이야기하세요.' : sup < -0.04 ? '함께하는 시간만큼 각자 충전하는 시간을 챙기면 관계가 오래 갑니다.' : '지금처럼 서로의 장점을 말로 자주 표현해 주면 좋은 흐름이 오래 이어집니다.';
+    story.push({ h: '잘 지내는 법', t: tip });
+    var basis = ['일간 ' + GAN[c1.dayGan] + ' · ' + GAN[c2.dayGan] + ' · ' + sr.k + ' (' + (sr.v > 0 ? '+' : '') + sr.v + ')', '일지 ' + ZHI[c1.day.z] + ' · ' + ZHI[c2.day.z] + ' · ' + br.k + ' (' + (br.v > 0 ? '+' : '') + br.v + ')', n1 + ' ← ' + n2 + ' 오행 보완 ' + s12.v.toFixed(2) + ' (용신 ' + EHG[s12.yE] + ' ' + Math.round(s12.yPct * 100) + '%)', n2 + ' ← ' + n1 + ' 오행 보완 ' + s21.v.toFixed(2) + ' (용신 ' + EHG[s21.yE] + ' ' + Math.round(s21.yPct * 100) + '%)', '비중: 일간 30% · 일지 30% · 용신 보완 40%'];
+    return { score: score, grade: grade, story: story, basis: basis, parts: { stem: sr, branch: br, s12: s12, s21: s21 } };
+  }
+  // 그룹 전체 오행 균형
+  function groupBalance(list) {
+    var es = [0, 0, 0, 0, 0];
+    list.forEach(function (x) { for (var e = 0; e < 5; e++) es[e] += x.a.es[e] / x.a.total; });
+    var T = es.reduce(function (p, q) { return p + q; }, 0), pct = es.map(function (v) { return v / T; });
+    var hi = pct.indexOf(Math.max.apply(null, pct)), lo = pct.indexOf(Math.min.apply(null, pct));
+    var giver = list.map(function (x) { return [x.n, x.a.es[lo] / x.a.total]; }).sort(function (p, q) { return q[1] - p[1]; })[0];
+    var txt = '모두 모였을 때 ' + EHG[hi] + '(' + E_KO[hi] + ') 기운이 ' + Math.round(pct[hi] * 100) + '%로 가장 많아, ' + ['성장과 새 출발', '열정과 표현', '안정과 신뢰', '결단과 원칙', '지혜와 유연함'][hi] + '의 기운이 모임의 분위기를 이끕니다. ' + (pct[hi] >= 0.3 ? '다만 지나치면 ' + EM[hi][2] + '. ' : '') + '반대로 ' + EHG[lo] + '(' + E_KO[lo] + ') 기운은 ' + Math.round(pct[lo] * 100) + '%로 가장 적어 ' + EM[lo][3] + '. ' + (giver && giver[1] > 0.12 ? '이 빈자리는 ' + EHG[lo] + ' 기운을 가장 많이 가진 ' + giver[0] + pp(giver[0], '이', '가') + ' 채워 줄 수 있습니다.' : '이 기운은 모임 밖의 사람이나 활동으로 보태면 좋습니다.');
+    return { pct: pct, hi: hi, lo: lo, txt: txt };
+  }
   var E_EN = ['wood', 'fire', 'earth', 'metal', 'water'];
-  return { natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
+  return { gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
 });
