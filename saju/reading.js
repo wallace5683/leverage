@@ -625,8 +625,53 @@
     var zs3 = ZHI.split('').map(function (z, i) { return [i, zval(a, { z: i })]; }).sort(function (x, y) { return y[1] - x[1]; });
     var gStem = GAN.split('').filter(function (g, i) { return val(a, tenGod(dg, i)) > 0.3; }), bStem = GAN.split('').filter(function (g, i) { return val(a, tenGod(dg, i)) < -0.3; });
     st.push({ h: '잘 풀리는 운', t: '그래서 운에서 ' + gStem.join('·') + ' 같은 천간과 ' + zs3.slice(0, 3).map(function (x) { return ZHI[x[0]]; }).join('·') + ' 같은 지지가 들어올 때 일이 잘 풀립니다.' + (mainF && a.role[grp(dg, mainF.e)] < 0 ? ' 특히 ' + mainF.m.map(function (m) { return ZHI[(m + 6) % 12]; }).join('·') + ' 운이 와서 뭉쳐 있던 ' + EH[mainF.e] + '국을 흔들어 풀어 주면, 막혀 있던 기운이 터지면서 재물과 기회가 함께 열리는 경험을 하기 쉽습니다.' : '') + (bStem.length ? ' 반대로 ' + bStem.join('·') + pp(GK[GAN.indexOf(bStem[bStem.length - 1])], '이', '가') + ' 겹쳐 들어오는 시기에는 ' + (mainBad >= 0 ? EH[mainBad] + ' 기운이 더 쌓여 ' + G_UN[grp(dg, mainBad)][1] + ' 흐름이 되기 쉬우니, 새로 벌이기보다 지키고 다지는 쪽이 현명합니다.' : '무리하지 않는 편이 좋습니다.') : '') });
-    if (now) st.push({ h: '지금의 운', t: (now.dae ? '지금 지나고 있는 ' + now.dae.gz + ' 대운은 ' + (dv > 0.15 ? '순풍이 부는 10년이라, 계획해 둔 일을 넓혀 가기 좋은 때입니다.' : dv < -0.15 ? '바탕이 버거운 10년이라, 확장보다 실력과 자산을 다져 두면 다음 대운에서 크게 쓰입니다.' : '큰 기복이 없는 10년이라, 세운의 좋은 해를 기회로 삼으면 됩니다.') + ' ' : '') + '올해 ' + now.se.gz + '년은 ' + (sv > 0.15 ? '용신을 돕는 해라 미뤄 둔 시도를 꺼내 보기 좋습니다.' : sv < -0.15 ? '조심스럽게 다지며 지나갈 해입니다.' : '평이한 해라 기반을 다지는 데 쓰면 좋습니다.') + ' 이 사주는 ' + (rs >= 5 ? '넘어져도 금방 다시 일어서는 오뚝이형' : rs >= 3 ? '휘어지되 부러지지 않는 대나무형' : '섬세하지만 충격에 약한 유리컵형') + '이니, ' + (rs >= 5 ? '두려워하지 말고 여러 번 시도하는 쪽이 이롭습니다.' : rs >= 3 ? '힘든 시기에는 쉬어 가는 구간을 미리 두면 오래 갑니다.' : '한 번에 크게 걸기보다 나누어 쌓아 가는 쪽이 이롭습니다.') });
-    st.push({ h: '진로와 조언', t: '타고난 결로는 ' + JOB_G[a.yong] + ' 쪽에서 운이 잘 붙습니다. 같은 사주라도 어떤 환경에서 어떤 선택을 하느냐에 따라 전혀 다르게 펼쳐지니, 이 풀이는 정해진 운명이 아니라 내 기운을 쓰는 지도로 삼으시면 됩니다.' });
+    // 사람들이 흔히 묻는 여섯 가지(재물·직업·인연·건강·사람·인생 흐름)를 풀이 속에 녹입니다
+    var gp2 = function (g) { return a.gs[g] / a.total; }, byear = c.solar.getYear(), thisY = new Date().getFullYear();
+    var DDI = ['쥐', '소', '범', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+    var dys = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pv(x.p), g: [groupOf(x.p.tg), groupOf(x.p.tz)] }; }).filter(function (x) { return x.age >= 0 && x.age < 90; });
+    var ageTxt = function (x) { return x.age + '~' + (x.age + 9) + '세(' + x.p.gz + ' 대운)'; };
+    var tgs = [c.year, c.month, c.time].filter(Boolean).map(function (p) { return p.tg; }).concat([c.year, c.month, c.day, c.time].filter(Boolean).map(function (p) { return p.tz; }));
+    var cnt = function (t) { return tgs.filter(function (x) { return x === t; }).length; };
+    var S2 = a.str;
+    // 건강: 넘치거나 모자란 오행
+    var ORG = ['간과 근육, 눈', '심장과 혈액순환', '위장과 소화', '호흡기와 피부', '신장과 허리, 몸의 냉기'];
+    var hl = [];
+    over.forEach(function (i) { hl.push(EH[i] + '(' + E_KO[i] + ') 기운이 넘쳐 ' + ORG[i] + ', 그리고 그 기운에 눌리는 ' + ORG[(i + 2) % 5] + ' 쪽이 먼저 지치기 쉽습니다.'); });
+    lack.forEach(function (i) { if (hl.length < 2 && !over.some(function (o) { return (o + 2) % 5 === i; })) hl.push(EH[i] + '(' + E_KO[i] + ') 기운이 적으니 ' + ORG[i] + ' 쪽을 평소에 챙겨 두면 좋습니다.'); });
+    var hs2 = (hl.length ? '건강으로 보면 ' + hl.join(' ') : '건강으로 보면 오행이 고르게 퍼져 크게 약한 곳은 없습니다.') + ' ' + (a.season === 'winter' ? '추운 계절에 태어났으니 몸을 따뜻하게 하고 햇볕을 자주 쬐는 습관이 가장 좋은 보약입니다.' : a.season === 'summer' ? '더운 계절에 태어났으니 열을 식히고 물과 잠을 넉넉히 챙기는 습관이 가장 좋은 보약입니다.' : '무리한 날 뒤에 쉬는 날을 꼭 두는 리듬이 가장 좋은 보약입니다.');
+    // 재물
+    var jae = gp2(2), sik = gp2(1);
+    var way = jae < 0.06 ? '재물로 보면 재성이 약해 돈을 직접 좇기보다 실력과 자격, 이름을 쌓을수록 그것이 돈으로 바뀌는 사주입니다.' : sik >= 0.1 ? '재물로 보면 재능이 돈을 낳는 구조(식상생재)라, 기술과 말, 아이디어를 상품으로 만들 때 돈이 붙습니다.' : cnt('편재') > cnt('정재') ? '재물로 보면 편재가 앞서 사업이나 거래처럼 큰 흐름을 굴려서 버는 방식이 잘 맞습니다.' : '재물로 보면 정재가 앞서 월급과 꾸준한 저축처럼 차곡차곡 쌓는 방식이 잘 맞습니다.';
+    var cap = S2.lv <= 1 && jae >= 0.25 ? ' 다만 재물이 크고 내 힘이 약한 편(재다신약)이라, 큰돈일수록 혼자 쥐기보다 믿을 사람과 나눠 관리할 때 더 많이 남습니다.' : S2.lv >= 3 && jae >= 0.1 ? ' 내 힘이 튼튼해 들어온 재물을 지켜 내는 힘도 있습니다.' : S2.lv >= 3 ? ' 힘은 넉넉한데 재물의 자리가 작아 몫을 나눠 갖게 되기 쉬우니, 계약과 몫은 처음부터 분명히 해 두세요.' : '';
+    var wd = dys.filter(function (x) { return x.age >= 20 && x.age < 70 && (x.g.indexOf(2) >= 0 || x.g.indexOf(1) >= 0) && x.v > 0.05; }).sort(function (x, y) { return y.v - x.v; }).slice(0, 2).sort(function (x, y) { return x.age - y.age; });
+    var wtxt = wd.length ? ' 돈이 모이기 좋은 때는 ' + wd.map(ageTxt).join('과 ') + '입니다.' : '';
+    // 대운의 큰 흐름
+    var dz = dys.filter(function (x) { return x.age >= 15 && x.age < 70; }), best = dz.slice().sort(function (x, y) { return y.v - x.v; })[0], worst = dz.slice().sort(function (x, y) { return x.v - y.v; })[0];
+    var life = best ? '인생 전체로 보면 ' + ageTxt(best) + pp('운', '이', '가') + ' 가장 힘이 실리는 전성기입니다.' + (worst && worst !== best && worst.v < 0 ? ' 반대로 ' + ageTxt(worst) + '은 속도를 줄이고 내실을 다지며 쉬어 갈 시기입니다.' : '') : '';
+    // 직업 성향
+    var org = a.gs[3] + a.gs[4], ind = a.gs[0] + a.gs[1];
+    var jobT = org > ind * 1.3 ? '관성과 인성이 받쳐 주는 조직형이라, 체계 있는 조직 안에서 한 단계씩 올라갈 때 능력이 가장 잘 드러납니다.' : ind > org * 1.3 ? '비겁과 식상이 강한 독립형이라, 남이 정한 규칙보다 내 이름과 재량으로 일할 때 빛납니다.' : '조직형과 독립형의 결이 섞여 있어, 조직 안에서 내 전문 영역을 맡거나 자격을 갖춘 전문가로 일하는 방식이 잘 맞습니다.';
+    // 연애·결혼: 일지(배우자 자리)
+    var SPC = { 비견: '친구처럼 편하고 대등한', 겁재: '활달하고 승부욕 있는', 식신: '다정하고 생활을 즐길 줄 아는', 상관: '재치 있고 표현이 분명한', 편재: '활동적이고 통이 큰', 정재: '성실하고 현실적인', 편관: '추진력 있고 카리스마 있는', 정관: '반듯하고 책임감 있는', 편인: '생각이 깊고 개성 있는', 정인: '자상하고 나를 잘 챙겨 주는' };
+    var dzv = zval(a, c.day), dt = c.day.tz, spG = c.gender ? 2 : 3;
+    var love = '연애와 결혼은 배우자 자리인 일지에 ' + ZHI[c.day.z] + '(' + dt + ')의 기운이 있어, ' + SPC[dt] + ' 사람과 인연이 잘 맞습니다.' + (dzv > 0.15 ? ' 이 자리가 나를 돕는 글자라 결혼 뒤 배우자의 덕을 보기 쉽습니다.' : dzv < -0.15 ? ' 다만 이 자리가 나와 결이 다른 글자라, 가까울수록 서로의 방식을 존중하는 거리가 있어야 오래 갑니다.' : '');
+    if (a.rel.list.some(function (t) { return /일지/.test(t.split(':')[0]) && /충\(沖\)/.test(t.split(':')[0]); })) love += ' 배우자 자리가 충을 받고 있어 만남과 이별이 빠를 수 있으니, 결정은 한 계절쯤 지켜본 뒤에 하세요.';
+    var spD = dys.filter(function (x) { return x.age >= 20 && x.age < 45 && x.g.indexOf(spG) >= 0; })[0];
+    var hb = (13 - c.day.z) % 12, hy = [];
+    for (var yy = thisY; hy.length < 2 && yy < thisY + 15; yy++) if ((yy - 4 + 1200) % 12 === hb) hy.push(yy);
+    love += (spD ? ' 배우자를 뜻하는 ' + (c.gender ? '재성' : '관성') + pp(c.gender ? '재성' : '관성', '이', '가') + ' 들어오는 ' + ageTxt(spD) + '에 인연이 맺어지기 쉽고, ' : ' ') + '해로 보면 배우자 자리와 합이 되는 ' + hy.map(function (y) { return y + '년'; }).join('·') + '에 인연이 닿거나 관계가 깊어지기 쉽습니다.';
+    // 인간관계: 귀인과 조심할 관계
+    var PPL = ['뜻이 맞는 동료·친구', '후배·제자처럼 내가 이끄는 사람', '거래처·실속 있는 사람', '윗사람·조직 선배', '스승·어른처럼 나를 끌어 주는 사람'];
+    var badG = a.bing.length ? a.bing[0] : a.gi;
+    var ppl = '사람 운으로 보면 나를 살리는 귀인은 ' + PPL[a.yong] + '입니다. 천을귀인으로는 ' + GUIN[dg].map(function (z) { return DDI[z]; }).join('·') + ' 띠인 사람이 결정적인 순간에 손을 내밀어 주기 쉽습니다.' + (badG >= 0 && badG !== a.yong ? ' 반대로 ' + PPL[badG] + pp(PPL[badG], '과', '와') + '는 기대가 크면 실망도 커지니, 선을 분명히 하면 편합니다.' : '');
+    // 단락에 녹이기
+    var byH = function (h) { return st.filter(function (x) { return x.h === h; })[0]; };
+    byH('오행의 짜임').t += ' ' + hs2;
+    st.push({ h: '재물의 흐름', t: way.replace(/^재물로 보면 /, '') + cap + wtxt });
+    st.push({ h: '일과 적성', t: '타고난 결로는 ' + JOB_G[a.yong] + ' 쪽에서 운이 잘 붙습니다. 일하는 방식은 ' + jobT });
+    st.push({ h: '사람과 귀인', t: ppl.replace(/^사람 운으로 보면 /, '') });
+    st.push({ h: '연애와 결혼', t: love.replace(/^연애와 결혼은 /, '') });
+    st.push({ h: '인생의 흐름', t: life + (now ? ' ' + (now.dae ? '지금 지나고 있는 ' + now.dae.gz + ' 대운은 ' + (dv > 0.15 ? '순풍이 부는 10년이라, 계획해 둔 일을 넓혀 가기 좋은 때입니다.' : dv < -0.15 ? '바탕이 버거운 10년이라, 확장보다 실력과 자산을 다져 두면 다음 대운에서 크게 쓰입니다.' : '큰 기복이 없는 10년이라, 세운의 좋은 해를 기회로 삼으면 됩니다.') + ' ' : '') + '올해 ' + now.se.gz + '년은 ' + (sv > 0.15 ? '용신을 돕는 해라 미뤄 둔 시도를 꺼내 보기 좋습니다.' : sv < -0.15 ? '조심스럽게 다지며 지나갈 해입니다.' : '평이한 해라 기반을 다지는 데 쓰면 좋습니다.') : '') + ' 이 사주는 ' + (rs >= 5 ? '넘어져도 금방 다시 일어서는 오뚝이형' : rs >= 3 ? '휘어지되 부러지지 않는 대나무형' : '섬세하지만 충격에 약한 유리컵형') + '이니, ' + (rs >= 5 ? '두려워하지 말고 여러 번 시도하는 쪽이 이롭습니다.' : rs >= 3 ? '힘든 시기에는 쉬어 가는 구간을 미리 두면 오래 갑니다.' : '한 번에 크게 걸기보다 나누어 쌓아 가는 쪽이 이롭습니다.') + ' 같은 사주라도 어떤 환경에서 어떤 선택을 하느냐에 따라 전혀 다르게 펼쳐지니, 이 풀이는 정해진 운명이 아니라 내 기운을 쓰는 지도로 삼으시면 됩니다.' });
     out.story = st;
     out.summary = o5;
     out.career = careerTxt(a, c);
