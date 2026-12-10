@@ -591,7 +591,9 @@
     var L = m[1], e = /삼합|방합/.test(L) ? '같은 기운의 글자 셋이 한 팀으로 뭉쳤습니다.' : /반합/.test(L) ? '같은 기운의 글자 둘이 손잡아 그 기운이 커졌습니다.' : /육합/.test(L) ? '두 자리가 서로 끌어당기는 사이입니다.' : /天干沖/.test(L) ? '겉으로 드러난 두 글자(천간)가 서로 맞섭니다.' : / 충\(/.test(L) ? '두 자리가 서로 맞서는 관계입니다.' : / 해\(/.test(L) ? '서로 서운함이 쌓이기 쉬운 사이입니다.' : / 파\(/.test(L) ? '맺은 일이 계획과 달라지기 쉬운 사이입니다.' : /형/.test(L) ? '마찰과 조정이 생기기 쉬운 구조입니다.' : /天干合/.test(L) ? '두 글자가 서로 묶여 마음이 한쪽으로 쏠립니다.' : '';
     return e ? L + ': ' + e + '\n' + m[2] : t;
   }
-  function natal(a, c, now) {
+  var REL_NM = { self: '본인', spouse: '배우자·연인', child: '자녀', parent: '부모', sib: '형제자매', kin: '친척', friend: '친구', work: '동료·사업 파트너', etc: '기타' };
+  var ENV = ['숲과 나무, 새로운 배움을 자주 접하는 환경', '햇볕 아래 몸을 쓰고 마음껏 표현하는 환경', '규칙적인 식사와 잠처럼 안정된 생활 리듬', '정리된 공간과 분명한 규칙이 있는 환경', '충분한 휴식과 독서, 혼자 생각할 시간'];
+  function natal(a, c, now, rel) {
     var dg = c.dayGan, d = DM[dg], dE = el(dg), T = a.total, pct = a.es.map(function (v) { return v / T; });
     var gp = a.gs.map(function (v) { return v / T; });
     var out = {}, yE = (dE + a.yong) % 5, hE = (dE + a.hee) % 5, gE = a.gi >= 0 ? (dE + a.gi) % 5 : -1, bE = a.bing.map(function (g) { return (dE + g) % 5; });
@@ -816,6 +818,17 @@
     lifeIt.lead = lifeHead; lifeIt.tl = tl.map(function (x) { return { from: x.from, to: x.to, gz: x.gz, c: x.c, cur: !!x.cur, peak: !!x.peak, pre: !!x.pre }; }); lifeIt.stages = stages;
     // 한눈에 보기
     var curB = tl.filter(function (x) { return x.cur; })[0];
+    // 저장된 관계에 맞춘 풀이(본인 기준)
+    var top5 = [0, 1, 2, 3, 4].sort(function (x, y) { return a.gs[y] - a.gs[x]; })[0];
+    var STUDY = ['친구와 함께 경쟁하며 배우는', '직접 만들고 말해 보며 익히는 실습·발표 위주의', '목표와 보상이 분명한', '규칙과 일정이 분명한 환경에서 차근차근 쌓는', '한 가지를 깊이 파고드는'];
+    var VALUE = ['자기 방식과 대등한 관계', '표현과 즐거움', '현실적인 안정과 실속', '책임과 약속', '이해받는 마음과 배움'];
+    var relT = '';
+    if (rel === 'child') relT = G_EASY[top5] + '의 기운이 가장 강한 아이라, ' + STUDY[top5] + ' 공부 방식이 잘 맞습니다. 열쇠 기운이 ' + EH[yE] + '(' + E_KO[yE] + ')이니 ' + ENV[yE] + '을 만들어 주면 아이의 기운이 잘 살아납니다. ' + (a.str.lv <= 1 ? '주변의 도움 속에서 힘을 내는 아이라 칭찬과 지지가 가장 좋은 거름입니다.' : a.str.lv >= 3 ? '스스로 하려는 힘이 큰 아이라 선택권을 주고 결과를 함께 돌아봐 주면 좋습니다.' : '균형이 잡힌 아이라 스스로 정한 작은 목표를 이뤄 가는 경험을 쌓게 해 주면 좋습니다.');
+    else if (rel === 'spouse') relT = '이 사람은 ' + VALUE[top5] + pp(VALUE[top5], '을', '를') + ' 가장 중요하게 여깁니다. ' + (a.str.lv >= 3 ? '자기 힘이 넉넉해 스스로 결정하고 싶어 하니, 결정은 함께하되 실행은 맡겨 주면 편안해합니다.' : a.str.lv <= 1 ? '주변의 지지 속에서 힘을 내는 사람이라, 작은 일에도 믿어 주고 응원해 주는 말이 큰 힘이 됩니다.' : '스스로의 균형을 잘 지키는 사람이라, 서로의 시간을 존중해 주면 관계가 오래 편안합니다.') + ' 열쇠 기운이 ' + EH[yE] + '(' + E_KO[yE] + ')이니 ' + ENV[yE] + '을 함께 만들어 가면 좋습니다.';
+    else if (rel === 'parent') relT = '부모님은 ' + VALUE[top5] + pp(VALUE[top5], '을', '를') + ' 가장 중요하게 여기십니다. ' + hs2.replace(/^건강으로 보면 /, '건강은 ') + ' 지금의 대운이 ' + (dv > 0.15 ? '순풍이 부는 때라 새로 시작하시는 일을 응원해 드리면 좋습니다.' : dv < -0.15 ? '내실을 다지는 때라 무리한 일은 줄이시도록 곁에서 살펴 드리면 좋습니다.' : '큰 기복 없는 때라 편안한 일상을 함께 지켜 드리면 좋습니다.');
+    else if (rel === 'sib' || rel === 'kin' || rel === 'friend') relT = '이 사람은 ' + VALUE[top5] + pp(VALUE[top5], '을', '를') + ' 가장 중요하게 여깁니다. ' + (a.str.lv >= 3 ? '자기 주장이 분명해 의견을 먼저 물어봐 주면 관계가 편해집니다.' : a.str.lv <= 1 ? '정이 많고 주변에 기대는 편이라 먼저 안부를 건네면 큰 힘이 됩니다.' : '무난하고 균형 잡힌 사람이라 오래 편하게 이어 가기 좋습니다.');
+    else if (rel === 'work') relT = jobT.replace(/^관성과 인성이 받쳐 주는 /, '관성과 인성이 받쳐 주는 ') + ' 이 사람은 ' + VALUE[top5] + pp(VALUE[top5], '을', '를') + ' 중요하게 여기니, 일을 나눌 때 그 점을 존중해 주면 손발이 잘 맞습니다.';
+    if (relT) st.splice(1, 0, { h: REL_NM[rel] + pp(REL_NM[rel], '으로', '로') + ' 보면', t: relT });
     out.glance = [
       GAN[dg] + EH[dE] + ' 일간, ' + a.str.head + '(' + a.str.name.slice(3, 5) + ') 사주로 ' + a.gyeok + '의 틀을 타고났습니다.',
       '열쇠는 ' + EH[yE] + '(' + E_KO[yE] + ') 기운이라, ' + (gStem.length ? gStem.slice(0, 3).join('·') + ' 같은 글자가 들어올 때' : '이 기운이 들어올 때') + ' 일이 잘 풀립니다.',
@@ -857,7 +870,7 @@
     return { v: v, yE: yE, yPct: b.es[yE] / T, bad: a.badset.map(function (g) { return (dE + g) % 5; }) };
   }
   function daeAt(c, Y) { var d = null; (c.daYun || []).forEach(function (x) { if (x.y <= Y) d = x; }); return d; }
-  function gunghap(a1, c1, a2, c2, n1, n2) {
+  function gunghap(a1, c1, a2, c2, n1, n2, rel) {
     var sr = stemRel(c1.dayGan, c2.dayGan), br = branchRel(c1.day.z, c2.day.z), s12 = supply(a1, a2), s21 = supply(a2, a1);
     var sup = (s12.v + s21.v) / 2;
     var tot = 0.3 * sr.v + 0.3 * br.v + 0.4 * Math.max(-1, Math.min(1, sup * 2.2));
@@ -929,6 +942,21 @@
     rel3.push({ h: '부부·연인이라면', t: (bv > 0.3 ? '배우자 자리가 서로 맞물려 함께 살수록 정이 깊어지는 사이입니다. 일상의 작은 습관을 함께 만들어 가면 관계가 더 단단해집니다.' : bv < -0.3 ? '배우자 자리가 서로 맞서 생활 리듬이 다르기 쉽습니다. 잠·식사·쉬는 방식처럼 매일 겹치는 일부터 각자의 방식을 인정해 주면 편해집니다.' : '생활의 결이 크게 엇갈리지 않아, 함께 정한 약속을 꾸준히 지키는 것만으로도 안정감이 쌓입니다.') + (spouseN(c1, t12) || spouseN(c2, t21) ? ' 서로를 배우자의 별로 보는 인연이라 애정 표현을 아끼지 않으면 좋습니다.' : '') });
     rel3.push({ h: '가족이라면', t: (sr.giver !== undefined ? IGA(sr.giver === 0 ? n1 : n2) + ' 베풀고 ' + (sr.giver === 0 ? n2 : n1) + pp(sr.giver === 0 ? n2 : n1, '이', '가') + ' 받는 흐름이 자연스러운 사이라, 받는 쪽이 고마움을 말로 표현하면 관계가 더 따뜻해집니다.' : sr.ctrl !== undefined ? IGA(sr.ctrl === 0 ? n1 : n2) + ' 이끄는 편이라, 이끄는 쪽이 결정 전에 한 번 물어봐 주면 서운함이 생기지 않습니다.' : '서로 대등한 사이라, 집안일과 역할을 분명히 나눠 두면 편안합니다.') + (palT.some(function (t) { return t.indexOf('년주') === 0 || t.indexOf('월주') === 0; }) ? ' 집안과 부모 쪽 일은 위의 네 기둥 풀이를 참고해 미리 이야기해 두세요.' : '') });
     rel3.push({ h: '친구·동료라면', t: (t12 === '비견' || t12 === '겁재' ? '같은 기운의 동료라 함께 목표를 세우면 서로 자극이 됩니다. 성과와 몫은 처음부터 분명히 나눠 두면 오래 갑니다.' : groupOf(t12) === 1 || groupOf(t21) === 1 ? '한 사람의 재능을 다른 사람이 끌어내 주는 사이라, 기획과 실행을 나눠 맡는 협업에 잘 맞습니다.' : groupOf(t12) === 3 || groupOf(t21) === 3 ? '한 사람이 기준을 잡고 다른 사람이 따라가며 배우는 사이라, 선배와 후배, 팀장과 팀원 같은 관계에서 힘을 냅니다.' : groupOf(t12) === 4 || groupOf(t21) === 4 ? '서로 배우고 가르쳐 주는 사이라, 함께 공부하거나 정보를 나누는 관계에서 빛납니다.' : '실속 있는 일로 엮이기 좋은 사이라, 함께 하는 일의 목표와 결과를 숫자로 정해 두면 손발이 잘 맞습니다.') });
+    // 저장된 관계(본인 기준)가 있으면 그 관계의 조언을 먼저 보여 줍니다. rel = { kind, self: 0|1 }
+    if (rel && rel.kind) {
+      var K = rel.kind, sN = rel.self === 0 ? n1 : n2, oN = rel.self === 0 ? n2 : n1, sA = rel.self === 0 ? a1 : a2, oA = rel.self === 0 ? a2 : a1, sC = rel.self === 0 ? c1 : c2, oC = rel.self === 0 ? c2 : c1;
+      var tSO = tenGod(sC.dayGan, oC.dayGan), oKey = (el(oC.dayGan) + oA.yong) % 5;
+      var idx = K === 'spouse' ? 0 : K === 'friend' || K === 'work' ? 2 : 1;
+      if (K === 'child' || K === 'parent') {
+        var par = K === 'child' ? sN : oN, chi = K === 'child' ? oN : sN, pC = K === 'child' ? sC : oC, cC = K === 'child' ? oC : sC, cA = K === 'child' ? oA : sA;
+        var tPC = tenGod(pC.dayGan, cC.dayGan), gPC = groupOf(tPC), cKey = (el(cC.dayGan) + cA.yong) % 5;
+        rel3[1] = { h: '부모와 자녀로서', t: par + '에게 ' + chi + pp(chi, '은', '는') + ' ' + tPC + '(' + TGH[tPC] + ')' + pp(tPC, '으로', '로') + ', ' + (gPC === 1 ? '낳고 길러 주는 기운 그대로 자연스럽게 마음이 가는 자녀입니다. 다만 지나친 걱정은 잔소리로 들리기 쉬우니 믿고 지켜봐 주는 시간을 두세요.' : gPC === 4 ? '오히려 부모에게 힘과 위로가 되어 주는 자녀입니다. 자녀의 의견을 자주 물어봐 주면 관계가 더 깊어집니다.' : gPC === 3 ? '부모를 긴장시키며 철들게 하는 자녀입니다. 규칙은 분명히 하되 설명을 곁들이면 잘 따라옵니다.' : gPC === 2 ? '부모가 이끌어 주고 챙겨 줄수록 실속 있게 자라는 자녀입니다. 목표를 함께 정해 주면 힘을 냅니다.' : '친구처럼 대등하게 통하는 자녀입니다. 지시보다 의논하는 방식이 잘 맞습니다.') + ' ' + chi + '의 열쇠 기운이 ' + EHG[cKey] + '(' + E_KO[cKey] + ')이니 ' + ENV[cKey] + '을 만들어 주면 좋습니다.' };
+      }
+      var first = rel3.splice(idx, 1)[0];
+      first.h = first.h.replace(/(이)?라면$|로서$/, '') + ' · ' + sN + '의 ' + REL_NM[K];
+      rel3 = [first];
+      story[at('서로에게 어떤 존재')].t = oN + pp(oN, '은', '는') + ' ' + sN + '의 ' + REL_NM[K] + '입니다. ' + story[at('서로에게 어떤 존재')].t;
+    }
     story.splice(at('잘 지내는 법'), 0, { h: '관계별 조언', t: '', stages: rel3 });
     var glance = [n1 + pp(n1, '과', '와') + ' ' + n2 + '의 궁합은 ' + score + '점, ' + grade[0] + '입니다.', n1 + '에게 ' + n2 + pp(n2, '은', '는') + ' ' + t12 + '(' + REL_S[t12] + '), ' + n2 + '에게 ' + n1 + pp(n1, '은', '는') + ' ' + t21 + '(' + REL_S[t21] + ')입니다.', (br.k === '무난' ? '배우자 자리(일지)는 특별한 합충 없이 무난하며' : '배우자 자리(일지)는 ' + br.k.replace(/\(.*\)/, '') + (br.v > 0.3 ? pp(br.k.replace(/\(.*\)/, ''), '으로', '로') + ' 생활의 결이 잘 맞고' : br.v < -0.3 ? pp(br.k.replace(/\(.*\)/, ''), '이라', '라') + ' 생활의 결을 맞춰 가는 사이이고' : pp(br.k.replace(/\(.*\)/, ''), '으로', '로') + ' 무난하며')) + ', 서로 채워 주는 기운은 ' + (sup > 0.06 ? '넉넉합니다.' : sup < -0.04 ? '조금 아쉬워 각자의 충전 시간이 필요합니다.' : '보통입니다.'), (yG.length ? '앞으로 10년 중 함께 좋은 해는 ' + yG.slice(0, 3).join('·') + '년' : '앞으로 10년은 서로 번갈아 끌어 주는 흐름') + (yB.length ? ', 함께 쉬어 갈 해는 ' + yB.slice(0, 3).join('·') + '년입니다.' : '입니다.')];
     var basis = ['일간 ' + GAN[c1.dayGan] + ' · ' + GAN[c2.dayGan] + ' · ' + sr.k + ' (' + (sr.v > 0 ? '+' : '') + sr.v + ')', '일지 ' + ZHI[c1.day.z] + ' · ' + ZHI[c2.day.z] + ' · ' + br.k + ' (' + (br.v > 0 ? '+' : '') + br.v + ')', n1 + ' ← ' + n2 + ' 오행 보완 ' + s12.v.toFixed(2) + ' (용신 ' + EHG[s12.yE] + ' ' + Math.round(s12.yPct * 100) + '%)', n2 + ' ← ' + n1 + ' 오행 보완 ' + s21.v.toFixed(2) + ' (용신 ' + EHG[s21.yE] + ' ' + Math.round(s21.yPct * 100) + '%)', '비중: 일간 30% · 일지 30% · 용신 보완 40%'];
