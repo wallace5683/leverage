@@ -87,7 +87,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rel span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
 textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#plist:empty{display:none}
-.pc{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.pc{display:flex;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}.pc button[data-act=use]{flex:1 1 auto;min-width:0;white-space:normal;text-align:start;line-height:1.4;padding-top:6px;padding-bottom:6px}.pc button+button{flex:none}
 .pc button{border:0;border-radius:0;background:transparent;min-height:40px;font-size:14px}
 .pc button+button{border-left:1px solid var(--line);color:var(--mute)}
 .pc.on{border-color:var(--seal)}.pc.on button:first-child{font-weight:600}
@@ -103,15 +103,17 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:14px;margin:2px 4px 2px 0}
 .head{font:600 18px/1.4 "Noto Serif KR",serif;margin:0 0 4px}
 .verdict{display:flex;gap:16px;align-items:center;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#faf8f3,#1f1f23)}
-.gbig{flex:none;width:96px;text-align:center;font:700 20px/1.2 "Noto Serif KR",serif;border-radius:8px;padding:8px 4px}.gbig small{display:block;font:500 12px/1.4 "IBM Plex Sans KR",sans-serif;opacity:.8}
+.gbig{flex:none;min-width:120px;white-space:nowrap;text-align:center;font:700 20px/1.2 "Noto Serif KR",serif;border-radius:8px;padding:8px 14px}.gbig small{display:block;font:500 12px/1.4 "IBM Plex Sans KR",sans-serif;opacity:.8}
 .gbig.g2{background:var(--wood);color:#fff}.gbig.g1{background:light-dark(#dcefe4,#1f3a2b)}.gbig.n{background:light-dark(#eeeae2,#2b2b30)}.gbig.b1{background:light-dark(#f7dcd6,#47221d)}.gbig.b2{background:var(--fire);color:#fff}
-.sub2{margin:0;font-size:14px;color:var(--mute)}
+.sub2{margin:0;font-size:14px;color:var(--mute);line-height:1.9}.nw{white-space:nowrap}
 .tag.g2,.tag.g1{background:light-dark(#dcefe4,#1f3a2b)}.tag.b1,.tag.b2{background:light-dark(#f7dcd6,#47221d)}
 table.un4{width:100%;border-collapse:collapse;font-size:14px}table.un4 td,table.un4 th{border-top:1px solid var(--line);padding:6px 4px;text-align:start}table.un4 th{color:var(--mute);font-weight:500}
-table.un4 .hz{font-size:18px}
+table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scroll{overflow-x:auto}.sh{display:none}
+.pill,.tag,button,.gbig,.jq,.lb,.dn,.lu{white-space:nowrap}
 .tag{font-size:13px;border-radius:999px;padding:1px 8px;white-space:nowrap}.tag.g{background:light-dark(#dcefe4,#1f3a2b)}.tag.b{background:light-dark(#f7dcd6,#47221d)}.tag.n{background:light-dark(#eeeae2,#2b2b30)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
 @media(min-width:721px){.mob{display:none}}
+@media(min-width:721px) and (max-width:1000px){.c .mini{flex-wrap:wrap;column-gap:3px}.c .mini .t{width:100%;text-align:center;line-height:1.2;margin-bottom:2px}}
 @media(max-width:720px){
  header{padding:16px 16px 14px}header p{font-size:14px}
  .wrap{padding:12px 10px 40px}.panel{padding:12px}
@@ -127,7 +129,7 @@ table.un4 .hz{font-size:18px}
  .wd{font-size:13px}
  #view{display:none}
  .nav h2{font-size:20px}
- table.un4{font-size:13px}table.un4 .hz{font-size:16px}
+ table.un4{font-size:13px}.verdict{flex-direction:column;align-items:stretch;gap:10px}.gbig{display:flex;justify-content:center;align-items:baseline;gap:10px;padding:8px}.gbig small{display:inline}table.un4 .hz{font-size:16px}table.un4 td,table.un4 th{padding:6px 3px}.lg{display:none}.sh{display:inline}
 }
 @media(prefers-reduced-motion:no-preference){.c{transition:background .15s}}
 </style>
@@ -212,7 +214,7 @@ function fillForm(p){
  $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;$('ys').value=p.yong||'';
 }
 function renderProfiles(){
- $('plist').innerHTML=profiles.map(p=>`<div class="pc${p.id===active?' on':''}"><button type="button" data-act="use" data-id="${esc(p.id)}">${esc(p.name)} · ${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''} · ${p.gender?'남':'여'}</button><button type="button" data-act="edit" data-id="${esc(p.id)}">수정</button><button type="button" data-act="del" data-id="${esc(p.id)}"${delArm===p.id?' class="warn"':''}>${delArm===p.id?'정말 삭제':'삭제'}</button></div>`).join('');
+ $('plist').innerHTML=profiles.map(p=>`<div class="pc${p.id===active?' on':''}"><button type="button" data-act="use" data-id="${esc(p.id)}"><span class="nw">${esc(p.name)}</span> · <span class="nw">${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''}</span> · <span class="nw">${p.gender?'남':'여'}</span></button><button type="button" data-act="edit" data-id="${esc(p.id)}">수정</button><button type="button" data-act="del" data-id="${esc(p.id)}"${delArm===p.id?' class="warn"':''}>${delArm===p.id?'정말 삭제':'삭제'}</button></div>`).join('');
  const ep=profiles.find(p=>p.id===editing);
  $('save').textContent=ep?'수정 내용 저장':'명식 저장';
  $('editing').textContent=ep?`“${ep.name}” 수정 중`:profiles.length?'새 명식 입력 중':'';
@@ -268,8 +270,8 @@ function renderDay(){
  const r=RD.day(A,chart,o);
  const ys=r.yStem;
  h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>총운</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
-   <p class="sub2">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span> · 오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></p></div></div>
-  <div class="scroll"><table class="un4"><thead><tr><th>구분</th><th>간지</th><th>십신</th><th>일간 12운성</th><th>용신 ${ys} 12운성</th><th>희기</th></tr></thead><tbody>
+   <p class="sub2"><span class="nw">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span> · <span class="nw">오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span></p></div></div>
+  <div class="scroll"><table class="un4"><thead><tr><th>구분</th><th>간지</th><th>십신</th><th><span class="lg">일간 12운성</span><span class="sh">일간</span></th><th><span class="lg">용신 ${ys} 12운성</span><span class="sh">용신${ys}</span></th><th>희기</th></tr></thead><tbody>
   ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
   </tbody></table></div>
   <p>${esc(r.stage)} ${esc(r.ysTxt)}</p>
