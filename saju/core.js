@@ -34,7 +34,7 @@
     return p;
   }
 
-  // 한국 서머타임(시작·끝, 현지 시계 기준). 1948~60, 1987~88.
+  // 한국 썸머타임(시작·끝, 현지 시계 기준). 1948~60, 1987~88.
   var DST = [
     [1948, 6, 1, 0, 1948, 9, 13, 0], [1949, 4, 3, 0, 1949, 9, 11, 0], [1950, 4, 1, 0, 1950, 9, 10, 0],
     [1951, 5, 6, 0, 1951, 9, 9, 0], [1955, 5, 5, 0, 1955, 9, 9, 0], [1956, 5, 20, 0, 1956, 9, 30, 0],
@@ -69,7 +69,7 @@
     } else sol = Solar.fromYmdHms(b.y, b.m, b.d, h, mi, 0);
     var clock = utcMs(sol.getYear(), sol.getMonth(), sol.getDay(), sol.getHour(), sol.getMinute());
     var notes = [], dstOn = b.timeKnown && b.dst !== false && inDst(clock);
-    if (dstOn) { clock -= 3600000; notes.push('서머타임 기간이라 1시간을 뺐습니다'); }
+    if (dstOn) { clock -= 3600000; notes.push('썸머타임 기간이라 1시간을 뺐습니다'); }
     var off = kstOffset(clock);
     var utc = clock - off * 60000;
     var abs = fromMs(utc + 480 * 60000); // lunar-javascript 기준(UTC+8) 시계
