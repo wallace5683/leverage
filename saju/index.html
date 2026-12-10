@@ -78,10 +78,12 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .compact .c .mini{display:none}.compact .c{min-height:88px}
 #dayp h3,.natal h3{font:700 22px/1.2 "Noto Serif KR",serif;margin:0 0 4px}
 #dayp .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
-#dayp h4,.natal h4{font-size:15px;margin:16px 0 4px}#dayp p,.natal p{margin:4px 0}#dayp ul{margin:4px 0;padding-left:20px}#dayp ul.gl li::marker{color:var(--wood)}#dayp ul.bl li::marker{color:var(--amb)}#dayp li{margin:3px 0}
+#dayp h4,.natal h4{font-size:15px;margin:16px 0 4px}#dayp p,.natal p{margin:4px 0}#dayp ul{margin:4px 0;padding-left:20px}#dayp ul.gl li::marker{color:var(--wood)}#dayp ul.bl li::marker{color:var(--fire)}#dayp li{margin:3px 0}
 .natal{margin-top:20px}.natal ul{margin:4px 0;padding-left:20px}.natal li{margin:3px 0}
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
-.dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:light-dark(#f6ead6,#3d3020);color:light-dark(#8a5a12,#e6c28a)}.adv.g i{background:light-dark(#e3f0e6,#1f3a2b)!important;color:light-dark(#1f6b3a,#9fd8b4)!important}#dayp li,.natal li{margin:6px 0;line-height:1.65}
+.dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:light-dark(#f6e2df,#47221d);color:light-dark(#a3352b,#ffb3a8)}.adv.g i{background:light-dark(#e3f0e6,#1f3a2b)!important;color:light-dark(#1f6b3a,#9fd8b4)!important}#dayp li,.natal li{margin:6px 0;line-height:1.65}
+.story{margin:12px 0 4px;font-size:16px;line-height:1.85}.story p{margin:0 0 12px}
+details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
 .secs{margin-top:12px;border-top:1px solid var(--line)}.secs section{padding:2px 0 6px}
 @media(max-width:760px){.ov{grid-template-columns:minmax(0,1fr)}}
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rel span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
@@ -94,7 +96,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .pc button.warn{color:#fff;background:var(--seal)}
 #editing{font-size:14px;color:var(--mute)}
 .c.s-good::after,.c.s-ok::after,.c.s-bad::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px}
-.c.s-good::after{background:var(--wood)}.c.s-ok::after{background:light-dark(#9cc9b0,#3f7a5a)}.c.s-bad::after{background:var(--amb)}
+.c.s-good::after{background:var(--wood)}.c.s-ok::after{background:light-dark(#9cc9b0,#3f7a5a)}.c.s-bad::after{background:var(--fire)}
 .sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .meter{height:10px;border-radius:5px;background:light-dark(#ece8df,#2b2b30);position:relative;margin:6px 0}
 .meter i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--earth)}.meter b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
@@ -104,13 +106,13 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .head{font:600 18px/1.4 "Noto Serif KR",serif;margin:0 0 4px}
 .verdict{display:flex;gap:16px;align-items:center;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#faf8f3,#1f1f23)}
 .gbig{flex:none;min-width:120px;white-space:nowrap;text-align:center;font:700 20px/1.2 "Noto Serif KR",serif;border-radius:8px;padding:8px 14px}.gbig small{display:block;font:500 12px/1.4 "IBM Plex Sans KR",sans-serif;opacity:.8}
-.gbig.g2{background:var(--wood);color:#fff}.gbig.g1{background:light-dark(#dcefe4,#1f3a2b)}.gbig.n{background:light-dark(#eeeae2,#2b2b30)}.gbig.b1{background:light-dark(#f6ead6,#3d3020)}.gbig.b2{background:light-dark(#efd9b5,#4a3a1e)}
+.gbig.g2{background:var(--wood);color:#fff}.gbig.g1{background:light-dark(#dcefe4,#1f3a2b)}.gbig.n{background:light-dark(#eeeae2,#2b2b30)}.gbig.b1{background:light-dark(#f7dcd6,#47221d)}.gbig.b2{background:var(--fire);color:#fff}
 .sub2{margin:0;font-size:14px;color:var(--mute);line-height:1.9}.nw{white-space:nowrap}
-.tag.g2,.tag.g1{background:light-dark(#dcefe4,#1f3a2b)}.tag.b1,.tag.b2{background:light-dark(#f6ead6,#3d3020)}
+.tag.g2,.tag.g1{background:light-dark(#dcefe4,#1f3a2b)}.tag.b1,.tag.b2{background:light-dark(#f7dcd6,#47221d)}
 table.un4{width:100%;border-collapse:collapse;font-size:14px}table.un4 td,table.un4 th{border-top:1px solid var(--line);padding:6px 4px;text-align:start}table.un4 th{color:var(--mute);font-weight:500}
 table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scroll{overflow-x:auto}.sh{display:none}
 .pill,.tag,button,.gbig,.jq,.lb,.dn,.lu{white-space:nowrap}
-.tag{font-size:13px;border-radius:999px;padding:1px 8px;white-space:nowrap}.tag.g{background:light-dark(#dcefe4,#1f3a2b)}.tag.b{background:light-dark(#f6ead6,#3d3020)}.tag.n{background:light-dark(#eeeae2,#2b2b30)}
+.tag{font-size:13px;border-radius:999px;padding:1px 8px;white-space:nowrap}.tag.g{background:light-dark(#dcefe4,#1f3a2b)}.tag.b{background:light-dark(#f7dcd6,#47221d)}.tag.n{background:light-dark(#eeeae2,#2b2b30)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
 @media(min-width:721px){.mob{display:none}}
 @media(min-width:721px) and (max-width:1000px){.c .mini{flex-wrap:wrap;column-gap:3px}.c .mini .t{width:100%;text-align:center;line-height:1.2;margin-bottom:2px}}
@@ -180,7 +182,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
    </div>
    <div id="cal" class="cal"></div>
    <p class="note mob">날짜를 누르면 아래에 그날의 네 운과 해설이 나옵니다. 빨간 점은 절입일입니다.</p>
-   <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>순조</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>무난</span><span><i class="sw" style="background:var(--amb)"></i>쉬어가기</span></div>
+   <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>순조</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>무난</span><span><i class="sw" style="background:var(--fire)"></i>조심</span></div>
   </section>
  </div>
  <section class="panel" id="dayp"></section>
@@ -258,7 +260,7 @@ function renderCal(){
 const ADV=/ ?(운용|보완|대처|이렇게 대처하세요): /g;
 function fmt(x,lab){x=String(x).replace(ADV,'\n$1: ');const ps=x.split('\n').map(t=>t.trim()).filter(Boolean);let h='';
  ps.forEach((t,i)=>{const a=t.match(/^(운용|보완|대처|이렇게 대처하세요): (.*)$/);
-  if(a){const k=a[1]==='이렇게 대처하세요'?'대처':a[1];h+=`<span class="adv ${k==='대처'?'b':'g'}"><i>${({운용:'살리기',보완:'채우기',대처:'수월하게'})[k]}</i>${esc(a[2])}</span>`;return}
+  if(a){const k=a[1]==='이렇게 대처하세요'?'대처':a[1];h+=`<span class="adv ${k==='대처'?'b':'g'}"><i>${k}</i>${esc(a[2])}</span>`;return}
   if(i===0){const m=lab!==false&&t.match(/^([^:。]{2,40}): (.*)$/);h+=m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(t);return}
   h+=`<span class="dt">${esc(t)}</span>`});
  return h}
@@ -271,16 +273,21 @@ function renderDay(){
  const ys=r.yStem;
  h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>총운</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
    <p class="sub2"><span class="nw">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span> · <span class="nw">오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span></p></div></div>
+  <div class="story">${r.story.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  <details class="more"><summary>자세한 근거 · 운별 십신과 희기</summary>
   <div class="scroll"><table class="un4"><thead><tr><th>구분</th><th>간지</th><th>십신</th><th><span class="lg">일간 12운성</span><span class="sh">일간</span></th><th><span class="lg">용신 ${ys} 12운성</span><span class="sh">용신${ys}</span></th><th>희기</th></tr></thead><tbody>
   ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
   </tbody></table></div>
   <p>${esc(r.stage)} ${esc(r.ysTxt)}</p>
   ${r.nj.length?`<h4>일진내정(日辰來情) · 신살 · 격국과 운</h4><ul>${r.nj.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:''}
-  ${r.good.length?`<h4>도움 되는 기운(喜用) · 더 살리는 법</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
-  ${r.bad.length?`<h4>살펴 갈 기운 · 수월하게 넘기는 법</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
+  ${r.good.length?`<h4>희용(喜用) · 살리는 법</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
+  ${r.bad.length?`<h4>기구(忌仇) · 대처법</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
   ${!r.good.length&&!r.bad.length?'<p>희기가 크게 치우치지 않은 날입니다. 하던 일을 차분히 이어 가세요.</p>':''}
-  ${r.rel.length?`<h4>형충회합(刑沖會合) · 공망</h4><ul>${r.rel.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul>`:''}`;
+  ${r.rel.length?`<h4>형충회합(刑沖會合) · 공망</h4><ul>${r.rel.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul>`:''}
+  </details>`;
+ const wasOpen=!!document.querySelector('#dayp details.more[open]');
  $('dayp').innerHTML=h;
+ if(wasOpen)$('dayp').querySelector('details.more').open=true;
 }
 function renderNatal(){
  const box=$('natal');
@@ -290,19 +297,24 @@ function renderNatal(){
  const t=new Date(), n=RD.natal(A,chart,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart));
  const li=x=>`<li>${fmt(x)}</li>`;
  const sec=(title,arr)=>`<section><h4>${title}</h4><ul>${arr.map(li).join('')}</ul></section>`;
+ const nOpen=!!box.querySelector('details.more[open]');
  box.innerHTML=`<h3>원국 분석</h3>
   <div class="ov"><div>
-   <p style="margin:0"><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</span><span class="pill">희신 ${A.heeE}(${G[A.hee]})</span>${A.gi>=0?`<span class="pill">기신 ${A.giE}(${G[A.gi]})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">병(病) ${A.bingE[i]}(${G[g]})</span>`).join('')}</p>
+   <p style="margin:0"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</span><span class="pill">희신 ${A.heeE}(${G[A.hee]})</span>${A.gi>=0?`<span class="pill">기신 ${A.giE}(${G[A.gi]})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">병(病) ${A.bingE[i]}(${G[g]})</span>`).join('')}</p>
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
+  <div class="story">${n.story.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  <details class="more"><summary>자세한 근거 · 오행·성정·격국·진로</summary>
   <div class="secs">
   ${sec('1. 원국 오행과 조후(調候)',n.balance)}
   ${sec('2. 일간 성정(性情)·십성(十星)·신살(神煞)',n.nature)}
   ${sec('3. 격국과 운, 총론(總論)',n.summary)}
   ${sec('4. 진로(進路)와 적성(適性)',n.career)}
   </div>
+  </details>
   ${chart.timeKnown?'':'<p class="note">시각을 모르면 시주를 빼고 보았습니다.</p>'}`;
+ if(nOpen)box.querySelector('details.more').open=true;
 }
 function renderSide(){renderDay()}
 function all(){renderCal();renderDay();renderNatal()}
