@@ -736,16 +736,16 @@
     var yPos = [['년간', c.year], ['월간', c.month], ['시간', c.time]].filter(function (x) { return x[1] && el(x[1].g) === el(a.yStem); }).map(function (x) { return x[0] + ' ' + GAN[x[1].g]; });
     var ySent = '용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '은', '는') + ' ' + (yPos.length ? '원국의 ' + yPos.join('·') + '에 같은 기운으로 드러나 있고, ' : '원국 천간에는 드러나 있지 않고, ') + '지지에서는 ' + yRoots[0][0] + '에서 ' + yRoots[0][1] + (yRoots[0][2] >= 0.4 ? '이라 뿌리가 튼튼합니다.' : yRoots[0][2] >= 0 ? '이라 뿌리가 약한 편입니다.' : '일 만큼 뿌리가 없어, 운에서 뿌리가 되는 지지가 올 때 비로소 힘을 씁니다.');
     var curD = now && now.dae ? now.dae.gz : '';
-    var daeT = dys.filter(function (x) { return x.age < 80; }).map(function (x) {
+    var daeT = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pv(x.p) }; }).filter(function (x) { return x.age < 100; }).map(function (x) {
       var g1 = groupOf(x.p.tg), g2 = groupOf(x.p.tz);
-      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? '(지금)' : '') + ': ' + (x.v > 0.15 ? '순풍이 부는 10년' : x.v < -0.15 ? '버거운 10년' : '무난한 10년') + '으로, ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
+      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + (x.v > 0.15 ? '순풍이 부는 10년' : x.v < -0.15 ? '버거운 10년' : '무난한 10년') + '으로, ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
     });
     var ins = function (afterH, item) { var i = st.findIndex(function (x) { return x.h === afterH; }); st.splice(i + 1, 0, item); };
     ins('타고난 성향', { h: '네 기둥으로 본 삶', t: pilT.join(' ') });
     ins('네 기둥으로 본 삶', { h: '글자끼리의 관계', t: relT.join(' ') });
     ins('오행의 짜임', { h: '십성의 짜임', t: sipT.join(' ') });
     byH('이 사주의 열쇠').t += ' ' + ySent;
-    ins('연애와 결혼', { h: '대운으로 본 10년씩', t: daeT.join(' ') });
+    ins('연애와 결혼', { h: '대운으로 본 10년씩', list: daeT, t: '' });
     out.story = st;
     out.summary = o5;
     out.career = careerTxt(a, c);
