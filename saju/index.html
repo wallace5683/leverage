@@ -81,6 +81,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 #dayp h4,.natal h4{font-size:15px;margin:16px 0 4px}#dayp p,.natal p{margin:4px 0}#dayp ul{margin:4px 0;padding-left:20px}#dayp ul.gl li::marker{color:var(--wood)}#dayp ul.bl li::marker{color:var(--fire)}#dayp li{margin:3px 0}
 .natal{margin-top:20px}.natal ul{margin:4px 0;padding-left:20px}.natal li{margin:3px 0}
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
+.dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:#f6e2df;color:#a3352b}#dayp li,.natal li{margin:6px 0;line-height:1.65}
 .secs{margin-top:12px;border-top:1px solid var(--line)}.secs section{padding:2px 0 6px}
 @media(max-width:760px){.ov{grid-template-columns:minmax(0,1fr)}}
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rel span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
@@ -252,6 +253,13 @@ function renderCal(){
  for(let i=(first+days)%7;i&&i<7;i++)h+='<div class="c empty"></div>';
  $('cal').innerHTML=h;
 }
+const ADV=/ ?(운용|보완|대처|이렇게 대처하세요): /g;
+function fmt(x,lab){x=String(x).replace(ADV,'\n$1: ');const ps=x.split('\n').map(t=>t.trim()).filter(Boolean);let h='';
+ ps.forEach((t,i)=>{const a=t.match(/^(운용|보완|대처|이렇게 대처하세요): (.*)$/);
+  if(a){const k=a[1]==='이렇게 대처하세요'?'대처':a[1];h+=`<span class="adv ${k==='대처'?'b':'g'}"><i>${k}</i>${esc(a[2])}</span>`;return}
+  if(i===0){const m=lab!==false&&t.match(/^([^:。]{2,40}): (.*)$/);h+=m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(t);return}
+  h+=`<span class="dt">${esc(t)}</span>`});
+ return h}
 const tagc=t=>/喜用|^길/.test(t)?'g':/忌|仇/.test(t)?'b':'n';
 function renderDay(){
  const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
@@ -265,11 +273,11 @@ function renderDay(){
   ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
   </tbody></table></div>
   <p>${esc(r.stage)} ${esc(r.ysTxt)}</p>
-  ${r.nj.length?`<h4>일진내정(日辰來情) · 신살 · 격국과 운</h4><ul>${r.nj.map(x=>{const m=x.match(/^([^:]{2,26}): (.*)$/);return `<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(x)}</li>`}).join('')}</ul>`:''}
-  ${r.good.length?`<h4>희용(喜用) · 살리는 법</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
-  ${r.bad.length?`<h4>기구(忌仇) · 대처법</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
+  ${r.nj.length?`<h4>일진내정(日辰來情) · 신살 · 격국과 운</h4><ul>${r.nj.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:''}
+  ${r.good.length?`<h4>희용(喜用) · 살리는 법</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
+  ${r.bad.length?`<h4>기구(忌仇) · 대처법</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
   ${!r.good.length&&!r.bad.length?'<p>희기가 크게 치우치지 않은 날입니다. 하던 일을 차분히 이어 가세요.</p>':''}
-  ${r.rel.length?`<h4>형충회합(刑沖會合) · 공망</h4><ul>${r.rel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
+  ${r.rel.length?`<h4>형충회합(刑沖會合) · 공망</h4><ul>${r.rel.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul>`:''}`;
  $('dayp').innerHTML=h;
 }
 function renderNatal(){
@@ -278,7 +286,7 @@ function renderNatal(){
  box.hidden=false;
  const EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], max=Math.max(...A.es), G=RD.GROUP;
  const t=new Date(), n=RD.natal(A,chart,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart));
- const li=x=>{const m=x.match(/^([^:。.]{2,26}): (.*)$/);return `<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(x)}</li>`};
+ const li=x=>`<li>${fmt(x)}</li>`;
  const sec=(title,arr)=>`<section><h4>${title}</h4><ul>${arr.map(li).join('')}</ul></section>`;
  box.innerHTML=`<h3>원국 분석</h3>
   <div class="ov"><div>
