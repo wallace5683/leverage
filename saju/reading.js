@@ -153,6 +153,7 @@
       var t = tenGod(dg, GAN.indexOf(pick));
       gyeok = t === '편관' ? '칠살격' : t === '비견' || t === '겁재' ? '월겁격' : t + '격';
     }
+    var S0 = strength(c, es, total, gs, rel);
     return {
       es: es, total: total, ratio: ratio, strong: strong, gs: gs,
       yong: yong, hee: hee, gi: gi, gu: gu, role: role, why: why, mode: mode, season: season, rel: rel, auto: auto, dg: dg,
@@ -160,7 +161,8 @@
       yStem: mode === '직접 지정' ? ((dE + yong) % 5) * 2 : GAN.indexOf(JT[0]),
       bStems: badset.map(function (g) { return ((dE + g) % 5) * 2; }),
       gyeok: gyeok, gy: GYEOK[gyeok], dayE: E_KO[dE], GR: GROUP,
-      str: strength(c, es, total, gs, rel)
+      str: S0,
+      gg: gunGeop(c, gs, total, S0)
     };
   }
   // 일간 강약: 득령·득지·득세(통근·인성·비겁)로 5단계. 용신은 조후로 따로 정하고, 강약은 성향과 운의 체감을 풀이하는 데 씁니다.
@@ -205,6 +207,24 @@
       hwa = { name: GAN[mn] + GAN[mn + 5] + '합화' + EHX[he] + '(' + PN[k] + '간 ' + GAN[c[k].g] + pp(GK[c[k].g], '과', '와') + ' 일간의 합)', ok: !w3.length, why: w3 };
     });
     return { lv: lv, name: LV[lv], head: head, ratio: ratio, deukR: deukR, deukJ: deukJ, hs: hs.map(function (x) { return x.k + ' ' + GAN[x.g]; }), roots: roots, jong: jong, hwa: hwa, oth: oth, own: own };
+  }
+
+  // 군겁쟁재(群劫爭財): 내 힘이 강하고 비겁이 많은데 재성은 적어, 형제·동료가 한정된 재물을 두고 다투는 구조.
+  // 식상(비겁의 힘을 재성으로 흘려보내는 통관)이나 관살(비겁을 눌러 줌)이 넉넉하면 다툼이 풀린 것으로 봅니다.
+  function gunGeop(c, gs, total, S) {
+    var p = gs.map(function (v) { return v / total; });
+    if (S.lv < 3 || p[0] < 0.28 || p[2] < 0.03 || p[2] > p[0] * 0.75) return null;
+    var PN = { year: '년', month: '월', day: '일', time: '시' }, isB = function (t) { return t === '비견' || t === '겁재'; }, isJ = function (t) { return t === '편재' || t === '정재'; };
+    var why = ['비겁이 ' + Math.round(p[0] * 100) + '%인데 재성은 ' + Math.round(p[2] * 100) + '%에 그침'], agg = [], ease = [];
+    var gyeop = ['year', 'month', 'time'].filter(function (k) { return c[k] && c[k].tg === '겁재'; });
+    if (gyeop.length) agg.push(gyeop.map(function (k) { return PN[k] + '간 ' + GAN[c[k].g]; }).join('·') + ' 겁재가 천간에 드러남');
+    var sc = ['year', 'month', 'day', 'time'].filter(function (k) { return c[k]; });
+    sc.forEach(function (k, i) { if (k === 'day' || !isJ(c[k].tg)) return; var nb = [sc[i - 1], sc[i + 1]].filter(function (q) { return q && (q === 'day' || isB(c[q].tg)); }); if (nb.length) agg.push(PN[k] + '간 ' + GAN[c[k].g] + '(재성)' + pp(GK[c[k].g], '이', '가') + ' 비겁 곁에 드러나 있음'); });
+    if (isJ(c.day.tz) && [c.month, c.time].filter(Boolean).some(function (q) { return isB(q.tz); })) agg.push('일지 ' + ZHI[c.day.z] + '(재성)' + pp('자축인묘진사오미신유술해'[c.day.z], '이', '가') + ' 비겁 지지 사이에 놓임');
+    if (p[1] >= 0.12) ease.push('식상이 ' + Math.round(p[1] * 100) + '%로 비겁의 힘을 재성으로 흘려보냄(통관)');
+    if (p[3] >= 0.12) ease.push('관살이 ' + Math.round(p[3] * 100) + '%로 비겁을 눌러 줌(제겁)');
+    if (ease.length && !agg.length) return null;
+    return { strong: !ease.length, why: why.concat(agg), ease: ease };
   }
 
   function val(a, t) {
@@ -607,6 +627,7 @@
     var S = a.str, LVE = ['나를 받치는 힘이 아주 약해 주변 기운에 크게 휘둘리기 쉬운 사주', '나보다 주변 기운이 커서 혼자보다 도움과 협력 속에서 힘을 내는 사주', '나와 주변 기운이 균형을 이뤄 어느 운에도 크게 흔들리지 않는 사주', '내 힘이 넉넉해 스스로 밀고 나가는 사주', '내 힘이 넘쳐 고집이 세고 부딪히기 쉬운 사주'];
     var jongTxt = function (j) { return j ? '\n' + j.name + ' 여부: ' + (j.ok ? '성립합니다. 일간이 힘을 버리고 강한 세력을 따르는 구조라, 그 세력을 돕는 운이 오히려 길합니다.' : '얼핏 그렇게 보이지만 성립하지 않습니다. ' + j.why.join(', ') + '이라 일간이 기운을 버리지 않습니다.') : ''; };
     o1.push('일간 강약(强弱): ' + S.head + '입니다. ' + LVE[S.lv] + '입니다.\n득령(得令·계절의 힘) ' + (S.deukR ? '○' : '×') + ' · 득지(得地·앉은 자리의 힘) ' + (S.deukJ ? '○' : '×') + ' · 득세(得勢·천간의 도움) ' + (S.hs.length ? S.hs.join('·') : '없음') + ' · 통근(通根·지지의 뿌리) ' + (S.roots.length ? S.roots.join(', ') : '없음') + '. 비겁과 인성을 합한 나의 세력이 사주의 ' + Math.round(S.ratio * 100) + '%입니다.' + jongTxt(S.jong) + (S.hwa ? '\n' + S.hwa.name + ' 여부: ' + (S.hwa.ok ? '화기격(化氣格)이 성립하여 일간이 합한 기운으로 바뀝니다.' : '합은 있지만 화(化)하지 않습니다. ' + S.hwa.why.join(', ') + '이라 일간은 본래 기운을 지킵니다.') : '') + '\n운용: ' + (S.lv <= 1 ? '비겁(동료·협력)과 인성(배움·후원) 운에 힘이 붙으니 그때 큰일을 벌이고, ' + (['', '식상', '재성', '관살'][S.oth]) + ' 기운이 더 몰리는 시기에는 일을 줄여 체력과 마음을 지키세요.' : S.lv >= 3 ? '넘치는 힘을 식상(표현)·재성(실익)·관성(책임)으로 써야 길하니, 일을 맡고 결과를 내보이는 쪽이 이롭습니다. 비겁이 더 몰리는 시기에는 고집과 경쟁을 조심하세요.' : '치우친 운이 와도 크게 흔들리지 않으니, 조후 용신이 들어오는 시기를 잡는 데 집중하세요.') + ' 길흉의 큰 판단은 조후 용신을 따릅니다.');
+    if (a.gg) o1.push('군겁쟁재(群劫爭財·형제와 동료가 한정된 재물을 두고 다투는 구조): ' + (a.gg.strong ? '내 힘과 비겁은 넉넉한데 재성이 작아, 들어온 재물을 여러 사람이 나눠 갖게 되기 쉬운 짜임입니다.' : '그런 결이 보이지만, 이를 풀어 주는 글자가 있어 다툼보다 나눔으로 흐르기 쉽습니다.') + '\n' + a.gg.why.join(', ') + (a.gg.ease.length ? '. 다만 ' + a.gg.ease.join(', ') : '') + '.' + (c.gender ? ' 남명에서 재성은 아내의 별이기도 해, 배우자와의 사이에 형제·친구·동료의 일이 끼어들지 않게 살피면 좋습니다.' : '') + '\n운용: 동업·보증·돈거래는 몫과 기한을 문서로 정하고, 모은 돈은 따로 묶어 두세요. ' + (a.gg.ease.length ? '재능을 상품으로 만들거나(식상) 조직의 틀 안에서 일할 때(관성) 이 구조가 오히려 힘이 됩니다.' : '식상(재능·표현)이나 관성(책임·규칙)이 들어오는 운에 다툼이 풀리고 재물이 남습니다.'));
     var yS = a.yStem, yExact = stemCols.some(function (x) { return x[1].g === yS; }), ySame = stemCols.filter(function (x) { return x[1].g !== yS && el(x[1].g) === el(yS); }), yIn = yExact || ySame.length > 0;
     var ySeason = ZHI.split('').filter(function (z, i) { return STG_W[stg(yS, i)] >= 0.6; }).join('·');
     o1.push('용신 ' + GAN[yS] + '(나를 살리는 핵심 기운): ' + (yExact ? '사주에 이미 드러나 있어 잘 쓰입니다.' : ySame.length ? '직접 드러나진 않았지만 비슷한 기운이 대신하고 있습니다.' : '사주에 드러나지 않아 운에서 들어올 때 힘을 씁니다.') + ' 운에서 ' + ySeason + '를 만날 때 가장 힘이 납니다.\n' + GAN[yS] + pp(GK[yS], '은', '는') + ' ' + (yExact ? '원국 천간에 투출(透出)되어 쓰임이 분명합니다' : ySame.length ? '원국 천간에 직접 드러나지 않았으나 같은 ' + '木火土金水'[el(yS)] + '인 ' + ySame[0][0] + ' ' + GAN[ySame[0][1].g] + pp(GK[ySame[0][1].g], '이', '가') + ' 있어 그 역할을 일부 대신하며, 운에서 ' + GAN[yS] + pp(GK[yS], '이', '가') + ' 올 때 온전히 힘을 씁니다' : '원국 천간에 드러나지 않아 운에서 투출될 때 비로소 힘을 씁니다') + '. 원국 지지에서의 12운성은 ' + zc.map(function (x) { return ZHI[x[1].z] + ' ' + stg(yS, x[1].z); }).join(', ') + '입니다.');
@@ -634,7 +655,7 @@
     if (now) {
       var pv0 = function (p) { return p ? (val(a, p.tg) + zval(a, p)) / 2 : 0; };
       var dv = pv(now.dae), sv = pv(now.se);
-      if (now.dae) o5.push('지금의 대운 ' + now.dae.gz + '(10년 흐름): ' + (dv > 0.15 ? '순풍이 부는 10년입니다.' : dv < -0.15 ? '버거운 10년이라 지키는 쪽이 유리합니다.' : '큰 기복 없는 10년입니다.') + '\n' + now.dae.gz + '(' + now.dae.tg + '·' + now.dae.tz + ', 용신 ' + GAN[a.yStem] + '의 12운성 ' + stg(a.yStem, now.dae.z) + ')' + pp(now.dae.ko, '은', '는') + ' ' + (dv > 0.15 ? '희용운(喜用運)입니다. 확장과 도약에 적합하니 계획했던 일을 넓히십시오.' : dv < -0.15 ? '기구운(忌仇運)입니다. 확장보다 수성(守成)에 무게를 두고 실력과 자산을 다지면 다음 대운에서 크게 쓰입니다.' : '한신운(閑神運)입니다. 큰 기복이 없으니 세운의 희용을 기회로 삼으십시오.'));
+      if (now.dae) o5.push('지금의 대운 ' + now.dae.gz + '(10년 흐름): ' + (dv > 0.15 ? '순풍이 부는 10년입니다.' : dv < -0.15 ? '내실을 다지는 10년이라 지키는 쪽이 유리합니다.' : '큰 기복 없는 10년입니다.') + '\n' + now.dae.gz + '(' + now.dae.tg + '·' + now.dae.tz + ', 용신 ' + GAN[a.yStem] + '의 12운성 ' + stg(a.yStem, now.dae.z) + ')' + pp(now.dae.ko, '은', '는') + ' ' + (dv > 0.15 ? '희용운(喜用運)입니다. 확장과 도약에 적합하니 계획했던 일을 넓히십시오.' : dv < -0.15 ? '기구운(忌仇運)입니다. 확장보다 수성(守成)에 무게를 두고 실력과 자산을 다지면 다음 대운에서 크게 쓰입니다.' : '한신운(閑神運)입니다. 큰 기복이 없으니 세운의 희용을 기회로 삼으십시오.'));
       o5.push('올해의 세운 ' + now.se.gz + ': ' + (sv > 0.15 ? '힘이 되어 주는 해입니다.' : sv < -0.15 ? '조심하며 지나갈 해입니다.' : '무난한 해입니다.') + '\n' + now.se.gz + '(' + now.se.tg + '·' + now.se.tz + ')' + pp(now.se.ko, '은', '는') + ' ' + (sv > 0.15 ? '용신을 돕는 해입니다. 미뤄 둔 시도를 실행하기 좋습니다.' : sv < -0.15 ? '기신을 돕는 해입니다. 건강·재정·대인관계에서 점검을 습관화하면 무난히 넘깁니다.' : '평이한 해입니다. 기반을 다지는 데 쓰십시오.'));
     }
     var gyG = a.gy.good, gyB = a.gy.bad;
@@ -682,7 +703,7 @@
     // 재물
     var jae = gp2(2), sik = gp2(1);
     var way = jae < 0.06 ? '재물로 보면 재성이 약해 돈을 직접 좇기보다 실력과 자격, 이름을 쌓을수록 그것이 돈으로 바뀌는 사주입니다.' : sik >= 0.1 ? '재물로 보면 재능이 돈을 낳는 구조(식상생재)라, 기술과 말, 아이디어를 상품으로 만들 때 돈이 붙습니다.' : cnt('편재') > cnt('정재') ? '재물로 보면 편재가 앞서 사업이나 거래처럼 큰 흐름을 굴려서 버는 방식이 잘 맞습니다.' : '재물로 보면 정재가 앞서 월급과 꾸준한 저축처럼 차곡차곡 쌓는 방식이 잘 맞습니다.';
-    var cap = S2.lv <= 1 && jae >= 0.25 ? ' 다만 재물이 크고 내 힘이 약한 편(재다신약)이라, 큰돈일수록 혼자 쥐기보다 믿을 사람과 나눠 관리할 때 더 많이 남습니다.' : S2.lv >= 3 && jae >= 0.1 ? ' 내 힘이 튼튼해 들어온 재물을 지켜 내는 힘도 있습니다.' : S2.lv >= 3 ? ' 힘은 넉넉한데 재물의 자리가 작아 몫을 나눠 갖게 되기 쉬우니, 계약과 몫은 처음부터 분명히 해 두세요.' : '';
+    var cap = a.gg ? ' 다만 내 힘과 형제·동료의 기운(비겁)은 넉넉한데 재물의 자리가 작은 짜임(군겁쟁재)' + (a.gg.strong ? '이라, 들어온 돈을 여러 사람이 나눠 갖게 되기 쉽습니다. ' : '의 결이 있어, 돈이 얽힌 관계는 한 번 더 살피면 좋습니다. ') + (a.gg.strong ? '동업이나 보증, 지인과의 돈거래는 몫과 기한을 처음부터 문서로 정해 두고, 모은 돈은 따로 묶어 두면 지키는 힘이 커집니다.' : '다행히 ' + (a.gg.ease[0].indexOf('식상') === 0 ? '재능을 돈으로 바꾸는 길(식상)' : '나를 다잡아 주는 규칙과 책임(관성)') + '이 있어 다툼보다 나눔으로 흐르기 쉬우니, 그 길을 넓혀 두면 좋습니다.') : S2.lv <= 1 && jae >= 0.25 ? ' 다만 재물이 크고 내 힘이 약한 편(재다신약)이라, 큰돈일수록 혼자 쥐기보다 믿을 사람과 나눠 관리할 때 더 많이 남습니다.' : S2.lv >= 3 && jae >= 0.1 ? ' 내 힘이 튼튼해 들어온 재물을 지켜 내는 힘도 있습니다.' : S2.lv >= 3 ? ' 힘은 넉넉한데 재물의 자리가 작아 몫을 나눠 갖게 되기 쉬우니, 계약과 몫은 처음부터 분명히 해 두세요.' : '';
     var wd = dys.filter(function (x) { return x.age >= 20 && x.age < 70 && (x.g.indexOf(2) >= 0 || x.g.indexOf(1) >= 0) && x.v > 0.05; }).sort(function (x, y) { return y.v - x.v; }).slice(0, 2).sort(function (x, y) { return x.age - y.age; });
     var wtxt = wd.length ? ' 돈이 모이기 좋은 때는 ' + wd.map(ageTxt).join('과 ') + '입니다.' : '';
     // 대운의 큰 흐름
@@ -696,6 +717,7 @@
     var dzv = zval(a, c.day), dt = c.day.tz, spG = c.gender ? 2 : 3;
     var love = '연애와 결혼은 배우자 자리인 일지에 ' + ZHI[c.day.z] + '(' + dt + ')의 기운이 있어, ' + SPC[dt] + ' 사람과 인연이 잘 맞습니다.' + (dzv > 0.15 ? ' 이 자리가 나를 돕는 글자라 결혼 뒤 배우자의 덕을 보기 쉽습니다.' : dzv < -0.15 ? ' 다만 이 자리가 나와 결이 다른 글자라, 가까울수록 서로의 방식을 존중하는 거리가 있어야 오래 갑니다.' : '');
     if (a.rel.list.some(function (t) { return /일지/.test(t.split(':')[0]) && /충\(沖\)/.test(t.split(':')[0]); })) love += ' 배우자 자리가 충을 받고 있어 만남과 이별이 빠를 수 있으니, 결정은 한 계절쯤 지켜본 뒤에 하세요.';
+    if (a.gg && c.gender) love += ' 남명에서 재성은 아내의 별인데, 이 사주는 비겁이 많고 재성이 적은 짜임(군겁쟁재)' + (a.gg.strong ? '이라 형제·친구·동료의 일이 부부 사이에 끼어들기 쉽습니다.' : '의 결이 있어 형제·친구·동료의 일이 부부 사이에 끼어들지 않게 살피면 좋습니다.') + ' 돈 문제와 바깥 사람 문제는 부부가 먼저 이야기해 정하는 습관을 들이면 관계가 단단해집니다.';
     var spD = dys.filter(function (x) { return x.age >= 20 && x.age < 45 && x.g.indexOf(spG) >= 0; })[0];
     var hb = (13 - c.day.z) % 12, hy = [];
     for (var yy = thisY; hy.length < 2 && yy < thisY + 15; yy++) if ((yy - 4 + 1200) % 12 === hb) hy.push(yy);
@@ -704,6 +726,7 @@
     var PPL = ['뜻이 맞는 동료·친구', '후배·제자처럼 내가 이끄는 사람', '거래처·실속 있는 사람', '윗사람·조직 선배', '스승·어른처럼 나를 끌어 주는 사람'];
     var badG = a.bing.length ? a.bing[0] : a.gi;
     var ppl = '사람 운으로 보면 나를 살리는 귀인은 ' + PPL[a.yong] + '입니다. 천을귀인으로는 ' + GUIN[dg].map(function (z) { return DDI[z]; }).join('·') + ' 띠인 사람이 결정적인 순간에 손을 내밀어 주기 쉽습니다.' + (badG >= 0 && badG !== a.yong ? ' 반대로 ' + PPL[badG] + pp(PPL[badG], '과', '와') + '는 기대가 크면 실망도 커지니, 선을 분명히 하면 편합니다.' : '');
+    if (a.gg) ppl += ' 비겁이 많은 사주라 주변에 사람은 많지만, 돈이 얽히면 가까운 사이일수록 서운함이 생기기 쉽습니다. 마음은 나누되 돈거래는 선을 그어 두면 좋은 인연을 오래 지킬 수 있습니다.';
     // 단락에 녹이기
     var byH = function (h) { return st.filter(function (x) { return x.h === h; })[0]; };
     byH('오행의 짜임').t += ' ' + hs2;
@@ -711,7 +734,7 @@
     st.push({ h: '일과 적성', t: '타고난 결로는 ' + JOB_G[a.yong] + ' 쪽에서 운이 잘 붙습니다. 일하는 방식은 ' + jobT });
     st.push({ h: '사람과 귀인', t: ppl.replace(/^사람 운으로 보면 /, '') });
     st.push({ h: '연애와 결혼', t: love.replace(/^연애와 결혼은 /, '') });
-    st.push({ h: '인생의 흐름', t: life + (now ? ' ' + (now.dae ? '지금 지나고 있는 ' + now.dae.gz + ' 대운은 ' + (dv > 0.15 ? '순풍이 부는 10년이라, 계획해 둔 일을 넓혀 가기 좋은 때입니다.' : dv < -0.15 ? '바탕이 버거운 10년이라, 확장보다 실력과 자산을 다져 두면 다음 대운에서 크게 쓰입니다.' : '큰 기복이 없는 10년이라, 세운의 좋은 해를 기회로 삼으면 됩니다.') + ' ' : '') + '올해 ' + now.se.gz + '년은 ' + (sv > 0.15 ? '용신을 돕는 해라 미뤄 둔 시도를 꺼내 보기 좋습니다.' : sv < -0.15 ? '조심스럽게 다지며 지나갈 해입니다.' : '평이한 해라 기반을 다지는 데 쓰면 좋습니다.') : '') + ' 이 사주는 ' + (rs >= 5 ? '넘어져도 금방 다시 일어서는 오뚝이형' : rs >= 3 ? '휘어지되 부러지지 않는 대나무형' : '섬세하지만 충격에 약한 유리컵형') + '이니, ' + (rs >= 5 ? '두려워하지 말고 여러 번 시도하는 쪽이 이롭습니다.' : rs >= 3 ? '힘든 시기에는 쉬어 가는 구간을 미리 두면 오래 갑니다.' : '한 번에 크게 걸기보다 나누어 쌓아 가는 쪽이 이롭습니다.') + ' 같은 사주라도 어떤 환경에서 어떤 선택을 하느냐에 따라 전혀 다르게 펼쳐지니, 이 풀이는 정해진 운명이 아니라 내 기운을 쓰는 지도로 삼으시면 됩니다.' });
+    st.push({ h: '인생의 흐름', t: life + (now ? ' ' + (now.dae ? '지금 지나고 있는 ' + now.dae.gz + ' 대운은 ' + (dv > 0.15 ? '순풍이 부는 10년이라, 계획해 둔 일을 넓혀 가기 좋은 때입니다.' : dv < -0.15 ? '내실을 다지는 10년이라, 확장보다 실력과 자산을 다져 두면 다음 대운에서 크게 쓰입니다.' : '큰 기복이 없는 10년이라, 세운의 좋은 해를 기회로 삼으면 됩니다.') + ' ' : '') + '올해 ' + now.se.gz + '년은 ' + (sv > 0.15 ? '용신을 돕는 해라 미뤄 둔 시도를 꺼내 보기 좋습니다.' : sv < -0.15 ? '조심스럽게 다지며 지나갈 해입니다.' : '평이한 해라 기반을 다지는 데 쓰면 좋습니다.') : '') + ' 이 사주는 ' + (rs >= 5 ? '넘어져도 금방 다시 일어서는 오뚝이형' : rs >= 3 ? '휘어지되 부러지지 않는 대나무형' : '섬세하지만 충격에 약한 유리컵형') + '이니, ' + (rs >= 5 ? '두려워하지 말고 여러 번 시도하는 쪽이 이롭습니다.' : rs >= 3 ? '힘든 시기에는 쉬어 가는 구간을 미리 두면 오래 갑니다.' : '한 번에 크게 걸기보다 나누어 쌓아 가는 쪽이 이롭습니다.') + ' 같은 사주라도 어떤 환경에서 어떤 선택을 하느냐에 따라 전혀 다르게 펼쳐지니, 이 풀이는 정해진 운명이 아니라 내 기운을 쓰는 지도로 삼으시면 됩니다.' });
     // 더 자세한 풀이: 네 기둥, 글자끼리의 관계, 십성의 짜임, 용신의 자리, 대운 10년씩
     var TGD = { 비견: '나와 대등한 동료의 기운', 겁재: '경쟁하고 승부하는 기운', 식신: '먹고 즐기며 만들어 내는 재주', 상관: '말과 표현, 틀을 깨는 기운', 편재: '크게 벌고 넓게 움직이는 기운', 정재: '꾸준히 모으는 살림의 기운', 편관: '압박을 이겨 내는 도전의 기운', 정관: '규칙과 명예, 책임의 기운', 편인: '직관과 독특한 생각의 기운', 정인: '배움과 보살핌의 기운' };
     var PIL = [['년주', c.year, '어린 시절과 집안, 바깥 세상과의 첫 인연', '대략 열다섯 살까지'], ['월주', c.month, '부모·형제와 사회생활의 자리', '청년기'], ['일주', c.day, '나 자신과 배우자의 자리', '중년기'], ['시주', c.time, '자녀와 아랫사람, 일의 결실', '말년']].filter(function (x) { return x[1]; });
@@ -738,7 +761,7 @@
     var curD = now && now.dae ? now.dae.gz : '';
     var daeT = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pv(x.p) }; }).filter(function (x) { return x.age < 100; }).map(function (x) {
       var g1 = groupOf(x.p.tg), g2 = groupOf(x.p.tz);
-      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + (x.v > 0.15 ? '순풍이 부는 10년' : x.v < -0.15 ? '버거운 10년' : '무난한 10년') + '으로, ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
+      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + (x.v > 0.15 ? '순풍이 부는 10년' : x.v < -0.15 ? '내실을 다지는 10년' : '무난한 10년') + '으로, ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
     });
     var ins = function (afterH, item) { var i = st.findIndex(function (x) { return x.h === afterH; }); st.splice(i + 1, 0, item); };
     ins('타고난 성향', { h: '네 기둥으로 본 삶', t: pilT.join(' ') });
