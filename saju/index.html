@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1b1b1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="사주달력">
 <title>사주달력</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +54,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .dae div{flex:none;width:66px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 2px;scroll-snap-align:start}
 .dae div.now{border-color:var(--seal);box-shadow:inset 0 0 0 1px var(--seal)}
 .dae .hz{font-size:20px;line-height:1.2}.dae small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;margin-top:20px;align-items:start}
+.main{margin-top:20px}#dayp{margin-top:20px}
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .nav h2{font:700 clamp(22px,3vw,30px)/1.1 "Noto Serif KR",serif;margin:0 8px 0 0}
 .nav .sp{flex:1}
@@ -70,10 +76,14 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .c .mini b{font-weight:500;color:var(--mute)}
 .c .memo{position:absolute;top:30px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--seal)}
 .compact .c .mini{display:none}.compact .c{min-height:88px}
-.side h3{font:700 20px/1.2 "Noto Serif KR",serif;margin:0 0 2px}
-.side .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
-.un{display:grid;grid-template-columns:44px 64px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.un .k{color:var(--mute);font-size:14px}.un .hz{font-size:24px}.un .d{font-size:14px;line-height:1.4}
+#dayp h3,.natal h3{font:700 22px/1.2 "Noto Serif KR",serif;margin:0 0 4px}
+#dayp .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+#dayp h4,.natal h4{font-size:15px;margin:16px 0 4px}#dayp p,.natal p{margin:4px 0}#dayp ul{margin:4px 0;padding-left:20px}#dayp li{margin:3px 0}
+.natal{margin-top:20px}.natal p{max-width:70ch}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
+.secs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px}
+.secs section:last-child{grid-column:1/-1}
+@media(max-width:760px){.ov,.secs{grid-template-columns:minmax(0,1fr)}}
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rel span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
 textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#plist:empty{display:none}
@@ -86,10 +96,6 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .c.s-good::after,.c.s-ok::after,.c.s-bad::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px}
 .c.s-good::after{background:var(--wood)}.c.s-ok::after{background:light-dark(#9cc9b0,#3f7a5a)}.c.s-bad::after{background:var(--fire)}
 .sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
-.reading{margin-top:20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
-.reading h3{font:700 22px/1.2 "Noto Serif KR",serif;margin:0 0 10px}
-.reading h4{font-size:15px;margin:16px 0 4px}
-.reading p{margin:4px 0;max-width:68ch}
 .meter{height:10px;border-radius:5px;background:light-dark(#ece8df,#2b2b30);position:relative;margin:6px 0}
 .meter i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--earth)}.meter b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .ebar{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}
@@ -99,18 +105,24 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 table.un4{width:100%;border-collapse:collapse;font-size:14px}table.un4 td,table.un4 th{border-top:1px solid var(--line);padding:6px 4px;text-align:start}table.un4 th{color:var(--mute);font-weight:500}
 table.un4 .hz{font-size:18px}
 .tag{font-size:13px;border-radius:999px;padding:1px 8px;white-space:nowrap}.tag.g{background:light-dark(#dcefe4,#1f3a2b)}.tag.b{background:light-dark(#f7dcd6,#47221d)}.tag.n{background:light-dark(#eeeae2,#2b2b30)}
-.reading ul{margin:4px 0;padding-left:20px}.reading li{margin:3px 0}
-@media(max-width:860px){.reading{grid-template-columns:minmax(0,1fr)}}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
-@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:721px){.mob{display:none}}
 @media(max-width:720px){
+ header{padding:16px 16px 14px}header p{font-size:14px}
+ .wrap{padding:12px 10px 40px}.panel{padding:12px}
+ .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .chart{grid-template-columns:minmax(0,1fr)}
- .cal{grid-template-columns:minmax(0,1fr)}.wd,.c.empty{display:none}
- .c{display:grid;grid-template-columns:76px 70px minmax(0,1fr);text-align:start;min-height:0;gap:0 10px;align-items:center;padding:8px 10px}
- .c .top{flex-direction:column;align-items:flex-start;grid-row:span 3}.c .il{grid-row:span 3;margin:0}
- .c .t,.c .jq,.c .mini{grid-column:3;justify-content:flex-start}
- .c .dn::after{content:attr(data-w);font-weight:400;margin-left:4px}
- .c .memo{top:12px;right:10px}.compact .c{min-height:0}
+ .pillars{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .c{min-height:62px;padding:4px 2px 8px}
+ .c .lu,.c .t,.c .mini,.c .jq{display:none}
+ .c .top{justify-content:center}.c .dn{font-size:13px}
+ .c .il{font-size:16px;margin-top:0}
+ .c .memo{top:4px;right:3px;width:6px;height:6px}
+ .c.jqd .dn::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--seal);margin-left:2px;vertical-align:top}
+ .wd{font-size:13px}
+ #view{display:none}
+ .nav h2{font-size:20px}
+ table.un4{font-size:13px}table.un4 .hz{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){.c{transition:background .15s}}
 </style>
@@ -159,11 +171,12 @@ table.un4 .hz{font-size:18px}
     <select id="view" aria-label="칸 표시"><option value="full">칸에 네 운 모두</option><option value="compact">칸에 일운만</option></select>
    </div>
    <div id="cal" class="cal"></div>
+   <p class="note mob">날짜를 누르면 아래에 그날의 네 운과 해설이 나옵니다. 빨간 점은 절입일입니다.</p>
    <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span>● 메모 있음</span><span><i class="sw" style="background:var(--wood)"></i>순조</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>무난</span><span><i class="sw" style="background:var(--fire)"></i>조심</span></div>
   </section>
-  <aside class="panel side" id="side"></aside>
  </div>
- <section class="panel reading" id="reading"></section>
+ <section class="panel" id="dayp"></section>
+ <section class="panel natal" id="natal" hidden></section>
  <p class="note">만세력 계산: lunar-javascript(절기·간지·대운 시작점). 년·월운은 절입 시각(한국시간)으로 나뉘며 절입일부터 새 달로 표시합니다. 음력은 중국 역법 기준이라 드물게 한국천문연구원 음력과 하루 차이가 날 수 있습니다. 메모와 명식은 이 브라우저에만 저장됩니다.</p>
 </div>
 <script src="lunar.js"></script>
@@ -219,7 +232,7 @@ function cell(y,m,d){
  const t=ymd(now.getFullYear(),now.getMonth()+1,now.getDate())===key, memo=chart&&store.get('saju.memo.'+active+'.'+key,'');
  const mini=chart?[['월',o.wol],['세',o.se],['대',o.dae]].map(r=>`<div class="mini"><b>${r[0]}</b>${hz(r[1])}<span class="t">${tg(r[1])}</span></div>`).join(''):'';
  const sc=chart?RD.score(A,o):0, sk=!chart?'':sc>=0.3?' s-good':sc>=0.05?' s-ok':sc<=-0.2?' s-bad':'';
- return `<div class="c${sk}${w===0?' sun':w===6?' sat':''}${t?' today':''}${sel.y===y&&sel.m===m&&sel.d===d?' sel':''}" data-d="${d}" tabindex="0">
+ return `<div class="c${sk}${w===0?' sun':w===6?' sat':''}${t?' today':''}${o.jq?' jqd':''}${sel.y===y&&sel.m===m&&sel.d===d?' sel':''}" data-d="${d}" tabindex="0">
   <div class="top"><span class="dn" data-w="(${WD[w]})">${d}</span><span class="lu">${o.leap?'윤':''}${o.lm}.${o.ld}</span></div>
   ${o.jq?`<div class="jq">${C.JQ_KO[o.jq.name]} ${o.jq.time}</div>`:''}
   <div class="il">${hz(chart?o.il:o.ilgin)}</div>${chart?`<div class="t">${tg(o.il)}</div>`:''}${mini}${memo?'<i class="memo" title="메모"></i>':''}</div>`;
@@ -235,53 +248,51 @@ function renderCal(){
  $('cal').innerHTML=h;
 }
 const tagc=t=>t==='용·희신'||t==='도움'?'g':t==='기신'||t==='부담'?'b':'n';
-function renderReading(){
- const box=$('reading');
- if(!chart){box.innerHTML='<div><h3>명리 해설</h3><p class="note">명식을 저장하면 이 자리에 원국의 강약과 용신, 격국, 그리고 고른 날의 일운 해설이 나옵니다.</p></div>';return}
- const {y,m,d}=sel, o=C.day(y,m,d,chart), r=RD.day(A,chart,o), EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], dG=C.GAN_KO[chart.dayGan], G=RD.GROUP;
- const max=Math.max(...A.es);
- box.innerHTML=`<div>
-  <h3>원국 분석</h3>
-  <h4>일간의 힘 (억부)</h4>
-  <p>일간 <b class="hz ${chart.day.ge}">${chart.day.gz[0]}</b>(${dG}${A.dayE}) · 월령을 ${A.deukryeong?'얻었습니다(得令)':'얻지 못했습니다(失令)'} · 돕는 힘(비겁+인성) ${Math.round(A.ratio*100)}% → <b>${A.label}</b></p>
-  <div class="meter" role="img" aria-label="돕는 힘 ${Math.round(A.ratio*100)}%"><i style="width:${Math.round(A.ratio*100)}%"></i><b></b></div>
-  <h4>오행 분포</h4>
-  ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${v.toFixed(1)}</span></div>`).join('')}
-  <h4>격국 (자평진전)</h4>
-  <p><b>${A.gyeok}</b>. ${A.gy.txt}</p>
-  <p class="note">반기는 십신: ${A.gy.good.join(', ')} · 꺼리는 십신: ${A.gy.bad.join(', ')}</p>
-  <h4>억부 용신</h4>
-  <p><span class="pill">용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span><span class="pill">기신 ${G[A.gi]}(${A.giE})</span></p>
-  <p>${A.why}.</p>
-  ${A.johu?`<h4>조후 (궁통보감)</h4><p>${A.johu.txt}. ${A.johu.has?'원국에 그 기운이 어느 정도 있습니다.':'원국에 그 기운이 부족해 운에서 만나면 반갑습니다.'}</p>`:''}
-  ${chart.timeKnown?'':'<p class="note">시각을 모르면 시주를 빼고 계산해 강약이 달라질 수 있습니다.</p>'}
- </div><div>
-  <h3>${m}월 ${d}일 일운 해설</h3>
-  <p class="head">${r.head}</p>
-  <table class="un4"><thead><tr><th>운</th><th>간지</th><th>십신</th><th>작용</th></tr></thead><tbody>
-  ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="3" class="t">${x.txt}</td></tr>`).join('')}
+function renderDay(){
+ const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
+ let h=`<h3>${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)} ${o.ilgin.ko}${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
+ if(!chart){$('dayp').innerHTML=h+'<p class="note">명식을 저장하면 이날의 대운·세운·월운·일운과 일운 해설이 나옵니다.</p>';return}
+ const r=RD.day(A,chart,o);
+ h+=`<p class="head">${r.head}</p>
+  <table class="un4"><thead><tr><th>운</th><th>간지</th><th>십신</th><th>12운성</th><th>작용</th></tr></thead><tbody>
+  ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="4" class="t">${x.txt}</td></tr>`).join('')}
   </tbody></table>
   ${r.para.map(t=>`<p>${esc(t)}</p>`).join('')}
   ${r.rel.length?`<h4>합·충·공망</h4><ul>${r.rel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   <h4>오늘의 조언</h4><p>${esc(r.adv.join(' '))}</p>
-  <p class="note">억부(일간 강약)로 용신을 정하고, 자평진전 격국의 반기는·꺼리는 십신과 조후를 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 그날의 흐름을 매긴 규칙 기반 해설입니다. 실제 감정은 원국 전체의 합·형·충과 통변을 함께 봐야 하니 참고로만 써 주세요.</p>
- </div>`;
-}
-function renderSide(){
- renderReading();
- const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
- let h=`<h3>${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${o.ilgin.gz} ${o.ilgin.ko}${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
- if(!chart){$('side').innerHTML=h+'<p class="note">위에 생년월일시를 넣으면 이날의 대운·세운·월운·일운이 십신과 함께 나옵니다.</p>';return}
- const rows=[['대운',o.dae],['세운',o.se],['월운',o.wol],['일운',o.il]];
- h+=rows.map(r=>`<div class="un"><span class="k">${r[0]}</span>${hz(r[1])}<span class="d">${r[1]?`${r[1].ko} · <b>${r[1].tg}</b>·<b>${r[1].tz}</b><br><span class="t">12운성 ${r[1].stage}</span>`:'<span class="t">대운 시작 전</span>'}</span></div>`).join('');
- h+=`<div class="rel">${o.rel.length?o.rel.map(r=>`<span>${esc(r)}</span>`).join(''):'<span class="t" style="border:0;padding:0">일운과 원국 사이 합·충 없음</span>'}</div>`;
- h+=`<label for="memo" class="note" style="display:block;margin-bottom:4px">이날의 기록</label><textarea id="memo" placeholder="있었던 일, 컨디션, 느낌을 적어 두면 운과 나란히 볼 수 있습니다."></textarea><p class="note" id="ms"></p>`;
- $('side').innerHTML=h;
+  <h4><label for="memo">이날의 기록</label></h4><textarea id="memo" placeholder="있었던 일, 컨디션, 느낌을 적어 두면 운과 나란히 볼 수 있습니다."></textarea><p class="note" id="ms"></p>
+  <p class="note">하루 흐름은 억부 용신에 자평진전 격국의 반기는·꺼리는 십신과 조후를 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 매긴 규칙 기반 해설입니다. 참고로만 써 주세요.</p>`;
+ $('dayp').innerHTML=h;
  const ta=$('memo'); ta.value=store.get('saju.memo.'+active+'.'+key,'');
  ta.addEventListener('input',()=>{store.set('saju.memo.'+active+'.'+key,ta.value);$('ms').textContent='저장됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
   const c=document.querySelector(`.c[data-d="${d}"]`);if(c&&cur.y===y&&cur.m===m){const has=!!ta.value.trim(),dot=c.querySelector('.memo');if(has&&!dot)c.insertAdjacentHTML('beforeend','<i class="memo"></i>');if(!has&&dot)dot.remove()}});
 }
-function all(){renderCal();renderSide()}
+function renderNatal(){
+ const box=$('natal');
+ if(!chart){box.hidden=true;return}
+ box.hidden=false;
+ const EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], max=Math.max(...A.es), G=RD.GROUP;
+ const t=new Date(), n=RD.natal(A,chart,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart));
+ const sec=(title,arr)=>`<section><h4>${title}</h4>${arr.map(x=>`<p>${esc(x)}</p>`).join('')}</section>`;
+ box.innerHTML=`<h3>원국 분석</h3>
+  <div class="ov"><div>
+   <p class="note" style="margin:0">일간을 돕는 힘 ${Math.round(A.ratio*100)}% · <b>${A.label}</b></p>
+   <div class="meter" role="img" aria-label="돕는 힘 ${Math.round(A.ratio*100)}%"><i style="width:${Math.round(A.ratio*100)}%"></i><b></b></div>
+   <p style="margin:8px 0 0"><span class="pill">${A.gyeok}</span><span class="pill">용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span><span class="pill">기신 ${G[A.gi]}(${A.giE})</span></p>
+  </div><div>
+   ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
+  </div></div>
+  <div class="secs">
+  ${sec('1. 사주 원국과 오행의 균형',n.balance)}
+  ${sec('2. 성격과 타고난 기질',n.nature)}
+  ${sec('3. 재물운과 직업 적성',n.money)}
+  ${sec('4. 연애와 인간관계',n.love)}
+  ${sec('5. 종합 총평과 조언',n.summary)}
+  </div>
+  <p class="note">${chart.timeKnown?'':'시각을 모르면 시주를 빼고 계산해 강약이 달라질 수 있습니다. '}자평진전(격국), 적천수·난강망(조후), 억부 원리를 규칙으로 옮긴 자동 풀이입니다. 원국 전체의 형·파·해와 세밀한 통변은 담지 못하니 참고용으로 읽어 주세요.</p>`;
+}
+function renderSide(){renderDay()}
+function all(){renderCal();renderDay();renderNatal()}
 function activate(id){
  const p=profiles.find(x=>x.id===id); active=p?p.id:null; store.set('saju.active',active);
  editing=p?p.id:null;
@@ -305,7 +316,7 @@ $('view').addEventListener('change',e=>{$('cal').classList.toggle('compact',e.ta
 $('view').value=store.get('saju.view','full');$('cal').classList.toggle('compact',$('view').value==='compact');
 const pick=t=>{const c=t.closest('.c[data-d]');if(!c)return;sel={y:cur.y,m:cur.m,d:+c.dataset.d};
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');renderSide();
- if(innerWidth<=980)$('side').scrollIntoView({behavior:'smooth',block:'start'})};
+ $('dayp').scrollIntoView({behavior:'smooth',block:'start'})};
 $('cal').addEventListener('click',e=>pick(e.target));
 $('cal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});

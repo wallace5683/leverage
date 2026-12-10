@@ -2,7 +2,7 @@
 
 월별 달력에 날짜마다 일진(간지)과 음력을 보여 주고, 명식(생년월일시)을 넣으면 날짜마다 대운·세운·월운·일운의 간지와 일간 기준 십신을 표시하는 정적 웹앱입니다.
 
-- 빌드 없이 그대로 동작합니다. `index.html`, `core.js`, `reading.js`, `lunar.js` 네 파일이면 됩니다.
+- 빌드 없이 그대로 동작합니다. `index.html`, `core.js`, `reading.js`, `lunar.js`에 홈 화면 추가용 `manifest.json`과 아이콘이 있습니다.
 - GitHub Pages: 저장소 Settings → Pages → Branch `main` / `(root)` 로 켜면 `https://wallace5683.github.io/leverage/saju/` 에서 열립니다.
 - 만세력 계산: [lunar-javascript](https://github.com/6tail/lunar-javascript) 1.7.7 (MIT, `lunar.js` 로 동봉).
 - 명식과 날짜별 메모는 브라우저 localStorage 에만 저장됩니다.
@@ -19,3 +19,4 @@
 - 자평진전 격국: 록·양인 먼저, 다음은 월지 지장간 중 천간에 드러난 것, 없으면 정기. 격마다 반기는·꺼리는 십신을 점수에 더합니다.
 - 조후: 巳午未월은 수, 亥子丑월은 화가 필요한지 봅니다.
 - 하루 점수: 대운 20%, 세운 25%, 월운 20%, 일운 35%. 일운과 원국·운의 합충, 일주 공망도 함께 풀이합니다.
+- 원국 분석은 오행 균형, 성격·기질, 재물·직업, 연애·인간관계, 총평·조언 다섯 항목으로 풀어 씁니다.

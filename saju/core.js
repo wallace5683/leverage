@@ -88,7 +88,7 @@
       return { p: pillar(dy.getGanZhi(), dayGan), y: start.y + 10 * i, m: start.m, d: start.d, age: dy.getStartAge() };
     });
     return {
-      solar: sol, notes: notes, dayGan: dayGan, timeKnown: b.timeKnown,
+      solar: sol, notes: notes, dayGan: dayGan, timeKnown: b.timeKnown, gender: b.gender,
       year: pillar(ecA.getYear(), dayGan), month: pillar(ecA.getMonth(), dayGan),
       day: pillar(ecL.getDay(), dayGan), time: b.timeKnown ? pillar(ecL.getTime(), dayGan) : null,
       forward: yun.isForward(), start: start,
