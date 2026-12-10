@@ -292,7 +292,7 @@ function renderNatal(){
  const sec=(title,arr)=>`<section><h4>${title}</h4><ul>${arr.map(li).join('')}</ul></section>`;
  box.innerHTML=`<h3>원국 분석</h3>
   <div class="ov"><div>
-   <p style="margin:0"><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</span><span class="pill">희신 ${A.heeE}(${G[A.hee]})</span>${A.gi>=0?`<span class="pill">아껴 쓸 기운 ${A.giE}(${G[A.gi]})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">넘치는 기운 ${A.bingE[i]}(${G[g]})</span>`).join('')}</p>
+   <p style="margin:0"><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</span><span class="pill">희신 ${A.heeE}(${G[A.hee]})</span>${A.gi>=0?`<span class="pill">기신 ${A.giE}(${G[A.gi]})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">병(病) ${A.bingE[i]}(${G[g]})</span>`).join('')}</p>
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
