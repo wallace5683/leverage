@@ -84,6 +84,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
 .dt{display:block;color:var(--mute);font-size:.93em;margin-top:2px}.adv{display:block;margin-top:4px}.adv i{font-style:normal;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:7px}.adv.g i{background:#e3f0e6;color:#1f6b3a}.adv.b i{background:light-dark(#f6e2df,#47221d);color:light-dark(#a3352b,#ffb3a8)}.adv.g i{background:light-dark(#e3f0e6,#1f3a2b)!important;color:light-dark(#1f6b3a,#9fd8b4)!important}#dayp li,.natal li{margin:6px 0;line-height:1.65}
 .story{margin:14px 0 4px;font-size:16px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}.story section{margin:0 0 18px}.story.fl h4{margin:4px 0 10px}.story h5 .tag{font-weight:500;margin-left:4px}
+.story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--ink)}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
 .ghs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -208,7 +209,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
 const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let cur='',n=0;for(const x of ss){if(cur&&(n>=2||cur.length+x.length>140)){out.push(cur);cur='';n=0}cur+=(cur?' ':'')+x;n++}if(cur)out.push(cur);return out};
-const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
+const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const now=new Date();
