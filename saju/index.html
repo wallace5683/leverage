@@ -8,8 +8,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="사주달력">
-<title>사주달력</title>
+<meta name="apple-mobile-web-app-title" content="명리 캘린더">
+<title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -37,6 +37,7 @@ button,select,input{min-height:44px;border:1px solid var(--line);background:var(
 button{cursor:pointer}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 :focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+details.mp>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none;flex-wrap:wrap}details.mp>summary::-webkit-details-marker{display:none}details.mp>summary::before{content:'▸';transition:transform .15s}details.mp[open]>summary::before{transform:rotate(90deg)}details.mp[open]>summary{margin-bottom:8px}details.mp[open]>summary #mpw{display:none}
 details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
 .fgrid label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
@@ -150,11 +151,13 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
 </head>
 <body>
 <header>
- <h1>사주달력</h1>
+ <h1>명리 캘린더</h1>
  <p>날짜마다 일진과 음력, 그리고 내 명식에 닿는 대운·세운·월운·일운을 십신으로 봅니다.</p>
 </header>
 <div class="wrap">
  <section class="panel">
+ <details class="mp" id="mp" open>
+  <summary>명식 <span id="mpw" class="note" style="margin:0"></span></summary>
   <div class="plist"><div id="plist" class="plist" style="margin:0" aria-label="저장된 명식"></div><button type="button" id="new">+ 새 명식</button></div>
   <details class="form" id="fd" open>
    <summary>명식 입력 <span id="who" class="note" style="margin:0"></span></summary>
@@ -182,6 +185,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
    </form>
   </details>
   <div id="out"></div>
+ </details>
  </section>
 
  <div class="main">
@@ -240,7 +244,7 @@ function compute(p){
  try{chart=C.chart(p);A=RD.analyze(chart,p.yong)}catch(e){chart=null;A=null;$('out').innerHTML='<p class="note">날짜를 계산하지 못했습니다. 음력 날짜와 윤달 여부를 확인해 주세요.</p>';return}
  const s=chart.solar, cols=[['시주',chart.time],['일주',chart.day],['월주',chart.month],['년주',chart.year]];
  const today=ymd(now.getFullYear(),now.getMonth()+1,now.getDate());
- $('who').textContent='· '+p.name+' · '+A.str.head;
+ $('who').textContent='· '+p.name+' · '+A.str.head;$('mpw').textContent='· '+p.name+' · '+A.str.head;
  $('out').innerHTML=`<div class="chart"><div><div class="pillars">
   ${cols.map(c=>`<div class="lb">${c[0]}</div>`).join('')}
   ${cols.map((c,i)=>`<div class="tg">${c[1]?(i===1?'일간':c[1].tg):''}</div>`).join('')}
@@ -380,7 +384,7 @@ function all(){renderCal();renderDay();renderNatal();renderGh()}
 function activate(id){
  const p=profiles.find(x=>x.id===id); active=p?p.id:null; store.set('saju.active',active);
  editing=p?p.id:null;
- if(p){fillForm(p);compute(p);$('fd').open=false}else{chart=null;A=null;$('out').innerHTML='';$('who').textContent='';$('fd').open=true}
+ if(p){fillForm(p);compute(p);$('fd').open=false}else{chart=null;A=null;$('out').innerHTML='';$('who').textContent='';$('mpw').textContent='';$('fd').open=true;$('mp').open=true}
  renderProfiles();all();
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();if(!$('bd').value)return;const p=readForm();
@@ -392,6 +396,7 @@ $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-ac
  if(act==='del'){if(delArm!==id){delArm=id;renderProfiles();setTimeout(()=>{if(delArm===id){delArm=null;renderProfiles()}},4000);return}
   delArm=null;profiles=profiles.filter(p=>p.id!==id);store.set('saju.profiles',profiles);activate(active===id?(profiles[0]||{}).id||null:active)}});
 $('new').addEventListener('click',()=>{editing=null;$('f').reset();$('bd').value='';$('bt').disabled=false;$('ds').checked=true;$('lon').value='126.98';renderProfiles();$('fd').open=true;$('nm').focus()});
+$('mp').open=store.get('saju.mpOpen',true);$('mp').addEventListener('toggle',()=>store.set('saju.mpOpen',$('mp').open));
 $('tu').addEventListener('change',()=>{$('bt').disabled=$('tu').checked});
 const move=k=>{cur.m+=k;if(cur.m<1){cur.m=12;cur.y--}if(cur.m>12){cur.m=1;cur.y++}renderCal()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
