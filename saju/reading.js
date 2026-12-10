@@ -354,8 +354,48 @@
     if (pal.length || ssl0.length) sty.push({ h: '원국과 신살', t: (pal.length ? '원국과의 관계로 보면 ' + pal[0].replace(/^(.)/, '$1') + ' ' : '') + (ssl0.length ? '신살로는 ' + ssl0[0].replace(/^오늘은 /, '') : '') });
     var adv1 = (good.map(function (x) { return (x.txt.match(/운용: ([^.]+)\./) || [])[1]; }).filter(Boolean)[0]), adv2 = (bad.map(function (x) { return (x.txt.match(/대처: ([^.]+)\./) || [])[1]; }).filter(Boolean)[0]);
     if (adv1 || adv2) sty.push({ h: '오늘의 조언', t: (adv1 ? '살릴 일로는 ' + adv1 + '. ' : '') + (adv2 ? (adv1 ? '그리고 ' : '오늘은 ') + adv2 + '.' : '') });
+    // 분야별 오늘: 일진 십성, 원국 궁위와의 합충, 희기, 12운성·귀인으로 봅니다(점수 엔진과 별개인 풀이용 판정)
+    var gS = groupOf(il.tg), gZ = groupOf(il.tz), vS = val(a, il.tg), vZ = zval(a, il);
+    var has = function (g) { var r = []; if (gS === g) r.push(vS); if (gZ === g) r.push(vZ); return r; };
+    var avg = function (r) { return r.length ? r.reduce(function (p, q) { return p + q; }, 0) / r.length : null; };
+    var palRel = function (p) { if (!p) return 0; if (Math.abs(p.z - il.z) === 6) return -1; if ((p.z + il.z) % 12 === 1) return 1; return 0; };
+    var FG = function (v) { return v > 0.2 ? ['길', 'g'] : v < -0.2 ? ['흉', 'b'] : ['평', 'n']; };
+    var zk = '자축인묘진사오미신유술해'[il.z], zi = ZHI[il.z] + pp(zk, '이', '가');
+    var fld = [], spG = c.gender ? 2 : 3, dyF = dyS0;
+    var mk = function (h, inv, v, intro, T, extra) { var g = FG(v); fld.push({ h: h, g: g, t: intro + ' ' + T[g[1] === 'g' ? 0 : g[1] === 'n' ? 1 : 2] + (extra ? ' ' + extra : '') }); };
+    // 재물: 재성(직접), 식상(재물의 씨앗), 겁재(나눔·누수)
+    var fj = avg(has(2)), fs = avg(has(1)), comp = il.tg === '겁재' || il.tz === '겁재';
+    mk('재물운', 1, fj != null ? 0.4 * dyF + 0.6 * fj - (comp ? 0.3 : 0) : fs != null ? 0.4 * dyF + 0.35 * fs - (comp ? 0.3 : 0) : 0.3 * dyF - (comp ? 0.3 : 0),
+      fj != null ? '오늘은 돈과 거래의 기운(재성)이 직접 들어오는 날입니다.' : fs != null ? '오늘은 재능과 표현의 기운(식상)이 들어와 재물의 씨앗을 뿌리는 날입니다.' : '오늘은 재물의 기운이 직접 움직이는 날은 아닙니다.',
+      fj != null ? ['수입이나 좋은 조건의 거래가 생기기 쉬우니 미뤄 둔 정산이나 계약을 진행해 보세요.', '돈 이야기는 오가지만 크게 늘거나 줄지는 않으니 평소대로 관리하면 됩니다.', '돈이 오가도 내 쪽에 남는 것이 적기 쉬우니 큰 지출과 투자는 하루 미루고 내역을 점검하세요.'] : ['내 실력과 아이디어가 나중에 돈이 될 씨앗이 되니 제안이나 영업에 힘을 실어 보세요.', '평소 하던 관리를 이어 가면 무난합니다.', '들어오는 것보다 나가는 것이 많기 쉬우니 충동구매와 즉흥적인 투자는 피하세요.'],
+      comp ? '경쟁과 나눔의 기운(겁재)이 함께 들어와 돈이 새거나 몫을 나누게 되기 쉬우니 보증과 빌려주는 일은 피하세요.' : '');
+    // 일·직장: 관성, 월지(직장 자리) 합충, 상관견관
+    var fg = avg(has(3)), mR = palRel(c.month), sang = (il.tg === '상관' || il.tz === '상관') && a.gs[3] / a.total >= 0.2;
+    mk('일·직장', 1, (fg != null ? 0.4 * dyF + 0.6 * fg : 0.3 * dyF) + 0.25 * mR - (sang ? 0.25 : 0),
+      fg != null ? '오늘은 직장과 책임의 기운(관성)이 들어오는 날입니다.' : '오늘은 ' + G_EASY[gS] + (gZ !== gS ? pp(G_EASY[gS], '과', '와') + ' ' + G_EASY[gZ] : '') + '의 기운이 중심인 날입니다.',
+      fg != null ? ['맡은 일이 인정받거나 중요한 역할이 주어지기 쉬우니 보고와 발표를 오늘로 잡아 보세요.', '책임은 늘지만 감당할 만하니 하던 일을 차분히 이어 가세요.', '책임과 압박이 커지기 쉬우니 일정을 여유 있게 잡고 실수 없이 기본을 챙기세요.'] : ['하던 일이 순조롭게 풀리니 밀린 일을 처리하기 좋습니다.', '큰 변화 없이 하던 일을 이어 가면 됩니다.', '새 일을 벌이기보다 정리와 마무리에 쓰는 편이 좋습니다.'],
+      (mR < 0 ? '직장 자리(월지 ' + ZHI[c.month.z] + ')를 오늘 ' + zi + ' 충하니 갑작스러운 일정 변경이나 자리 이동에 대비하세요.' : mR > 0 ? '직장 자리(월지 ' + ZHI[c.month.z] + ')와 오늘 ' + zi + ' 합하니 동료나 윗사람과 손발이 잘 맞습니다.' : '') + (sang ? ' 말과 표현의 기운(상관)이 강해 윗사람과 부딪히기 쉬우니, 하고 싶은 말은 한 번 걸러서 하세요.' : ''));
+    // 인간관계: 비겁, 년지(바깥 관계) 합충, 천을귀인
+    var fb = avg(has(0)), yR = palRel(c.year), gu = GUIN[c.dayGan].indexOf(il.z) >= 0;
+    mk('인간관계', 1, (fb != null ? 0.4 * dyF + 0.6 * fb : 0.3 * dyF) + 0.2 * yR + (gu ? 0.3 : 0),
+      fb != null ? '오늘은 동료와 친구의 기운(비겁)이 들어와 사람을 만날 일이 많은 날입니다.' : '오늘은 사람 관계에 큰 움직임은 없는 날입니다.',
+      ['만나는 사람이 힘이 되어 주니 협업과 모임을 반기세요.', '만나는 사람과 무난하게 지냅니다.', '경쟁하거나 말이 날카로워지기 쉬우니 선을 분명히 하고 말투를 한 번 더 살피세요.'],
+      (gu ? '오늘 지지 ' + ZHI[il.z] + pp(zk, '은', '는') + ' 나의 천을귀인이라 뜻밖의 도움을 받기 쉬우니, 부탁할 일이 있으면 오늘 말해 보세요.' : '') + (yR < 0 ? ' 바깥 관계의 자리(년지)를 충하니 오랜만의 연락이나 모임에서 엇갈림이 생기기 쉽습니다.' : ''));
+    // 연애·가정: 배우자성, 일지(배우자 자리) 합충, 도화
+    var fl = avg(has(spG)), dR = palRel(c.day), dohwa = sinsal(c.year.z, il.z) === 1;
+    mk('연애·가정', 1, (fl != null ? 0.4 * dyF + 0.6 * fl : 0.3 * dyF) + 0.3 * dR + (dohwa ? 0.1 : 0),
+      fl != null ? '오늘은 배우자를 뜻하는 ' + (c.gender ? '재성' : '관성') + pp(c.gender ? '재성' : '관성', '이', '가') + ' 들어와 연인이나 배우자와 관련된 일이 생기기 쉬운 날입니다.' : '오늘은 연애와 가정에 큰 움직임이 있는 날은 아닙니다.',
+      ['함께 시간을 보내거나 마음을 표현하기 좋습니다.', '평소처럼 다정하게 지내면 됩니다.', '기대가 엇갈리기 쉬우니 서운한 마음은 부드럽게 말하고, 피곤함을 가족에게 쏟지 않도록 조심하세요.'],
+      (dR < 0 ? '배우자 자리(일지 ' + ZHI[c.day.z] + ')를 오늘 ' + zi + ' 충하니 중요한 이야기는 다른 날로 미루세요.' : dR > 0 ? '배우자 자리(일지 ' + ZHI[c.day.z] + ')와 오늘 ' + zi + ' 합해 가까운 사이가 더 가까워지기 좋습니다.' : '') + (dohwa ? ' 도화(년살)의 날이라 사람들의 관심이 모이고 새 인연이 생기기 쉽습니다.' : ''));
+    // 건강·컨디션: 일간의 12운성, 넘치는 오행, 일지 충
+    var sw = STG_W[stg(c.dayGan, il.z)], overE = a.bing.map(function (g) { return (el(c.dayGan) + g) % 5; }), heavy = overE.indexOf(el(il.g)) >= 0 || overE.indexOf(el(GAN.indexOf(HIDE[il.z][0]))) >= 0;
+    var ORG2 = ['간과 근육, 눈', '심장과 혈액순환', '위장과 소화', '호흡기와 피부', '신장과 허리'];
+    mk('건강·컨디션', 1, 0.4 * dyF + 0.4 * sw + 0.2 * dR - (heavy ? 0.2 : 0),
+      '오늘 내 일간은 12운성으로 ' + stg(c.dayGan, il.z) + '에 놓이는 날입니다.',
+      ['컨디션이 좋은 편이니 운동이나 체력을 쓰는 일을 하기 좋습니다.', '컨디션이 평소와 비슷하니 하던 리듬을 지키면 됩니다.', '기운이 가라앉기 쉬우니 무리한 일정은 줄이고 잠을 넉넉히 챙기세요.'],
+      (heavy ? '이미 넘치는 기운이 더해지는 날이라 ' + ORG2[overE[0]] + ' 쪽이 쉽게 지치니 가볍게 관리해 주세요.' : '') + (dR < 0 ? ' 내 자리가 충을 받아 몸이 덜컥하기 쉬우니 운전과 계단에서 조심하세요.' : ''));
     var bgS = (0.35 * pval(a, o.dae) + 0.3 * pval(a, o.se) + 0.2 * pval(a, o.wol)) / 0.85, dyS = pval(a, il);
-    return { story: sty, score: s, grade: grade(s), bg: grade(bgS), dy: grade(dyS), mark: dayMark(a, o), head: head, rows: rows, good: good, bad: bad, stage: stage, rel: rel, nj: naejeong(a, c, il, o), yStem: GAN[a.yStem],
+    return { story: sty, fields: fld, score: s, grade: grade(s), bg: grade(bgS), dy: grade(dyS), mark: dayMark(a, o), head: head, rows: rows, good: good, bad: bad, stage: stage, rel: rel, nj: naejeong(a, c, il, o), yStem: GAN[a.yStem],
       ysTxt: '용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '이', '가') + ' 오늘 지지에서 ' + stg(a.yStem, il.z) + (STG_W[stg(a.yStem, il.z)] >= 0.4 ? '에 앉아 힘이 살아 있습니다(得地).' : STG_W[stg(a.yStem, il.z)] <= -0.2 ? '에 놓여 힘을 잃습니다(無力). 용신을 쓰는 일은 무리하지 마세요.' : '에 놓여 힘이 보통입니다.') };
   }
 
