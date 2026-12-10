@@ -110,9 +110,11 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .unw .pillars.un .ch{background:light-dark(#f3efe6,#26262b)}
 .rgt{min-width:0}.unw{margin-top:12px}
 .dae div[data-i]{cursor:pointer}.dae div.sel{border-color:var(--ink,currentColor);border-style:dashed}.dae div.now.sel{border-style:solid}
-.daep{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.daep .dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.daep h4{margin:0;font-size:16px;word-break:keep-all}.daep .head{margin:8px 0 0;word-break:keep-all}
+.daep{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.daep .dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.daep h4{margin:0;font-size:16px;word-break:keep-all}.dp10 h4{margin:18px 0 0;font-size:18px}.dp10 .story{margin-top:8px}.daep .head{margin:8px 0 0;word-break:keep-all}
 .yr.dy .yb{border:0;font:inherit;color:inherit;cursor:pointer}.yr.dy .yb.on{box-shadow:inset 0 0 0 2px var(--seal)}
 .story.pr h4 small{font-size:14px;font-weight:400;color:var(--mute)}.story.pr .head{font-weight:600}
+.pill.tp{font:inherit;font-size:14px;color:inherit;background:transparent;cursor:help;min-height:0;padding:1px 10px}.pill.tp:hover,.pill.tp[aria-expanded="true"]{border-color:var(--seal)}
+.tip{position:absolute;z-index:50;background:var(--card,Canvas);color:inherit;border:1px solid var(--seal);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.65;word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .rxl{font-size:13px;line-height:1.5;color:var(--mute);margin:10px 0 0;word-break:keep-all;min-height:3em}@media (max-width:700px){.rxl{min-height:6em}}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
@@ -285,7 +287,7 @@ function compute(p){
   ${cols.map((c,i)=>`<div class="ch ${i===1?'me':''}">${c[1]?`<span class="hz"><span class="rc ${c[1].ge}" data-s="n" data-p="${c[0][0]}간" data-t="g" data-v="${c[1].g}" role="button" tabindex="0">${c[1].gz[0]}</span><br><span class="rc ${c[1].ze}" data-s="n" data-p="${c[0][0]}지" data-t="z" data-v="${c[1].z}" role="button" tabindex="0">${c[1].gz[1]}</span></span>`:'<span class="t">?<br>?</span>'}</div>`).join('')}
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}
  </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
- <p class="kp"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</span></p></div>
+ <p class="kp"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</button>${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p></div>
  <div class="rgt"><div class="daew"><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map((d,i)=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
   return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p><div id="daep" class="daep"></div>`;
@@ -314,7 +316,7 @@ function renderUn(){
   <p class="head">${esc(r.head)}</p>
   <div class="yr dy">${r.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></button>`).join('')}</div>
   <p class="tll"><span><i class="sw g"></i>좋은 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>쉬어 갈 해</span><span>해를 누르면 그 해로 이동합니다</span></p>
-  <details class="more"><summary>이 대운 10년 풀이</summary>${storyH(r.story)}</details>`;
+  <div class="dp10"><h4>대운 10년 풀이</h4>${storyH(r.story)}</div>`;
 }
 function goDate(y,m,d){const dm=new Date(y,m,0).getDate();sel={y,m,d:Math.min(d,dm)};cur={y,m};renderCal();renderSide()}
 function pickDae(i){const dy=chart.daYun[i],t=new Date();if(daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===i){goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
@@ -384,7 +386,7 @@ function renderNatal(){
  const nOpen=!!box.querySelector('details.more[open]');
  box.innerHTML=`<h3>원국 분석</h3>
   <div class="ov"><div>
-   <p style="margin:0"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</span><span class="pill">희신 ${A.heeE}(${G[A.hee]})</span>${A.gi>=0?`<span class="pill">기신 ${A.giE}(${G[A.gi]})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">병(病) ${A.bingE[i]}(${G[g]})</span>`).join('')}</p>
+   <p style="margin:0"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</button><button type="button" class="pill tp" data-g="hee">희신 ${A.heeE}(${G[A.hee]})</button>${A.gi>=0?`<button type="button" class="pill tp" data-g="gi">기신 ${A.giE}(${G[A.gi]})</button>`:''}${A.bing.map((g,i)=>`<button type="button" class="pill tp" data-g="bing">병(病) ${A.bingE[i]}(${G[g]})</button>`).join('')}${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p>
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
@@ -496,6 +498,16 @@ function rxPick(el){
  });
  $('rxl').textContent=rxName(el)+' '+CH[v]+' 기준: '+(out.length?out.join(', '):'원국'+(src==='n'?'·운 기둥':'')+'에서 크게 반응하는 글자가 없습니다')+(src==='n'?'. 대운 목록에서 반응하는 글자도 함께 표시했습니다.':'.');
 }
+// 배지를 누르면 쉬운 용어 풀이(떠 있는 말풍선이라 화면이 밀리지 않습니다)
+function tipHide(){const t=$('tip');if(t){t.hidden=true;document.querySelectorAll('.tp[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'))}}
+function tipShow(b){let t=$('tip');if(!t){t=document.createElement('div');t.id='tip';t.className='tip';t.setAttribute('role','tooltip');document.body.appendChild(t)}
+ const open=b.getAttribute('aria-expanded')==='true';tipHide();if(open||!A)return;
+ t.textContent=(RD.glossary(A)[b.dataset.g]||'');t.hidden=false;b.setAttribute('aria-expanded','true');
+ const r=b.getBoundingClientRect(),w=Math.min(340,innerWidth-16);t.style.width=w+'px';
+ t.style.left=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-w-8))+'px';t.style.top=(r.bottom+scrollY+6)+'px'}
+document.addEventListener('click',e=>{const b=e.target.closest('.tp');if(b){e.stopPropagation();tipShow(b);return}if(!e.target.closest('#tip'))tipHide()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
+addEventListener('resize',tipHide);
 $('out').addEventListener('click',e=>{const dc=e.target.closest('#dae > div');if(dc){e.stopPropagation();rxClear();pickDae(+dc.dataset.i);return}
  const yb=e.target.closest('#daep .yb');if(yb){goDate(+yb.dataset.y,sel.m,sel.d);return}
  if(e.target.closest('#dnow')){const t=new Date();goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
