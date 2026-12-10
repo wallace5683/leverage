@@ -81,9 +81,8 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 #dayp h4,.natal h4{font-size:15px;margin:16px 0 4px}#dayp p,.natal p{margin:4px 0}#dayp ul{margin:4px 0;padding-left:20px}#dayp ul.gl li::marker{color:var(--wood)}#dayp ul.bl li::marker{color:var(--fire)}#dayp li{margin:3px 0}
 .natal{margin-top:20px}.natal p{max-width:70ch}
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:8px 0 4px}
-.secs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px}
-.secs section:last-child{grid-column:1/-1}
-@media(max-width:760px){.ov,.secs{grid-template-columns:minmax(0,1fr)}}
+.secs{max-width:820px}.secs section{padding:6px 0 10px;border-top:1px solid var(--line)}.secs h4{font:700 17px/1.4 "Noto Serif KR",serif!important;margin:12px 0 6px!important}
+@media(max-width:760px){.ov{grid-template-columns:minmax(0,1fr)}}
 .rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rel span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
 textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#plist:empty{display:none}
@@ -101,7 +100,12 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .ebar{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}
 .ebar span:last-child{text-align:right;color:var(--mute)}.ebar div{height:8px;border-radius:4px;background:currentColor}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:14px;margin:2px 4px 2px 0}
-.head{font:700 20px/1.3 "Noto Serif KR",serif;margin:2px 0 8px}
+.head{font:600 18px/1.4 "Noto Serif KR",serif;margin:0 0 4px}
+.verdict{display:flex;gap:16px;align-items:center;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#faf8f3,#1f1f23)}
+.gbig{flex:none;width:96px;text-align:center;font:700 20px/1.2 "Noto Serif KR",serif;border-radius:8px;padding:8px 4px}.gbig small{display:block;font:500 12px/1.4 "IBM Plex Sans KR",sans-serif;opacity:.8}
+.gbig.g2{background:var(--wood);color:#fff}.gbig.g1{background:light-dark(#dcefe4,#1f3a2b)}.gbig.n{background:light-dark(#eeeae2,#2b2b30)}.gbig.b1{background:light-dark(#f7dcd6,#47221d)}.gbig.b2{background:var(--fire);color:#fff}
+.sub2{margin:0;font-size:14px;color:var(--mute)}
+.tag.g2,.tag.g1{background:light-dark(#dcefe4,#1f3a2b)}.tag.b1,.tag.b2{background:light-dark(#f7dcd6,#47221d)}
 table.un4{width:100%;border-collapse:collapse;font-size:14px}table.un4 td,table.un4 th{border-top:1px solid var(--line);padding:6px 4px;text-align:start}table.un4 th{color:var(--mute);font-weight:500}
 table.un4 .hz{font-size:18px}
 .tag{font-size:13px;border-radius:999px;padding:1px 8px;white-space:nowrap}.tag.g{background:light-dark(#dcefe4,#1f3a2b)}.tag.b{background:light-dark(#f7dcd6,#47221d)}.tag.n{background:light-dark(#eeeae2,#2b2b30)}
@@ -178,7 +182,7 @@ table.un4 .hz{font-size:18px}
  </div>
  <section class="panel" id="dayp"></section>
  <section class="panel natal" id="natal" hidden></section>
- <p class="note">만세력 계산: lunar-javascript(절기·간지·대운 시작점). 년·월운은 절입 시각(한국시간)으로 나뉘며 절입일부터 새 달로 표시합니다. 음력은 중국 역법 기준이라 드물게 한국천문연구원 음력과 하루 차이가 날 수 있습니다. 명식은 이 브라우저에만 저장됩니다.</p>
+ <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준</p>
 </div>
 <script src="lunar.js"></script>
 <script src="core.js"></script>
@@ -232,7 +236,7 @@ function cell(y,m,d){
  const o=C.day(y,m,d,chart), w=new Date(y,m-1,d).getDay(), key=ymd(y,m,d);
  const t=ymd(now.getFullYear(),now.getMonth()+1,now.getDate())===key;
  const mini=chart?[['월',o.wol],['세',o.se],['대',o.dae]].map(r=>`<div class="mini"><b>${r[0]}</b>${hz(r[1])}<span class="t">${tg(r[1])}</span></div>`).join(''):'';
- const sc=chart?RD.score(A,o):0, sk=!chart?'':sc>=0.3?' s-good':sc>=0.05?' s-ok':sc<=-0.2?' s-bad':'';
+ const sc=chart?RD.dayMark(A,o):0, sk=!chart?'':sc>=0.45?' s-good':sc>=0.15?' s-ok':sc<=-0.3?' s-bad':'';
  return `<div class="c${sk}${w===0?' sun':w===6?' sat':''}${t?' today':''}${o.jq?' jqd':''}${sel.y===y&&sel.m===m&&sel.d===d?' sel':''}" data-d="${d}" tabindex="0">
   <div class="top"><span class="dn" data-w="(${WD[w]})">${d}</span><span class="lu">${o.leap?'윤':''}${o.lm}.${o.ld}</span></div>
   ${o.jq?`<div class="jq">${C.JQ_KO[o.jq.name]} ${o.jq.time}</div>`:''}
@@ -248,22 +252,23 @@ function renderCal(){
  for(let i=(first+days)%7;i&&i<7;i++)h+='<div class="c empty"></div>';
  $('cal').innerHTML=h;
 }
-const tagc=t=>t==='용·희신'||t==='도움'?'g':t==='기신'||t==='부담'?'b':'n';
+const tagc=t=>/喜用|^길/.test(t)?'g':/忌|仇/.test(t)?'b':'n';
 function renderDay(){
  const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
  let h=`<h3>${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)} ${o.ilgin.ko}${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
  if(!chart){$('dayp').innerHTML=h+'<p class="note">명식을 저장하면 이날의 대운·세운·월운·일운과 일운 해설이 나옵니다.</p>';return}
  const r=RD.day(A,chart,o);
- h+=`<p class="head">${r.head}</p>
-  <table class="un4"><thead><tr><th>운</th><th>간지</th><th>십신</th><th>12운성</th><th>작용</th></tr></thead><tbody>
-  ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="4" class="t">${x.txt}</td></tr>`).join('')}
-  </tbody></table>
-  <p>${esc(r.stage)}</p>
-  ${r.good.length?`<h4>좋은 기운, 이렇게 더 살리세요</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
-  ${r.bad.length?`<h4>조심할 기운, 이렇게 대처하세요</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
-  ${!r.good.length&&!r.bad.length?'<p>크게 치우친 기운이 없는 날입니다. 하던 일을 차분히 이어 가세요.</p>':''}
-  ${r.rel.length?`<h4>합·충·공망</h4><ul>${r.rel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
-  <p class="note">원국 분석과 같은 기준입니다. 궁통보감 조후 용신, 지장간과 계절 온도, 원국 삼합·방합을 깨거나 완성하는지, 자평진전 격국의 반기는·꺼리는 십신을 더해 대운 20%, 세운 25%, 월운 20%, 일운 35% 비중으로 매긴 규칙 기반 해설입니다. 참고로만 써 주세요.</p>`;
+ const ys=r.yStem;
+ h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>총운</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
+   <p class="sub2">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span> · 오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></p></div></div>
+  <div class="scroll"><table class="un4"><thead><tr><th>구분</th><th>간지</th><th>십신</th><th>일간 12운성</th><th>용신 ${ys} 12운성</th><th>희기</th></tr></thead><tbody>
+  ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p>${esc(r.stage)} ${esc(r.ysTxt)}</p>
+  ${r.good.length?`<h4>희용(喜用) · 살리는 법</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
+  ${r.bad.length?`<h4>기구(忌仇) · 대처법</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:''}
+  ${!r.good.length&&!r.bad.length?'<p>희기가 크게 치우치지 않은 날입니다. 하던 일을 차분히 이어 가세요.</p>':''}
+  ${r.rel.length?`<h4>형충회합(刑沖會合) · 공망</h4><ul>${r.rel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`;
  $('dayp').innerHTML=h;
 }
 function renderNatal(){
@@ -275,16 +280,16 @@ function renderNatal(){
  const sec=(title,arr)=>`<section><h4>${title}</h4>${arr.map(x=>`<p>${esc(x)}</p>`).join('')}</section>`;
  box.innerHTML=`<h3>원국 분석</h3>
   <div class="ov"><div>
-   <p style="margin:0"><span class="pill">${A.gyeok}</span><span class="pill">${A.mode} 용신 ${G[A.yong]}(${A.yongE})</span><span class="pill">희신 ${G[A.hee]}(${A.heeE})</span><span class="pill">기신 ${G[A.gi]}(${A.giE})</span></p>
+   <p style="margin:0"><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</span><span class="pill">희신 ${A.heeE}(${G[A.hee]})</span>${A.gi>=0?`<span class="pill">기신 ${A.giE}(${G[A.gi]})</span>`:''}${A.bing.map((g,i)=>`<span class="pill">병(病) ${A.bingE[i]}(${G[g]})</span>`).join('')}</p>
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
   <div class="secs">
-  ${sec('1. 사주 원국과 오행의 균형',n.balance)}
-  ${sec('2. 성격과 타고난 기질',n.nature)}
-  ${sec('3. 총평과 조언',n.summary)}
+  ${sec('1. 원국 오행과 조후(調候)',n.balance)}
+  ${sec('2. 일간 성정(性情)과 기질',n.nature)}
+  ${sec('3. 총론(總論)과 운용',n.summary)}
   </div>
-  <p class="note">${chart.timeKnown?'':'시각을 모르면 시주를 빼고 계산해 강약이 달라질 수 있습니다. '}궁통보감(조후 용신), 자평진전(격국)과 원국의 삼합·방합·육합·충·형·천간합을 규칙으로 옮긴 자동 풀이입니다. 내 경험과 맞지 않으면 명식 수정에서 용신을 직접 지정할 수 있습니다.</p>`;
+  ${chart.timeKnown?'':'<p class="note">시각을 모르면 시주를 빼고 보았습니다.</p>'}`;
 }
 function renderSide(){renderDay()}
 function all(){renderCal();renderDay();renderNatal()}
