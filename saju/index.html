@@ -89,6 +89,9 @@ details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summar
 table.ght{border-collapse:collapse;font-size:14px}table.ght th,table.ght td{padding:4px;text-align:center;white-space:nowrap}table.ght th{color:var(--mute);font-weight:500}table.ght th.r{text-align:end}
 table.ght button{min-height:40px;min-width:52px;border-radius:8px;border:1px solid var(--line);padding:0 8px;font-size:15px;font-variant-numeric:tabular-nums}table.ght button.on{outline:2px solid var(--ink);outline-offset:1px}
 table.ght button.g2,table.ght button.g1{background:light-dark(#dcefe4,#1f3a2b)}table.ght button.b1,table.ght button.b2{background:light-dark(#f7dcd6,#47221d)}table.ght button.g2,table.ght button.b2{font-weight:700}
+.ghpick{display:flex;flex-wrap:wrap;gap:8px 18px}.ghpick label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.ghpick input{width:20px;height:20px}
+.ghtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ghtop h3{margin:0}.ghtop h3 small{font-weight:400;margin-left:6px}.ghtop .sp{flex:1}
+button:disabled{opacity:.45;cursor:not-allowed}
 .ghd{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 @media (max-width:720px){.ghs{grid-template-columns:minmax(0,1fr)}}
 .secs{margin-top:12px;border-top:1px solid var(--line)}.secs section{padding:2px 0 6px}
@@ -328,33 +331,48 @@ function renderNatal(){
  if(nOpen)box.querySelector('details.more').open=true;
 }
 function renderSide(){renderDay()}
-let ghSel=null;
+let ghSel=null, ghPick=[], ghShow=false;
+const ghRow=()=>`<button type="button" class="pri" data-ga="show"${ghPick.length<2?' disabled':''}>궁합 보기${ghPick.length>=2?` (${ghPick.length}명)`:''}</button><button type="button" data-ga="reset"${ghPick.length?'':' hidden'}>선택 초기화</button>`;
 function renderGh(){
- const box=$('gh'), L=[];
- profiles.forEach(p=>{try{const c=C.chart(p);L.push({id:p.id,n:p.name||'이름 없음',c,a:RD.analyze(c,p.yong)})}catch(e){}});
- if(L.length<2){box.hidden=true;return}
+ const box=$('gh');
+ if(profiles.length<2){box.hidden=true;return}
  box.hidden=false;
+ ghPick=ghPick.filter(id=>profiles.some(p=>p.id===id));
+ if(!ghShow||ghPick.length<2){ghShow=false;
+  box.innerHTML=`<h3>궁합</h3><p class="note" style="margin:0 0 10px">궁합을 볼 사람을 고르세요. 두 명이면 두 사람 궁합, 세 명 이상이면 모두의 궁합을 한 표로 봅니다.</p>
+  <div class="ghpick">${profiles.map(p=>`<label class="chk"><input type="checkbox" data-gp="${esc(p.id)}"${ghPick.includes(p.id)?' checked':''}> <span class="nw">${esc(p.name||'이름 없음')}</span></label>`).join('')}</div>
+  <div class="row" id="ghrow">${ghRow()}</div>`;
+  return}
+ const L=[];
+ profiles.filter(p=>ghPick.includes(p.id)).forEach(p=>{try{const c=C.chart(p);L.push({id:p.id,n:p.name||'이름 없음',c,a:RD.analyze(c,p.yong)})}catch(e){}});
+ if(L.length<2){ghShow=false;renderGh();return}
  const M={}, key=(i,j)=>i<j?i+'|'+j:j+'|'+i;
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)M[key(i,j)]=RD.gunghap(L[i].a,L[i].c,L[j].a,L[j].c,L[i].n,L[j].n);
- const me=Math.max(0,L.findIndex(x=>x.id===active));
+ const me=Math.max(0,L.findIndex(x=>x.id===active)), grp=L.length>2;
+ if(!ghSel||!L[ghSel[0]]||!L[ghSel[1]]||ghSel[0]===ghSel[1])ghSel=null;
  const others=L.map((x,i)=>i).filter(i=>i!==me).map(i=>({i,s:M[key(me,i)].score})).sort((p,q)=>q.s-p.s);
  const bestO=others[0], worstO=others[others.length-1];
- if(!ghSel||!L[ghSel[0]]||!L[ghSel[1]]||ghSel[0]===ghSel[1])ghSel=[me,bestO.i];
+ if(!ghSel)ghSel=[me,bestO.i];
  const [si,sj]=ghSel, r=si<sj?M[key(si,sj)]:RD.gunghap(L[si].a,L[si].c,L[sj].a,L[sj].c,L[si].n,L[sj].n);
  const gb=RD.groupBalance(L), EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], mx=Math.max(...gb.pct);
  const meN=L[me].n;
- const head=[{h:'나와 잘 맞는 사람',t:`저장된 명식 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(others.length>1?(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 부딪히기 쉬우니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 가장 덜 맞는 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 부딪히는 사이는 아닙니다.`):'')},{h:'모였을 때의 기운',t:gb.txt}];
- box.innerHTML=`<h3>궁합</h3>
-  ${storyH(head)}
+ const head=grp?[{h:'나와 잘 맞는 사람',t:`고른 사람 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 부딪히기 쉬우니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 가장 덜 맞는 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 부딪히는 사이는 아닙니다.`)},{h:'모였을 때의 기운',t:gb.txt}]:[];
+ const bar=`<div>${gb.pct.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${Math.round(v*100)}%</span></div>`).join('')}</div>`;
+ box.innerHTML=`<div class="ghtop"><h3>궁합 <small class="note">${L.map(x=>esc(x.n)).join(' · ')}</small></h3><span class="sp"></span><button type="button" data-ga="back">다시 고르기</button><button type="button" data-ga="reset">초기화</button></div>
+  ${grp?`${storyH(head)}
   <div class="ghs"><div class="scroll"><table class="ght"><thead><tr><th></th>${L.map(x=>`<th>${esc(x.n)}</th>`).join('')}</tr></thead><tbody>
   ${L.map((x,i)=>`<tr><th class="r">${esc(x.n)}</th>${L.map((y,j)=>i===j?'<td>—</td>':`<td><button type="button" class="${M[key(i,j)].grade[1]}${(i===si&&j===sj)||(i===sj&&j===si)?' on':''}" data-gi="${i}" data-gj="${j}" aria-label="${esc(x.n)}와 ${esc(y.n)} 궁합 ${M[key(i,j)].score}점">${M[key(i,j)].score}</button></td>`).join('')}</tr>`).join('')}
   </tbody></table><p class="note">숫자를 누르면 두 사람의 궁합 풀이가 아래에 열립니다.</p></div>
-  <div>${gb.pct.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${Math.round(v*100)}%</span></div>`).join('')}</div></div>
-  <div class="ghd" id="ghd"><div class="verdict"><div class="gbig ${r.grade[1]}"><small>${esc(L[si].n)} · ${esc(L[sj].n)}</small>${r.score}점</div><div><p class="head">${esc(r.grade[0])}</p><p class="sub2"><span class="nw">일간 ${esc(r.parts.stem.k)}</span> · <span class="nw">일지 ${esc(r.parts.branch.k)}</span></p></div></div>
+  ${bar}</div>`:''}
+  <div class="${grp?'ghd':''}" id="ghd"><div class="verdict"><div class="gbig ${r.grade[1]}"><small>${esc(L[si].n)} · ${esc(L[sj].n)}</small>${r.score}점</div><div><p class="head">${esc(r.grade[0])}</p><p class="sub2"><span class="nw">일간 ${esc(r.parts.stem.k)}</span> · <span class="nw">일지 ${esc(r.parts.branch.k)}</span></p></div></div>
   ${storyH(r.story)}
   <details class="more"><summary>자세한 근거 · 점수 계산</summary><ul>${r.basis.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
 }
-$('gh').addEventListener('click',e=>{const b=e.target.closest('button[data-gi]');if(!b)return;ghSel=[+b.dataset.gi,+b.dataset.gj];renderGh();$('ghd').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('gh').addEventListener('change',e=>{const c=e.target.closest('input[data-gp]');if(!c)return;const id=c.dataset.gp;ghPick=c.checked?[...new Set([...ghPick,id])]:ghPick.filter(x=>x!==id);$('ghrow').innerHTML=ghRow()});
+$('gh').addEventListener('click',e=>{
+ const a=e.target.closest('button[data-ga]');
+ if(a){const k=a.dataset.ga;if(k==='show'){ghShow=true;ghSel=null}else if(k==='back'){ghShow=false}else if(k==='reset'){ghShow=false;ghPick=[];ghSel=null}renderGh();$('gh').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const b=e.target.closest('button[data-gi]');if(!b)return;ghSel=[+b.dataset.gi,+b.dataset.gj];renderGh();$('ghd').scrollIntoView({behavior:'smooth',block:'nearest'})});
 function all(){renderCal();renderDay();renderNatal();renderGh()}
 function activate(id){
  const p=profiles.find(x=>x.id===id); active=p?p.id:null; store.set('saju.active',active);
