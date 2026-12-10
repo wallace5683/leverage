@@ -95,6 +95,9 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .tll{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin:4px 0 10px}.tll .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.tll .sw.g{background:light-dark(#d5ecdf,#1f4a34)}.tll .sw.n{background:light-dark(#eceae4,#2c2c31)}.tll .sw.b{background:light-dark(#f6d9d3,#55271f)}
 .stg>div{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:0 0 12px}.stg h6{margin:0 0 4px;font-size:15px;font-weight:700}
 .glance{margin:14px 0 6px;padding:12px 16px;border-radius:10px;background:light-dark(#f4f1ea,#232327);word-break:keep-all}.glance h5{margin:0 0 6px;font-size:17px;font-weight:800}.glance h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.glance ul{margin:0;padding-left:1.2em;line-height:1.75;font-size:16px}
+.yr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:10px 0 4px}.yb{border-radius:6px;padding:5px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.yb .yl{display:none}@media (min-width:700px){.yb .yl{display:inline}}.yb b{white-space:nowrap;font-size:12px;font-weight:600;color:var(--mute)}.yb .hz{font:700 14px/1.1 "Noto Serif KR",serif;writing-mode:vertical-rl}
+@media (min-width:700px){.yb .hz{writing-mode:horizontal-tb;font-size:15px}}
+.yb.g,.tll .sw.g{background:light-dark(#d5ecdf,#1f4a34)}.yb.n{background:light-dark(#eceae4,#2c2c31)}.yb.b{background:light-dark(#f6d9d3,#55271f)}.yb.m,.tll .sw.m{background:light-dark(#eef1d8,#3d4426)}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
@@ -208,7 +211,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
    </div>
    <div id="cal" class="cal"></div>
    <p class="note mob">날짜를 누르면 아래에 그날의 네 운과 해설이 나옵니다. 빨간 점은 절입일입니다.</p>
-   <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>순조</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>무난</span><span><i class="sw" style="background:var(--fire)"></i>조심</span></div>
+   <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>길(吉)</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>소길(小吉)</span><span><i class="sw" style="background:var(--fire)"></i>흉(凶)</span><span>선 없음은 평(平)</span></div>
   </section>
  </div>
  <section class="panel" id="dayp"></section>
@@ -224,7 +227,9 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
 const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let cur='',n=0;for(const x of ss){if(cur&&(n>=2||cur.length+x.length>140)){out.push(cur);cur='';n=0}cur+=(cur?' ':'')+x;n++}if(cur)out.push(cur);return out};
 const tlH=tl=>`<div class="tl" role="img" aria-label="0~100세 대운 흐름">${tl.map(x=>`<div class="tb ${x.c}${x.cur?' cur':''}${x.peak?' pk':''}" style="flex:${x.to-x.from+1}" title="${x.from}~${x.to}세 ${x.gz}">${x.cur?'<i class="now">지금</i>':''}${x.peak?'<i class="star">★</i>':''}${x.pre?'':`<b class="hz">${x.gz}</b>`}<span>${x.from}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>순풍</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>내실</span><span>★ 전성기</span><span>빗금은 대운 전, 숫자는 시작 나이</span></p>`;
-const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
+const yrH=ys=>`<div class="yr">${ys.map(x=>`<div class="yb ${x.c}" title="${x.y}년 ${x.gz}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>함께 좋은 해</span><span><i class="sw m"></i>한쪽이 끌어 주는 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>함께 쉬어 갈 해</span></p>`;
+const glH=(t,arr)=>`<div class="glance"><h5>${t}</h5><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const now=new Date();
@@ -336,7 +341,7 @@ function renderNatal(){
   </div><div>
    ${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}
   </div></div>
-  ${n.glance?`<div class="glance"><h5>한눈에 보기</h5><ul>${n.glance.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  ${n.glance?glH('한눈에 보기',n.glance):''}
   ${storyH(n.story)}
   <details class="more"><summary>자세한 근거 · 오행·성정·격국·진로</summary>
   <div class="secs">
@@ -373,17 +378,20 @@ function renderGh(){
  const bestO=others[0], worstO=others[others.length-1];
  if(!ghSel)ghSel=[me,bestO.i];
  const [si,sj]=ghSel, r=si<sj?M[key(si,sj)]:RD.gunghap(L[si].a,L[si].c,L[sj].a,L[sj].c,L[si].n,L[sj].n);
- const gb=RD.groupBalance(L), EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], mx=Math.max(...gb.pct);
+ const gb=RD.groupBalance(L), EKH=['木(목)','火(화)','土(토)','金(금)','水(수)'], EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], mx=Math.max(...gb.pct);
  const meN=L[me].n;
+ const pairs=Object.entries(M).map(([k,v])=>{const [i,j]=k.split('|').map(Number);return {i,j,s:v.score}}).sort((p,q)=>q.s-p.s), avg=Math.round(pairs.reduce((t,p)=>t+p.s,0)/pairs.length), pb=pairs[0], pw=pairs[pairs.length-1];
+ const gGl=grp?[`${L.length}명의 평균 궁합은 ${avg}점으로, ${avg>=62?'서로 잘 어울리는 모임':avg>=48?'무난하게 어울리는 모임':'서로 맞춰 가며 다져지는 모임'}입니다.`,`가장 잘 맞는 짝은 ${L[pb.i].n}·${L[pb.j].n}(${pb.s}점), 조율이 조금 더 필요한 짝은 ${L[pw.i].n}·${L[pw.j].n}(${pw.s}점)입니다.`,`모였을 때는 ${EKH[gb.hi]} 기운이 가장 많고 ${EKH[gb.lo]} 기운이 가장 적습니다.`]:[];
  const head=grp?[{h:'나와 잘 맞는 사람',t:`고른 사람 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 조율이 필요한 사이이니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 조율이 조금 더 필요한 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 어긋나는 사이는 아닙니다.`)},{h:'모였을 때의 기운',t:gb.txt}]:[];
  const bar=`<div>${gb.pct.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${Math.round(v*100)}%</span></div>`).join('')}</div>`;
  box.innerHTML=`<div class="ghtop"><h3>궁합 <small class="note">${L.map(x=>esc(x.n)).join(' · ')}</small></h3><span class="sp"></span><button type="button" data-ga="back">다시 고르기</button><button type="button" data-ga="reset">초기화</button></div>
-  ${grp?`${storyH(head)}
+  ${grp?`${glH('한눈에 보기 · 모임 전체',gGl)}${storyH(head)}
   <div class="ghs"><div class="scroll"><table class="ght"><thead><tr><th></th>${L.map(x=>`<th>${esc(x.n)}</th>`).join('')}</tr></thead><tbody>
   ${L.map((x,i)=>`<tr><th class="r">${esc(x.n)}</th>${L.map((y,j)=>i===j?'<td>—</td>':`<td><button type="button" class="${M[key(i,j)].grade[1]}${(i===si&&j===sj)||(i===sj&&j===si)?' on':''}" data-gi="${i}" data-gj="${j}" aria-label="${esc(x.n)}와 ${esc(y.n)} 궁합 ${M[key(i,j)].score}점">${M[key(i,j)].score}</button></td>`).join('')}</tr>`).join('')}
   </tbody></table><p class="note">숫자를 누르면 두 사람의 궁합 풀이가 아래에 열립니다.</p></div>
   ${bar}</div>`:''}
   <div class="${grp?'ghd':''}" id="ghd"><div class="verdict"><div class="gbig ${r.grade[1]}"><small>${esc(L[si].n)} · ${esc(L[sj].n)}</small>${r.score}점</div><div><p class="head">${esc(r.grade[0])}</p><p class="sub2"><span class="nw">일간 ${esc(r.parts.stem.k)}</span> · <span class="nw">일지 ${esc(r.parts.branch.k)}</span></p></div></div>
+  ${r.glance?glH('한눈에 보기',r.glance):''}
   ${storyH(r.story)}
   <details class="more"><summary>자세한 근거 · 점수 계산</summary><ul>${r.basis.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
 }
