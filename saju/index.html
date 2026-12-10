@@ -45,6 +45,7 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .chart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
+.kp{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px}.kp .pill{margin:0}
 .pillars{display:grid;grid-template-columns:repeat(4,64px);gap:6px;text-align:center}
 .pillars .lb{font-size:13px;color:var(--mute)}
 .pillars .tg{font-size:13px;color:var(--mute);line-height:1.2}
@@ -227,13 +228,14 @@ function compute(p){
  try{chart=C.chart(p);A=RD.analyze(chart,p.yong)}catch(e){chart=null;A=null;$('out').innerHTML='<p class="note">날짜를 계산하지 못했습니다. 음력 날짜와 윤달 여부를 확인해 주세요.</p>';return}
  const s=chart.solar, cols=[['시주',chart.time],['일주',chart.day],['월주',chart.month],['년주',chart.year]];
  const today=ymd(now.getFullYear(),now.getMonth()+1,now.getDate());
- $('who').textContent='· '+p.name;
+ $('who').textContent='· '+p.name+' · '+A.str.head;
  $('out').innerHTML=`<div class="chart"><div><div class="pillars">
   ${cols.map(c=>`<div class="lb">${c[0]}</div>`).join('')}
   ${cols.map((c,i)=>`<div class="tg">${c[1]?(i===1?'일간':c[1].tg):''}</div>`).join('')}
   ${cols.map((c,i)=>`<div class="ch ${i===1?'me':''}">${c[1]?`<span class="hz"><span class="${c[1].ge}">${c[1].gz[0]}</span><br><span class="${c[1].ze}">${c[1].gz[1]}</span></span>`:'<span class="t">?<br>?</span>'}</div>`).join('')}
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}
- </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p></div>
+ </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
+ <p class="kp"><span class="pill">${esc(A.str.head)}</span><span class="pill">격국 ${A.gyeok}</span><span class="pill">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</span></p></div>
  <div><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map(d=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
   return `<div class="${on?'now':''}"><small>${d.y}년~</small>${hz(d.p)}<small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div></div>`;
