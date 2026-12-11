@@ -95,7 +95,9 @@
       startText: yun.getStartYear() + '년 ' + yun.getStartMonth() + '개월 ' + yun.getStartDay() + '일',
       daYun: dys,
       hide: { year: ecA.getYearHideGan(), month: ecA.getMonthHideGan(), day: ecL.getDayHideGan(), time: b.timeKnown ? ecL.getTimeHideGan() : [] },
-      kong: ecL.getDayXunKong()
+      kong: ecL.getDayXunKong(),
+      // 그 달의 중기(中氣: 雨水·春分·穀雨·小滿·夏至·大暑·處暑·秋分·霜降·小雪·冬至·大寒)를 지나서 났는지
+      late: (function () { var lu = abs.getLunar(), j = lu.getPrevJie(), q = lu.getPrevQi(); return !!(j && q && q.getSolar().toYmdHms() > j.getSolar().toYmdHms()); })()
     };
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
