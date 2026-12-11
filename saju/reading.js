@@ -54,7 +54,7 @@
   function isPa(x, y) { if (x % 2 === y % 2) return false; var e = x % 2 ? y : x, o = x % 2 ? x : y; return (e + 9) % 12 === o; }
   function natalRel(c) {
     var cols = [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; });
-    var zl = cols.map(function (x) { return x[1].z; }), out = { list: [], bonus: [0, 0, 0, 0, 0], formed: [], shift: [], gchong: [] };
+    var zl = cols.map(function (x) { return x[1].z; }), out = { list: [], bonus: [0, 0, 0, 0, 0], formed: [], shift: [], gchong: [], chong: [], gone: [], ghap: [] };
     function has(z) { return zl.indexOf(z) >= 0; }
     SAMHAP.forEach(function (h) {
       var n = h.slice(0, 3).filter(has).length;
@@ -68,9 +68,12 @@
       var a = cols[i][1], b = cols[j][1], pos = cols[i][0] + '·' + cols[j][0], dA = DOM_S[cols[i][0]], dB = DOM_S[cols[j][0]], both = dA + pp(dA, '과', '와') + ' ' + dB, LG = function (nm) { return '원국 ' + cols[i][0] + '간 ' + GAN[a.g] + ' ↔ ' + cols[j][0] + '간 ' + GAN[b.g] + ' · ' + nm; }, LB = function (nm) { return '원국 ' + PNM[cols[i][0]] + ' ' + zs(a.z) + ' ↔ ' + PNM[cols[j][0]] + ' ' + zs(b.z) + ' · ' + nm; };
       if ((a.z + b.z) % 12 === 1) out.list.push(LB('육합(六合)' + hapR(yukE(a.z, b.z), c.dayGan)) + ': ' + both + pp(dB, '이', '가') + ' 서로 끌어당겨 함께 움직입니다. 한쪽의 일이 다른 쪽에 도움이 되기 쉽습니다.');
       if (Math.abs(a.z - b.z) === 6) {
-        var hit = out.formed.filter(function (f) { return f.m.indexOf(a.z) >= 0 || f.m.indexOf(b.z) >= 0; });
-        out.list.push(LB('충(沖)') + ': ' + both + ' 사이에 변화와 이동이 잦습니다. 한쪽 일 때문에 다른 쪽 계획이 바뀌기 쉽습니다.' + (hit.length ? ' 이 충이 ' + '木火土金水'[hit[0].e] + '국을 흔들어 결속을 일부 풀어 줍니다(沖開).' : ''));
-        hit.forEach(function (f) { out.bonus[f.e] -= f.full ? 0.7 : 0.4; });
+        // 자평진전 論刑沖會合解法: 충하는 두 지지 중 하나가 다른 지지와 육합하거나 삼합·방합으로 묶여 있으면 충이 풀립니다(會合可以解沖)
+        var hit = out.formed.filter(function (f) { return (f.m.indexOf(a.z) >= 0) !== (f.m.indexOf(b.z) >= 0); });
+        var yk = zl.filter(function (z, k) { return k !== i && k !== j && ((z + a.z) % 12 === 1 || (z + b.z) % 12 === 1); });
+        var jie = hit.length || yk.length;
+        out.list.push(LB('충(沖)') + ': ' + (jie ? both + ' 사이에 충이 있지만 ' + (hit.length ? '木火土金水'[hit[0].e] + '국으로 묶인 글자가 있어' : ZHI[yk[0]] + pp('자축인묘진사오미신유술해'[yk[0]], '과', '와') + ' 육합하는 글자가 있어') + ' 충이 풀립니다(會合解沖). 변화가 있어도 크게 흔들리지 않습니다.' : both + ' 사이에 변화와 이동이 잦습니다. 한쪽 일 때문에 다른 쪽 계획이 바뀌기 쉽습니다.'));
+        if (!jie) out.chong.push([a.z, b.z]);
       }
       if ((a.z + b.z) % 12 === 7) out.list.push(LB('해(害)') + ': ' + both + ' 사이에 작은 서운함이 쌓이기 쉽습니다(六害). 마음에 걸리는 일은 쌓아 두지 말고 말로 푸는 것이 좋습니다.');
       if (isPa(a.z, b.z)) out.list.push(LB('파(破)') + ': ' + both + ' 사이의 약속·계획이 중간에 바뀌기 쉽습니다. 중요한 약속은 분명히 해 두면 좋습니다.');
@@ -84,10 +87,22 @@
         out.list.push(LG('천간충(天干沖)') + ': ' + GAN[atk.g] + '木火土金水'[el(atk.g)] + pp(E_KO[el(atk.g)], '이', '가') + ' ' + GAN[vic.g] + '木火土金水'[el(vic.g)] + pp(E_KO[el(vic.g)], '을', '를') + ' 극충(剋沖)하여 두 천간의 작용이 서로 맞섭니다.');
       }
       if (dg === 5) {
+        // 자평진전 論十干合而不合: 붙어 있어야 합하고, 사이에 끼어 극하는 글자가 있으면 합하지 못하며, 멀리 떨어지면 반만 합(十之二三)입니다.
+        // 일간의 합은 합거(合去)가 아닙니다. 화(化)는 통설대로 붙은 합 + 월령이 화신(化神)을 받침 + 화신을 극하는 천간이 없을 때만 봅니다.
         var e = GANHAP_E[Math.min(a.g, b.g)], dayIn = cols[i][0] === '일' || cols[j][0] === '일';
-        var hwa = !dayIn && (ZHI_E[c.month.z] === e || out.formed.some(function (f) { return f.e === e; }));
+        var PI = { 년: 0, 월: 1, 일: 2, 시: 3 }, gap = Math.abs(PI[cols[j][0]] - PI[cols[i][0]]);
+        var mid = gap === 2 ? cols.filter(function (x) { return PI[x[0]] === (PI[cols[i][0]] + PI[cols[j][0]]) / 2; })[0] : null;
+        var blocked = mid && ((el(mid[1].g) + 2) % 5 === el(a.g) || (el(mid[1].g) + 2) % 5 === el(b.g));
+        var rival = cols.filter(function (x, k) { return k !== i && k !== j && x[0] !== '일' && (x[1].g === a.g || x[1].g === b.g) && Math.abs(PI[x[0]] - PI[(x[1].g === a.g ? cols[j] : cols[i])[0]]) === 1; }).length > 0;
+        var full = !dayIn && gap === 1 && !rival, half = !dayIn && !blocked && !full;
+        var foe = cols.some(function (x) { return (el(x[1].g) + 2) % 5 === e; });
+        var hwa = full && !foe && (ZHI_E[c.month.z] === e || out.formed.some(function (f) { return f.e === e; }));
         if (hwa) [a, b].forEach(function (p) { out.shift.push([el(p.g), e]); });
-        out.list.push(LG('천간합(天干合)' + hapR(e, c.dayGan)) + ': ' + (dayIn ? '일간이 ' + tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g) + ' ' + GAN[(cols[i][0] === '일' ? b : a).g] + '과 합하여(日干合), 그 십성이 맡은 일(' + G_EASY[groupOf(tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g))] + ')에 마음이 많이 쏠립니다.' : hwa ? '木火土金水'[e] + '로 화(化)하여(合化) ' + '木火土金水'[e] + ' 세력을 보탭니다.' : '서로 묶여 각자의 작용이 약해집니다(合絆).'));
+        else if (full) { out.bonus[el(a.g)] -= 0.5; out.bonus[el(b.g)] -= 0.5; out.gone.push(cols[i][0] + '간', cols[j][0] + '간'); }
+        else if (half) { out.bonus[el(a.g)] -= 0.15; out.bonus[el(b.g)] -= 0.15; }
+        if (!dayIn && !blocked) out.ghap.push({ a: a.g, b: b.g, e: e, hwa: hwa, full: full, pos: pos });
+        var how = dayIn ? '' : blocked ? '합하려 하나 가운데 ' + mid[0] + '간 ' + GAN[mid[1].g] + pp(GK[mid[1].g], '이', '가') + ' 가로막아 합하지 못합니다(合而不敢合). 두 글자는 제 역할을 그대로 합니다.' : rival ? '같은 글자가 둘이라 다투어 합하니(爭合·妬合) 정이 한쪽으로 모이지 않고, 묶는 힘도 약합니다.' : !full ? '서로 떨어져 있어 반만 합합니다(隔位, 半合). 묶는 힘은 약합니다.' : hwa ? '붙어서 합하고, 월령이 ' + '木火土金水'[e] + ' 기운을 받치며 이를 극하는 천간이 없어 ' + '木火土金水'[e] + '로 화(化)합니다(合化). ' + '木火土金水'[e] + ' 세력을 보탭니다.' : '붙어서 합하지만 화(化)할 조건은 갖추지 못해 두 글자가 서로 묶입니다(合絆). 묶인 글자는 제 역할을 덜 합니다.';
+        out.list.push(LG('천간합(天干合)' + hapR(e, c.dayGan)) + ': ' + (dayIn ? '일간이 ' + tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g) + ' ' + GAN[(cols[i][0] === '일' ? b : a).g] + '과 합하여(日干合), 그 십성이 맡은 일(' + G_EASY[groupOf(tenGod(c.dayGan, (cols[i][0] === '일' ? b : a).g))] + ')에 마음이 많이 쏠립니다.' : how.trim()));
       }
     }
     var tz = [2, 5, 8].filter(has).length, cz = [1, 10, 7].filter(has).length;
@@ -219,6 +234,110 @@
     '辛甲壬癸|||九月癸水…专用辛金发水之源，要比肩滋甲制戊…九月癸水，辛甲并用',
     '庚辛|丁|M水>戊庚;M金>丁庚|十月癸水…宜用庚辛为妙，得庚辛两透，不见丁伤者…一派壬水，不见戊制…一派庚辛，得丁出制'
   ];
+
+  // 자평진전 격국 정하기.
+  // 록·양인이 먼저. 子午卯酉월은 섞인 기운이 없어 본기(本氣)로, 寅申巳亥월은 본기가 투출하면 본기, 아니면 월지가 삼합을 이루면
+  // 그 국(局)으로 변하고(論用神變化 "丙生寅月…甲不透干而會午會戌，則化爲劫"), 그것도 아니면 투출한 다른 장간.
+  // 辰戌丑未(잡기)는 투출한 것 → 삼합의 국 → 본기 순(論雜氣 "透干會支，取其清者用之").
+  function gyeokPick(c, dg) {
+    var mz = c.month.z, hm = c.hide.month;
+    if (LOK[dg] === mz) return { gy: '건록격', type: 'lok' };
+    if (YANGIN[dg] === mz) return { gy: '양인격', type: 'yangin' };
+    var cols = [['년간', c.year], ['월간', c.month], ['시간', c.time]].filter(function (x) { return x[1]; });
+    var touAt = function (ch) { var r = null; cols.forEach(function (x) { if (!r && x[1].gz[0] === ch) r = x[0]; }); return r; };
+    var zl = [c.year, c.month, c.day, c.time].filter(Boolean).map(function (p) { return p.z; });
+    var guk = null;
+    SAMHAP.forEach(function (h) { if (guk || h.slice(0, 3).indexOf(mz) < 0) return; var oth = h.slice(0, 3).filter(function (z) { return z !== mz && zl.indexOf(z) >= 0; }); if (oth.length && (mz === h[1] || oth.indexOf(h[1]) >= 0)) guk = h; });
+    var nm = function (t) { return t === '편관' ? '칠살격' : t === '비견' || t === '겁재' ? '월겁격' : t + '격'; };
+    var tgOf = function (ch) { return tenGod(dg, GAN.indexOf(ch)); };
+    var fin = function (type, ch, at) { return { gy: nm(tgOf(ch)), type: type, stem: ch, at: at, guk: null }; };
+    var bj = function (ch) { return groupOf(tgOf(ch)) === 0; };
+    if ([0, 3, 6, 9].indexOf(mz) >= 0) return fin('pure', hm[0], touAt(hm[0]));
+    var touList = hm.filter(function (ch) { return touAt(ch) && !bj(ch); });
+    var gukE = guk ? guk[3] : -1;
+    if ([2, 5, 8, 11].indexOf(mz) >= 0) {
+      if (touAt(hm[0]) && !bj(hm[0])) return fin('tou', hm[0], touAt(hm[0]));
+      if (guk && gukE !== el(GAN.indexOf(hm[0]))) return gukFin();
+      if (touList.length) return fin('tou', touList[0], touAt(touList[0]));
+      return fin('bon', hm[0], null);
+    }
+    if (touList.length) return fin('tou', touList[0], touAt(touList[0]));
+    if (guk) return gukFin();
+    return fin('bon', hm[0], null);
+    function gukFin() { var t = TG[grp(dg, gukE)][(dg % 2) === (GAN.indexOf(HIDE[guk[1]][0]) % 2) ? 0 : 1]; return { gy: nm(t), type: 'guk', stem: HIDE[guk[1]][0], at: null, guk: guk }; }
+  }
+
+  // 자평진전 論用神成敗救應: 격마다 원문의 성(成)·패(敗) 조건과 구응(救應)을 그대로 따져 봅니다.
+  // 透 = 년·월·시 천간에 드러남(합으로 묶여 떠난 글자는 뺌), 根 = 지지 본기에 있음. 身强 = 신강 이상, 身弱 = 신약 이하.
+  var ZP_SRC = {
+    정관격: ['官逢財印，又無刑沖破害，官格成也', '官逢傷剋刑沖，官格敗也', '官逢傷而透印以解之，雜煞而合煞以清之'],
+    정재격: ['財生官旺，或財逢食生而身強帶比，或財格透印而位置妥貼，財格成也', '財輕比重，財透七煞，財格敗也', '財逢劫而透食以化之，生官以制之，逢煞而食神制煞以生財，或存財而合煞'],
+    편재격: ['財生官旺，或財逢食生而身強帶比，或財格透印而位置妥貼，財格成也', '財輕比重，財透七煞，財格敗也', '財逢劫而透食以化之，生官以制之，逢煞而食神制煞以生財，或存財而合煞'],
+    정인격: ['印輕逢煞，或官印雙全，或身印兩旺而用食傷洩氣，或印多逢財而財透根輕，印格成也', '印輕逢財，或身強印重而透煞，印格敗也', '印逢財而劫財以解之，或合財而存印'],
+    편인격: ['印輕逢煞，或官印雙全，或身印兩旺而用食傷洩氣，或印多逢財而財透根輕，印格成也', '印輕逢財，或身強印重而透煞，印格敗也', '印逢財而劫財以解之，或合財而存印'],
+    식신격: ['食神生財，或食帶煞而無財，棄食就煞而透印，食格成也', '食神逢梟，或生財露煞，食神格敗也', '食逢梟而就煞以成格，或生財以護食'],
+    칠살격: ['身強七煞逢制，煞格成也', '七煞逢財無制，七煞格敗也', '煞逢食制，印來護煞，而逢財以去印存食'],
+    상관격: ['傷官生財，或傷官佩印而傷官旺，印有根，或傷官旺、身主弱而透煞印，或傷官帶煞而無財，傷官格成也', '傷官非金水而見官，或生財而帶煞，或佩印而傷輕身旺，傷官格敗也', '傷官生財透煞而煞逢合'],
+    양인격: ['陽刃透官煞而露財印，不見傷官，陽刃格成也', '陽刃無官煞，刃格敗也', '陽刃用官煞帶傷食，而重印以護之'],
+    건록격: ['建祿月劫，透官而逢財印，透財而逢食傷，透煞而遇制伏，建祿月劫之格成也', '建祿月劫，無財官，透煞印，建祿月劫之格敗也', '建祿月劫用官，遇傷而傷被合，用財帶煞而煞被合'],
+    월겁격: ['建祿月劫，透官而逢財印，透財而逢食傷，透煞而遇制伏，建祿月劫之格成也', '建祿月劫，無財官，透煞印，建祿月劫之格敗也', '建祿月劫用官，遇傷而傷被合，用財帶煞而煞被合']
+  };
+  function gyeokSB(c, dg, gy, lv, gs, total, gone) {
+    gone = gone || [];
+    var st = [['년간', c.year], ['월간', c.month], ['시간', c.time]].filter(function (x) { return x[1] && gone.indexOf(x[0]) < 0; }).map(function (x) { return tenGod(dg, x[1].g); });
+    var rt = [c.year, c.month, c.day, c.time].filter(Boolean).map(function (p) { return p.tz; });
+    var T = function (t) { return typeof t === 'number' ? st.some(function (x) { return groupOf(x) === t; }) : st.indexOf(t) >= 0; };
+    var H = function (t) { return T(t) || (typeof t === 'number' ? rt.some(function (x) { return groupOf(x) === t; }) : rt.indexOf(t) >= 0); };
+    var sh = function (g) { return gs[g] / total; }, strong = lv >= 3, weak = lv <= 1, metalWater = el(dg) === 3 || el(dg) === 4;
+    var ok = [], bad = [], save = [], sick = -1, med = -1;
+    var B = function (cond, txt, g, rescue, rtxt, m) { if (!cond) return; if (rescue) save.push(rtxt); else { bad.push(txt); if (sick < 0) { sick = g; med = m; } } };
+    if (gy === '정관격') {
+      if (T(2) || T(4)) ok.push(T(2) && T(4) ? '관(官)이 재(財)와 인(印)을 함께 만남' : T(2) ? '재(財)가 관(官)을 생함' : '인(印)이 관(官)을 보호함');
+      B(T('상관'), '상관이 관을 침(傷官見官)', 1, T(4), '인성이 상관을 막아 관을 지킴(官逢傷而透印以解之)', 4);
+      B(T('편관'), '관살이 섞임(官煞混雜)', 3, false, '', 1);
+    } else if (gy === '정재격' || gy === '편재격') {
+      if (T(3)) ok.push('재(財)가 관(官)을 생함(財旺生官)');
+      if (T(1) && lv >= 2) ok.push('식상이 재를 생하고 신강함(財逢食生而身強)');
+      if (T(4) && !T(0)) ok.push('인(印)이 함께 있되 서로 다투지 않음');
+      B(sh(0) > sh(2) && T(0), '재는 가볍고 비겁이 무거움(財輕比重)', 0, T(1) || T(3), T(1) ? '식상이 비겁을 재로 돌림(財逢劫而透食以化之)' : '관이 비겁을 누름(生官以制之)', 3);
+      B(T('편관'), '재가 칠살을 생함(財透七煞)', 3, T('식신'), '식신이 칠살을 누르고 재를 생함(食神制煞以生財)', 1);
+    } else if (gy === '정인격' || gy === '편인격') {
+      if (T(3) && sh(4) < 0.3) ok.push('가벼운 인(印)이 관살을 만나 생을 받음(印輕逢煞)');
+      if (T(3) && T(4)) ok.push('관과 인이 함께 있음(官印雙全)');
+      if (strong && T(1)) ok.push('신강하고 인이 왕해 식상으로 흘림(身印兩旺而用食傷)');
+      B(T(2) && sh(4) < sh(2), '가벼운 인이 재를 만남(印輕逢財)', 2, T(0), '비겁이 재를 막아 인을 지킴(印逢財而劫財以解之)', 0);
+      B(strong && sh(4) >= 0.3 && T('편관'), '신강하고 인이 무거운데 칠살이 드러남(身強印重而透煞)', 3, false, '', 1);
+    } else if (gy === '식신격') {
+      if (T(2)) ok.push('식신이 재를 생함(食神生財)');
+      if (T('편관') && !T(2)) ok.push('식신이 칠살을 누르고 재가 없음(食帶煞而無財)');
+      B(T('편인'), '편인이 식신을 빼앗음(食神逢梟)', 4, T(2) || T('편관'), T(2) ? '재가 편인을 눌러 식신을 지킴(生財以護食)' : '칠살로 나아가 격을 이룸(就煞以成格)', 2);
+      B(T(2) && T('편관'), '재를 생하는데 칠살이 드러남(生財露煞)', 3, false, '', 1);
+    } else if (gy === '칠살격') {
+      if (lv >= 2 && (T(1) || T(4))) ok.push(T(1) ? '신강하고 식상이 칠살을 제함(身強七煞逢制)' : '인이 칠살을 화해 몸을 생함');
+      B(T(2) && !T(1), '칠살이 재를 만나고 제어가 없음(七煞逢財無制)', 2, false, '', 0);
+      if (!T(1) && !T(4) && weak) bad.push('신약한데 칠살을 제어하거나 풀어 줄 글자가 없음');
+    } else if (gy === '상관격') {
+      if (T(2)) ok.push('상관이 재를 생함(傷官生財)');
+      if (T(4) && sh(1) >= 0.2) ok.push('상관이 왕하고 인으로 다스림(傷官佩印)');
+      if (weak && T('편관') && T(4)) ok.push('신약하여 칠살과 인을 씀');
+      if (T('편관') && !T(2)) ok.push('상관이 칠살을 제하고 재가 없음(傷官帶煞而無財)');
+      B(!metalWater && T('정관'), '금수(金水) 상관이 아닌데 관을 봄(傷官見官)', 3, T(4), '인성이 상관을 다스려 관을 지킴', 4);
+      B(T(2) && T('편관'), '재를 생하는데 칠살이 섞임(生財而帶煞)', 3, false, '', 1);
+      B(T(4) && sh(1) < 0.15 && strong, '상관은 가볍고 신강한데 인을 씀(佩印而傷輕身旺)', 4, false, '', 2);
+    } else if (gy === '양인격') {
+      if (T(3) && (T(2) || T(4))) ok.push('양인이 관살을 드러내고 재·인이 받침');
+      B(!H(3), '양인에 관살이 없음(陽刃無官煞)', 0, false, '', 3);
+      B(T(3) && T('상관'), '관살을 쓰는데 상관이 끼어듦', 1, T(4), '인이 무거워 관살을 지킴(重印以護之)', 4);
+    } else if (gy === '건록격' || gy === '월겁격') {
+      if (T(3) && (T(2) || T(4))) ok.push('관을 드러내고 재·인이 받침(透官而逢財印)');
+      if (T(2) && T(1)) ok.push('재를 드러내고 식상이 생함(透財而逢食傷)');
+      if (T('편관') && T(1)) ok.push('칠살을 드러내고 식상이 제함(透煞而遇制伏)');
+      B(!T(2) && !T(3), '재와 관이 드러나지 않음(無財官)', 0, false, '', 3);
+      B(T('편관') && T(4) && !T(2), '칠살과 인만 드러남(透煞印)', 4, false, '', 2);
+    }
+    var res = bad.length ? (ok.length ? '성중유패(成中有敗)' : '패격(敗格)') : save.length ? '패중유성(敗中有成)' : ok.length ? '성격(成格)' : '평격(平格)';
+    return { res: res, ok: ok, bad: bad, save: save, sick: sick, med: med, src: ZP_SRC[gy] || null };
+  }
   function analyze(c, ov) {
     var dg = c.dayGan, dE = el(dg), es = [0, 0, 0, 0, 0];
     [['year', 1], ['month', 1], ['time', 1]].forEach(function (k) { if (c[k[0]]) es[el(c[k[0]].g)] += k[1]; });
@@ -254,9 +373,17 @@
     var extra = JT.split('').map(function (ch) { return grp(dg, el(GAN.indexOf(ch))); }).filter(function (g, i, arr) { return g !== yong && g !== hee && arr.indexOf(g) === i; });
     var auto = { yong: yong, mode: mode };
     if (ov != null && ov !== '') { yong = grp(dg, +ov); hee = (yong + 4) % 5; mode = '직접 지정'; why = '직접 정한 용신입니다'; extra = []; }
-    // 병약(病藥): 합국까지 쳐서 원국의 30% 이상을 차지하는 오행이 조후표에 없으면 병으로 봅니다
-    var listed = [yong, hee].concat(extra), bing = [];
-    gs.forEach(function (v, g) { if (v / total >= 0.3 && listed.indexOf(g) < 0) bing.push(g); });
+    // 자평진전 격국(論用神·論用神變化·論雜氣如何取用)과 성패(論用神成敗救應)
+    var GP = gyeokPick(c, dg), gyeok = GP.gy;
+    var S0 = strength(c, es, total, gs, rel);
+    var SB = gyeokSB(c, dg, gyeok, S0.lv, gs, total, rel.gone);
+    // 명리정종 病藥說: 월령의 오행에서 시작해 같은 오행을 모아 무거운 쪽으로 보고(從重者論) 지나치게 왕하면 병(旺之病),
+    // 격의 용신을 해치는 글자가 구응 없이 있으면 그것도 병. 병을 덜어 주는 글자가 약(藥)입니다.
+    var listed = [yong, hee].concat(extra), bing = [], yak = [], bingWhy = [];
+    var mF = rel.formed.filter(function (f) { return f.m.indexOf(mz) >= 0; })[0], mg = grp(dg, mF ? mF.e : el(GAN.indexOf(c.hide.month[0])));
+    var heavy = gs.indexOf(Math.max.apply(null, gs));
+    if (mg === heavy && gs[mg] / total >= 0.35 && listed.indexOf(mg) < 0) { bing.push(mg); yak.push((mg + 3) % 5); bingWhy.push('wang'); }
+    if (SB.sick >= 0 && listed.indexOf(SB.sick) < 0 && bing.indexOf(SB.sick) < 0) { bing.push(SB.sick); yak.push(SB.med >= 0 ? SB.med : (SB.sick + 3) % 5); bingWhy.push('gyeok'); }
     // 기신: 용신을 극하는 오행. 그것이 조후표에 있으면 계절의 적(겨울 수, 여름 화), 그다음 병, 그다음 희신을 극하는 오행 순
     var cold = grp(dg, 4), hot = grp(dg, 1), gi = (yong + 3) % 5;
     if (listed.indexOf(gi) >= 0) {
@@ -271,31 +398,18 @@
     if (gi >= 0) { role[gi] = -1; var gu = (gi + 4) % 5; if (listed.indexOf(gu) < 0) role[gu] = -0.5; }
     extra.forEach(function (g) { if (g !== gi) role[g] = Math.max(role[g], 0.3); });
     role[hee] = 0.6; role[yong] = 1;
+    yak.forEach(function (g) { if (role[g] === 0) role[g] = 0.3; });
     // 병을 낳는 오행도 조금 꺼립니다. 단 토가 금을 낳는 경우는 젖은 흙(辰丑)만 금을 낳으므로(조토불생금) 지지에서 따로 봅니다
     var wetMetal = false;
     bing.forEach(function (g) { role[g] = -1; var f = (g + 4) % 5; if ((dE + g) % 5 === 3) { wetMetal = role[f] === 0; return; } if (role[f] === 0) role[f] = -0.3; });
     var badset = (gi >= 0 ? [gi] : []).concat(bing);
-    // 자평진전 격국: 록·양인 먼저, 다음은 월지 장간 중 천간에 드러난 것(정기→중기→여기), 없으면 정기
-    var gyeok;
-    if (LOK[dg] === mz) gyeok = '건록격';
-    else if (YANGIN[dg] === mz) gyeok = '양인격';
-    else {
-      var exposed = [c.year, c.month, c.time].filter(Boolean).map(function (p) { return p.gz[0]; });
-      var hm = c.hide.month, pick = hm[0];
-      for (var i = 0; i < hm.length; i++) {
-        if (exposed.indexOf(hm[i]) >= 0 && groupOf(tenGod(dg, GAN.indexOf(hm[i]))) !== 0) { pick = hm[i]; break; }
-      }
-      var t = tenGod(dg, GAN.indexOf(pick));
-      gyeok = t === '편관' ? '칠살격' : t === '비견' || t === '겁재' ? '월겁격' : t + '격';
-    }
-    var S0 = strength(c, es, total, gs, rel);
     return {
       es: es, total: total, ratio: ratio, strong: strong, gs: gs,
       yong: yong, hee: hee, gi: gi, gu: gu, role: role, why: why, mode: mode, season: season, rel: rel, auto: auto, dg: dg,
       yongE: E_KO[(dE + yong) % 5], heeE: E_KO[(dE + hee) % 5], giE: gi >= 0 ? E_KO[(dE + gi) % 5] : '', bing: bing, bingE: bing.map(function (g) { return E_KO[(dE + g) % 5]; }), badset: badset, wetMetal: wetMetal,
       yStem: mode === '직접 지정' ? ((dE + yong) % 5) * 2 : GAN.indexOf(JT[0]), johu: { src: johuSrc, ji: johuJi, jiSrc: jiSrc, order: JT, base: JR[0], cond: cond },
       bStems: badset.map(function (g) { return ((dE + g) % 5) * 2; }),
-      gyeok: gyeok, gy: GYEOK[gyeok], dayE: E_KO[dE], GR: GROUP,
+      gyeok: gyeok, gy: GYEOK[gyeok], gyHow: GP, gySB: SB, yak: yak, bingWhy: bingWhy, yakE: yak.map(function (g) { return E_KO[(dE + g) % 5]; }), dayE: E_KO[dE], GR: GROUP,
       str: S0,
       gg: gunGeop(c, gs, total, S0),
       np: [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; }).map(function (x) { return { k: x[0], g: x[1].g, z: x[1].z }; })
@@ -952,11 +1066,13 @@
     var mzk = '자축인묘진사오미신유술해'[mz], how;
     if (gy === '건록격' || gy === '양인격') how = '태어난 달의 지지(월지) ' + ZHI[mz] + pp(mzk, '이', '가') + ' 일간 ' + GAN[dg] + '의 ' + (gy === '건록격' ? '녹(祿), 곧 일간과 같은 기운이 바로 서는 자리' : '양인(羊刃), 곧 일간의 기운이 가장 왕성한 자리') + '라 ' + gy + '이 됩니다.';
     else {
-      var pick = null, at = null;
-      for (var i = 0; i < hm.length && !pick; i++) cols.forEach(function (x) { if (!pick && x[1].gz[0] === hm[i] && groupOf(tenGod(dg, GAN.indexOf(hm[i]))) !== 0) { pick = hm[i]; at = x[0]; } });
-      var tg0 = pick || hm[0], bj = null;
-      if (!pick) cols.forEach(function (x) { if (!bj && hm.indexOf(x[1].gz[0]) >= 0) bj = x; });
-      how = '태어난 달의 지지(월지) ' + ZHI[mz] + ' 속에는 ' + hm.join('·') + pp(GK[GAN.indexOf(hm[hm.length - 1])], '이', '가') + ' 숨어 있습니다(지장간). ' + (pick ? '그중 ' + pick + pp(GK[GAN.indexOf(pick)], '이', '가') + ' ' + at + '에 드러나 있어(투출) 이 글자를 격으로 잡습니다. ' : (bj ? bj[0] + ' ' + bj[1].gz[0] + pp(GK[bj[1].g], '이', '가') + ' 드러나 있지만 일간과 같은 기운(비겁)이라 격으로 쓰지 않고, 본기(本氣)인 ' : '천간에 드러난 글자가 없어 본기(本氣)인 ') + tg0 + pp(GK[GAN.indexOf(tg0)], '을', '를') + ' 격으로 잡습니다. ') + tg0 + pp(GK[GAN.indexOf(tg0)], '은', '는') + ' 일간 ' + GAN[dg] + '에게 ' + tenGod(dg, GAN.indexOf(tg0)) + pp(tenGod(dg, GAN.indexOf(tg0)), '이라', '라') + ' ' + gy + '이 됩니다.';
+      var H = a.gyHow, tg0 = H.stem, gt = tenGod(dg, GAN.indexOf(tg0));
+      how = '태어난 달의 지지(월지) ' + ZHI[mz] + (hm.length > 1 ? ' 속에는 ' + hm.join('·') + pp(GK[GAN.indexOf(hm[hm.length - 1])], '이', '가') + ' 숨어 있습니다(지장간). ' : '는 ' + hm[0] + ' 한 기운만 담은 왕지(旺地)입니다. ');
+      if (H.type === 'pure') how += '자평진전은 子午卯酉월은 섞인 기운이 없다고 보아 본기 ' + tg0 + pp(GK[GAN.indexOf(tg0)], '을', '를') + ' 그대로 격으로 잡습니다. ';
+      else if (H.type === 'tou') how += tg0 + pp(GK[GAN.indexOf(tg0)], '이', '가') + ' ' + H.at + '에 드러나 있어(투출) 이 글자를 격으로 잡습니다' + ([1, 4, 7, 10].indexOf(mz) >= 0 ? '(論雜氣 "透干會支，取其清者用之")' : '') + '. ';
+      else if (H.type === 'guk') how += '본기가 드러나지 않았고 월지가 ' + H.guk.slice(0, 3).map(zs).join('') + ' 삼합에 들어 ' + '木火土金水'[H.guk[3]] + '국으로 변하므로, 그 국을 격으로 봅니다(論用神變化 "會午會戌，則化爲劫"의 이치). ';
+      else how += '천간에 드러난 장간도, 월지가 이루는 삼합도 없어 본기(本氣) ' + tg0 + pp(GK[GAN.indexOf(tg0)], '을', '를') + ' 격으로 잡습니다. ';
+      how += (H.type === 'guk' ? '木火土金水'[H.guk[3]] + '국은 일간 ' + GAN[dg] + '에게 ' + gy.replace(/격$/, '') : tg0 + pp(GK[GAN.indexOf(tg0)], '은', '는') + ' 일간 ' + GAN[dg] + '에게 ' + gt) + '이라 ' + gy + '이 됩니다.';
     }
     // 원국에 상신·기신 십성이 있는지
     var stems = cols.map(function (x) { return { k: x[0], t: tenGod(dg, x[1].g), ch: x[1].gz[0] }; });
@@ -968,7 +1084,7 @@
     badG.forEach(function (bg) { var ctl = (bg + 3) % 5; stems.concat(brs).forEach(function (x) { if (groupOf(x.t) === ctl && rescue.indexOf(x.k + ' ' + x.ch + '(' + x.t + ')') < 0) rescue.push(x.k + ' ' + x.ch + '(' + x.t + ')'); }); });
     var mine = (gd.length ? '이 원국에는 ' + gy + '을 살려 주는 글자로 ' + gd.slice(0, 4).join(', ') + pp(gd[Math.min(3, gd.length - 1)].slice(-3, -1), '이', '가') + ' 있어 틀이 제 기능을 하기 좋습니다. ' : '이 원국에는 ' + gy + '을 살려 주는 글자(' + G.good.join('·') + ')가 뚜렷하지 않아, 그 기운이 운에서 들어올 때 틀이 제대로 살아납니다. ')
       + (bd.length ? '꺼리는 글자로는 ' + bd.slice(0, 4).join(', ') + pp(bd[Math.min(3, bd.length - 1)].slice(-3, -1), '이', '가') + ' 있으니 ' + (rescue.length ? '다행히 ' + rescue.slice(0, 2).join(', ') + pp(rescue[Math.min(1, rescue.length - 1)].slice(-3, -1), '이', '가') + ' 그 기운을 다스려 주어(救應) 크게 흔들리지 않습니다.' : '그 기운이 겹쳐 들어오는 운에서는 한 번 더 살피면 좋습니다.') : '꺼리는 글자(' + G.bad.join('·') + ')는 원국에 드러나 있지 않아 틀이 깨끗한 편입니다.');
-    var verdict = gd.length && (!bd.length || rescue.length) ? '정리하면 ' + gy + '의 틀이 잘 갖춰진 편(成格)이라, 타고난 결대로 살아갈 때 힘을 얻습니다.' : gd.length ? '정리하면 틀은 갖췄지만 꺼리는 기운도 함께 있어, 운의 흐름에 따라 좋고 아쉬움이 갈리는 구조입니다.' : '정리하면 틀을 살려 줄 기운을 운에서 만날 때 크게 쓰이는 구조입니다. ' + G.good.join('·') + '의 운을 기회로 삼으세요.';
+    var SB = a.gySB, verdict = '자평진전의 성패(成敗)로 보면 ' + SB.res + '입니다. ' + (SB.ok.length ? '이루는 조건: ' + SB.ok.join(', ') + '. ' : '') + (SB.bad.length ? '흠이 되는 조건: ' + SB.bad.join(', ') + '. ' : '') + (SB.save.length ? '구응(救應): ' + SB.save.join(', ') + '. ' : '') + (SB.res === '평격(平格)' ? '격을 이루는 짝도 깨는 글자도 뚜렷하지 않아, 운에서 짝이 들어올 때 격이 살아납니다.' : '') + (SB.src ? '\n원문: 「' + SB.src[0] + '」 「' + SB.src[1] + '」' + (SB.save.length ? ' 「' + SB.src[2] + '」' : '') : '');
     return {
       h: '격국(格局) · ' + gy,
       lead: '격국은 사주의 기본 틀, 곧 "이 사람이 세상에서 어떤 방식으로 쓰이는가"를 보는 기준입니다. 자평진전(子平眞詮)에서는 태어난 달의 지지(월지)를 사회에 나아가는 자리로 보고, 그 속에 숨은 글자 가운데 천간에 드러난 것으로 격을 정합니다.',
@@ -1057,7 +1173,7 @@
     var ySeason = ZHI.split('').filter(function (z, i) { return STG_W[stg(yS, i)] >= 0.6; }).join('·');
     o1.push('용신 ' + GAN[yS] + '(나를 살리는 핵심 기운): ' + (yExact ? '사주에 이미 드러나 있어 잘 쓰입니다.' : ySame.length ? '직접 드러나진 않았지만 비슷한 기운이 대신하고 있습니다.' : '사주에 드러나지 않아 운에서 들어올 때 힘을 씁니다.') + ' 운에서 ' + ySeason + '를 만날 때 가장 힘이 납니다.\n' + GAN[yS] + pp(GK[yS], '은', '는') + ' ' + (yExact ? '원국 천간에 투출(透出)되어 쓰임이 분명합니다' : ySame.length ? '원국 천간에 직접 드러나지 않았으나 같은 ' + '木火土金水'[el(yS)] + '인 ' + ySame[0][0] + ' ' + GAN[ySame[0][1].g] + pp(GK[ySame[0][1].g], '이', '가') + ' 있어 그 역할을 일부 대신하며, 운에서 ' + GAN[yS] + pp(GK[yS], '이', '가') + ' 올 때 온전히 힘을 씁니다' : '원국 천간에 드러나지 않아 운에서 투출될 때 비로소 힘을 씁니다') + '. 원국 지지에서의 12운성은 ' + zc.map(function (x) { return ZHI[x[1].z] + ' ' + stg(yS, x[1].z); }).join(', ') + '입니다.');
     o1.push('격국(格局·사주의 기본 틀): ' + a.gyeok + ', 곧 ' + (GY_EASY[a.gyeok] || '') + '입니다.\n자평진전의 월령 투출법으로 정했습니다. ' + a.gy.txt);
-    if (a.mode === '조후') o1.push('조후용신(調候用神·사주의 온도를 맞추는 기운): ' + (a.season === 'winter' ? '추운 겨울에 태어나 따뜻하게 데워 줄 ' : a.season === 'summer' ? '더운 여름에 태어나 식혀 줄 ' : '') + EH[yE] + '(' + E_KO[yE] + ') 기운이 가장 필요합니다. ' + EH[hE] + pp(E_KO[hE], '은', '는') + ' 그것을 돕는 기운' + (gE >= 0 ? ', ' + EH[gE] + pp(E_KO[gE], '은', '는') + ' 줄여야 할 기운' : '') + (bE.length ? ', ' + bE.map(function (e) { return EH[e]; }).join('·') + pp(E_KO[bE[bE.length - 1]], '은', '는') + ' 이미 넘쳐 덜어 내야 할 기운' : '') + '입니다.\n용신은 궁통보감(窮通寶鑑)의 조후용신(調候用神)을 따릅니다. 한난조습(寒暖燥濕)을 먼저 바로잡아야 그다음의 강약과 격국이 제 기능을 한다는 원칙입니다. ' + a.why + '.' + (a.johu.jiSrc && gE >= 0 ? ' 원문이 이 달에 ' + a.johu.ji.split('').map(function (ch) { return ch + '木火土金水'[Math.floor(GAN.indexOf(ch) / 2)]; }).join('·') + pp(E_KO[gE], '을', '를') + ' 꺼린다고 밝혀 기신으로 둡니다.' : gE >= 0 ? ' 원문에 꺼리는 글자가 따로 없어 용신을 극하는 쪽을 기신으로 둡니다.' : '') + '\n원문: 「' + a.johu.src.replace(/^（[^）]*）/, '') + '」 따라서 용신 ' + EN2(yE) + ', 희신 ' + EN2(hE) + (gE >= 0 ? ', 기신 ' + EN2(gE) : '') + (bE.length ? ', 병(病) ' + bE.map(EN2).join('·') : '') + '으로 정합니다.' + (bE.length ? ' 병은 원국에 태과한 오행으로, 병약론(病藥論)에 따라 운에서 더해질 때 기신과 같은 무게로 봅니다.' : '') + (a.season === 'winter' ? ' 동절(冬節) 생이므로 지지에서는 巳午未의 난기(暖氣)와 戌未의 조토(燥土)를 반기고, 亥子丑의 한습(寒濕)을 꺼립니다.' : a.season === 'summer' ? ' 하절(夏節) 생이므로 지지에서는 亥子丑의 한기(寒氣)와 辰의 습토(濕土)를 반기고, 巳午未의 조열(燥熱)을 꺼립니다.' : ''));
+    if (a.mode === '조후') o1.push('조후용신(調候用神·사주의 온도를 맞추는 기운): ' + (a.season === 'winter' ? '추운 겨울에 태어나 따뜻하게 데워 줄 ' : a.season === 'summer' ? '더운 여름에 태어나 식혀 줄 ' : '') + EH[yE] + '(' + E_KO[yE] + ') 기운이 가장 필요합니다. ' + EH[hE] + pp(E_KO[hE], '은', '는') + ' 그것을 돕는 기운' + (gE >= 0 ? ', ' + EH[gE] + pp(E_KO[gE], '은', '는') + ' 줄여야 할 기운' : '') + (bE.length ? ', ' + bE.map(function (e) { return EH[e]; }).join('·') + pp(E_KO[bE[bE.length - 1]], '은', '는') + ' 이미 넘쳐 덜어 내야 할 기운' : '') + '입니다.\n용신은 궁통보감(窮通寶鑑)의 조후용신(調候用神)을 따릅니다. 한난조습(寒暖燥濕)을 먼저 바로잡아야 그다음의 강약과 격국이 제 기능을 한다는 원칙입니다. ' + a.why + '.' + (a.johu.jiSrc && gE >= 0 ? ' 원문이 이 달에 ' + a.johu.ji.split('').map(function (ch) { return ch + '木火土金水'[Math.floor(GAN.indexOf(ch) / 2)]; }).join('·') + pp(E_KO[gE], '을', '를') + ' 꺼린다고 밝혀 기신으로 둡니다.' : gE >= 0 ? ' 원문에 꺼리는 글자가 따로 없어 용신을 극하는 쪽을 기신으로 둡니다.' : '') + '\n원문: 「' + a.johu.src.replace(/^（[^）]*）/, '') + '」 따라서 용신 ' + EN2(yE) + ', 희신 ' + EN2(hE) + (gE >= 0 ? ', 기신 ' + EN2(gE) : '') + (bE.length ? ', 병(病) ' + bE.map(EN2).join('·') : '') + '으로 정합니다.' + (bE.length ? ' 병은 명리정종(命理正宗)의 병약설(病藥說)을 따릅니다. ' + a.bingWhy.map(function (w, k) { var E = '木火土金水'[(el(a.dg) + a.bing[k]) % 5], Y = '木火土金水'[(el(a.dg) + a.yak[k]) % 5]; return w === 'wang' ? '월령에서 시작해 같은 기운을 모아 보면(從重者論) ' + E + pp(E_KO['木火土金水'.indexOf(E)], '이', '가') + ' 지나치게 왕해 병이 되고, 이를 덜어 내는 ' + Y + pp(E_KO['木火土金水'.indexOf(Y)], '이', '가') + ' 약(藥)입니다(損其有餘).' : '격의 용신을 해치는 ' + E + pp(E_KO['木火土金水'.indexOf(E)], '이', '가') + ' 구응 없이 있어 병이 되고, 이를 다스리는 ' + Y + pp(E_KO['木火土金水'.indexOf(Y)], '이', '가') + ' 약(藥)입니다.'; }).join(' ') + ' 병은 운에서 더해질 때 기신과 같은 무게로 보고, 약이 오는 운은 반깁니다. 원문: 「有病方爲貴，無傷不是奇；格中如去病，財祿兩相隨」' : '') + (a.season === 'winter' ? ' 동절(冬節) 생이므로 지지에서는 巳午未의 난기(暖氣)와 戌未의 조토(燥土)를 반기고, 亥子丑의 한습(寒濕)을 꺼립니다.' : a.season === 'summer' ? ' 하절(夏節) 생이므로 지지에서는 亥子丑의 한기(寒氣)와 辰의 습토(濕土)를 반기고, 巳午未의 조열(燥熱)을 꺼립니다.' : ''));
     else o1.push('용신은 직접 지정한 ' + EN2(yE) + '을 따르며, 희신 ' + EN2(hE) + (gE >= 0 ? ', 기신 ' + EN2(gE) : '') + (bE.length ? ', 병 ' + bE.map(EN2).join('·') : '') + '으로 계산합니다. 궁통보감 조후용신으로는 ' + EN2((dE + a.auto.yong) % 5) + '입니다.');
     o1.push('용신 쓰는 법: ' + YONG_ADV[yE] + (gE >= 0 ? '\n대처: 기신 ' + EH[gE] + pp(E_KO[gE], '이', '가') + ' 들어올 때는 ' + EM_FIX[gE][0] + '.' : '') + bE.map(function (e) { return '\n대처: 병인 ' + EH[e] + pp(E_KO[e], '이', '가') + ' 더해질 때는 ' + EM_FIX[e][0] + '.'; }).join(''));
     out.balance = o1;
