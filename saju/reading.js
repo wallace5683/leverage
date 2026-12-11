@@ -522,8 +522,30 @@
     out.g = Math.max(-0.45, Math.min(0.45, out.g)); out.z = Math.max(-0.45, Math.min(0.45, out.z));
     return out;
   }
-  function vS(a, p) { return val(a, p.tg) + natAdj(a, p).g; }
-  function vZ(a, p) { return zval(a, p) + natAdj(a, p).z; }
+  // 자평진전 二十八「論支中喜忌逢運透清」: 지지 속에 숨어 있던 희기는 운의 천간으로 드러날 때(透清) 비로소 작용하고,
+  // 「支爲干之生地，干爲支之發用…取運亦用此術」: 운의 지지가 천간의 뿌리가 되는지도 함께 봅니다.
+  // 배율 1.3(투청)·0.8(뿌리 없음)과 뿌리 가점 0.12·0.06은 원전에 수치가 없어 정한 값입니다.
+  var PKN = { 년: '년지', 월: '월지', 일: '일지', 시: '시지' };
+  function rootInfo(a, p) {
+    var out = { f: 1, tc: [], root: false, rz: [], adj: 0 }; if (!p || !a.np || p.g == null) return out;
+    var ch = GAN[p.g], e = el(p.g), gone = (a.rel && a.rel.gone) || [];
+    a.np.forEach(function (q) { if (HIDE[q.z].indexOf(ch) >= 0 && GAN[q.g] !== ch) out.tc.push(PKN[q.k] + ' ' + ZHI[q.z]); });
+    out.root = a.np.concat([{ z: p.z }]).some(function (q) { return HIDE[q.z].split('').some(function (h) { return el(GAN.indexOf(h)) === e; }); });
+    out.f = out.tc.length ? 1.3 : out.root ? 1 : 0.8;
+    var W = { 년: 0.8, 월: 1.2, 시: 0.8 }, hz = HIDE[p.z];
+    a.np.forEach(function (q) {
+      if (q.k === '일' || gone.indexOf(q.k + '간') >= 0) return;
+      var exact = hz.indexOf(GAN[q.g]) >= 0, same = hz.split('').some(function (h) { return el(GAN.indexOf(h)) === el(q.g); });
+      if (!same) return;
+      out.rz.push(q.k + '간 ' + GAN[q.g]);
+      out.adj += W[q.k] * (exact ? 0.12 : 0.06) * a.role[grp(a.dg, el(q.g))];
+    });
+    out.adj = Math.max(-0.3, Math.min(0.3, out.adj));
+    return out;
+  }
+  function hideTxt(a, z) { return HIDE[z].split('').map(function (h) { return h + ' ' + tenGod(a.dg, GAN.indexOf(h)); }).join('·'); }
+  function vS(a, p) { return val(a, p.tg) * rootInfo(a, p).f + natAdj(a, p).g; }
+  function vZ(a, p) { return zval(a, p) + rootInfo(a, p).adj + natAdj(a, p).z; }
   function pval(a, p) { return p ? (vS(a, p) + vZ(a, p)) / 2 : 0; }
 
   // 하루 점수(달력 칸 표시용)
@@ -1193,9 +1215,10 @@
     var o5 = [];
     o5.push('핵심: ' + (a.season === 'winter' ? '추운 사주를 ' + EH[el(a.yStem)] + '로 데우는 것' : a.season === 'summer' ? '뜨거운 사주를 ' + EH[el(a.yStem)] + '로 식히는 것' : EH[el(a.yStem)] + ' 기운을 얻는 것') + '이 가장 중요합니다.\n' + GAN[dg] + EH[dE] + ' 일간이 ' + a.gyeok + '을 이루고, ' + (a.season === 'winter' ? '한기(寒氣)를 ' + GAN[a.yStem] + EH[el(a.yStem)] + '로 해동(解凍)하는 것' : a.season === 'summer' ? '조열(燥熱)을 ' + GAN[a.yStem] + EH[el(a.yStem)] + '로 식히는 것' : '조후용신 ' + GAN[a.yStem] + EH[el(a.yStem)] + '를 얻는 것') + '이 명조(命造)의 관건입니다.');
     var pv = function (p) { return p ? (val(a, p.tg) + zval(a, p)) / 2 : 0; };
+    var pvU = function (p) { return p && p.g != null ? pval(a, p) : pv(p); };
     if (now) {
       var pv0 = function (p) { return p ? (val(a, p.tg) + zval(a, p)) / 2 : 0; };
-      var dv = pv(now.dae), sv = pv(now.se);
+      var dv = pvU(now.dae), sv = pvU(now.se);
       if (now.dae) o5.push('지금의 대운 ' + now.dae.gz + '(10년 흐름): ' + (dv > 0.15 ? '순풍이 부는 10년입니다.' : dv < -0.15 ? '내실을 다지는 10년이라 지키는 쪽이 유리합니다.' : '큰 기복 없는 10년입니다.') + '\n' + now.dae.gz + '(' + now.dae.tg + '·' + now.dae.tz + ', 용신 ' + GAN[a.yStem] + '의 12운성 ' + stg(a.yStem, now.dae.z) + ')' + pp(now.dae.ko, '은', '는') + ' ' + (dv > 0.15 ? '희용운(喜用運)입니다. 확장과 도약에 적합하니 계획했던 일을 넓히십시오.' : dv < -0.15 ? '기구운(忌仇運)입니다. 확장보다 수성(守成)에 무게를 두고 실력과 자산을 다지면 다음 대운에서 크게 쓰입니다.' : '한신운(閑神運)입니다. 큰 기복이 없으니 세운의 희용을 기회로 삼으십시오.'));
       o5.push('올해의 세운 ' + now.se.gz + ': ' + (sv > 0.15 ? '힘이 되어 주는 해입니다.' : sv < -0.15 ? '차분히 다지며 지나갈 해입니다.' : '무난한 해입니다.') + '\n' + now.se.gz + '(' + now.se.tg + '·' + now.se.tz + ')' + pp(now.se.ko, '은', '는') + ' ' + (sv > 0.15 ? '용신을 돕는 해입니다. 미뤄 둔 시도를 실행하기 좋습니다.' : sv < -0.15 ? '기신을 돕는 해입니다. 건강·재정·대인관계에서 점검을 습관화하면 무난히 넘깁니다.' : '평이한 해입니다. 기반을 다지는 데 쓰십시오.'));
     }
@@ -1230,7 +1253,7 @@
     // 사람들이 흔히 묻는 여섯 가지(재물·직업·인연·건강·사람·인생 흐름)를 풀이 속에 녹입니다
     var gp2 = function (g) { return a.gs[g] / a.total; }, byear = c.solar.getYear(), thisY = new Date().getFullYear();
     var DDI = ['쥐', '소', '범', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
-    var dys = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pv(x.p), g: [groupOf(x.p.tg), groupOf(x.p.tz)] }; }).filter(function (x) { return x.age >= 0 && x.age < 90; });
+    var dys = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pvU(x.p), g: [groupOf(x.p.tg), groupOf(x.p.tz)] }; }).filter(function (x) { return x.age >= 0 && x.age < 90; });
     var ageTxt = function (x) { return x.age + '~' + (x.age + 9) + '세(' + x.p.gz + ' 대운)'; };
     var tgs = [c.year, c.month, c.time].filter(Boolean).map(function (p) { return p.tg; }).concat([c.year, c.month, c.day, c.time].filter(Boolean).map(function (p) { return p.tz; }));
     var cnt = function (t) { return tgs.filter(function (x) { return x === t; }).length; };
@@ -1302,7 +1325,7 @@
     var yPos = [['년간', c.year], ['월간', c.month], ['시간', c.time]].filter(function (x) { return x[1] && el(x[1].g) === el(a.yStem); }).map(function (x) { return x[0] + ' ' + GAN[x[1].g]; });
     var ySent = '용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '은', '는') + ' ' + (yPos.length ? '원국의 ' + yPos.join('·') + '에 같은 기운으로 드러나 있고, ' : '원국 천간에는 드러나 있지 않고, ') + '지지에서는 ' + yRoots[0][0] + '에서 ' + yRoots[0][1] + (yRoots[0][2] >= 0.4 ? '이라 뿌리가 튼튼합니다.' : yRoots[0][2] >= 0 ? '이라 뿌리가 약한 편입니다.' : '일 만큼 뿌리가 없어, 운에서 뿌리가 되는 지지가 올 때 비로소 힘을 씁니다.');
     var curD = now && now.dae ? now.dae.gz : '';
-    var daeT = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pv(x.p) }; }).filter(function (x) { return x.age < 100; }).map(function (x) {
+    var daeT = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pvU(x.p) }; }).filter(function (x) { return x.age < 100; }).map(function (x) {
       var g1 = groupOf(x.p.tg), g2 = groupOf(x.p.tz);
       return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + (x.v > 0.15 ? '순풍이 부는 10년' : x.v < -0.15 ? '내실을 다지는 10년' : '무난한 10년') + '으로, ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
     });
@@ -1314,7 +1337,7 @@
     var gyS = gyeokStory(a, c); if (gyS) ins('십성의 짜임', gyS);
     // 인생의 흐름: 0~100세 대운 타임라인과 시기별 풀이
     var flowC = function (v) { return v > 0.15 ? 'g' : v < -0.15 ? 'b' : 'n'; };
-    var tl = (c.daYun || []).map(function (x) { return { from: x.y - byear, gz: x.p.gz, p: x.p, v: pv(x.p) }; }).filter(function (x) { return x.from < 100 && x.from + 10 > 0; });
+    var tl = (c.daYun || []).map(function (x) { return { from: x.y - byear, gz: x.p.gz, p: x.p, v: pvU(x.p) }; }).filter(function (x) { return x.from < 100 && x.from + 10 > 0; });
     tl.forEach(function (x, i) { x.to = Math.min(99, (tl[i + 1] ? tl[i + 1].from : x.from + 10) - 1); x.c = flowC(x.v); x.cur = x.gz === curD; });
     var pk = tl.filter(function (x) { return x.from >= 10 && x.from < 80 && x.v > 0.05; }).sort(function (x, y) { return y.v - x.v; })[0];
     if (pk) pk.peak = true;
@@ -1441,6 +1464,11 @@
     var story = [];
     var t1 = TH + '의 천간 ' + p.gz[0] + pp(GK[p.g], '은', '는') + ' ' + p.tg + '(' + TGH[p.tg] + ')' + pp(p.tg, '으로', '로') + ' ' + (vs > 0.15 ? KW[p.tg][0] + '의 기운이 살아납니다.' : vs < -0.15 ? KW[p.tg][1] + ' 쪽으로 기울기 쉬운 기운입니다.' : KW[p.tg][0] + '의 기운이 무난하게 작용합니다.') + ' ';
     t1 += '지지 ' + p.gz[1] + pp(zk, '은', '는') + ' ' + p.tz + '(' + TGH[p.tz] + ')' + pp(p.tz, '으로', '로') + ' ' + (vz > 0.15 ? '바탕을 받쳐 주어 ' + KW[p.tz][0] + pp(KW[p.tz][0], '이', '가') + ' 힘을 얻습니다.' : vz < -0.15 ? '바탕에서 ' + KW[p.tz][1] + pp(KW[p.tz][1], '이', '가') + ' 드러나기 쉽습니다.' : '바탕에서 크게 치우치지 않습니다.');
+    var RI = rootInfo(a, p);
+    t1 += ' 지지 ' + p.gz[1] + ' 속에는 ' + hideTxt(a, p.z) + pp(hideTxt(a, p.z).slice(-1), '이', '가') + ' 들어 있습니다.';
+    if (RI.tc.length) t1 += ' 천간 ' + p.gz[0] + pp(GK[p.g], '은', '는') + ' 원국 ' + RI.tc.join('·') + ' 속에 숨어 있던 글자가 운에서 드러난 것(透清)이라, ' + (vs > 0 ? '원국이 품고 있던 좋은 기운이 이때 제 쓰임을 얻습니다.' : '원국 속에 잠겨 있던 부담이 이때 겉으로 드러나기 쉽습니다.');
+    else if (!RI.root) t1 += ' 천간 ' + p.gz[0] + pp(GK[p.g], '은', '는') + ' 원국과 이 운의 지지 어디에도 뿌리가 없어(虛浮) 힘이 약하게 드러납니다.';
+    if (RI.rz.length) t1 += ' 지지 ' + p.gz[1] + pp(zk, '은', '는') + ' 원국 ' + RI.rz.join('·') + '의 뿌리가 되어 ' + (RI.adj > 0.02 ? '그 글자가 힘을 얻으니 반가운 일입니다.' : RI.adj < -0.02 ? '그 글자가 힘을 얻으니 그 기운이 커지지 않게 살피세요.' : '그 글자에 힘을 보탭니다.');
     var s1 = stg(dg, p.z), s2 = stg(a.yStem, p.z);
     t1 += ' 일간 ' + GAN[dg] + pp(GK[dg], '은', '는') + ' 이 지지에서 ' + s1 + '(' + STAGE_TXT[s1] + ')에, 용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '은', '는') + ' ' + s2 + '에 놓입니다.';
     story.push({ h: '십성으로 본 ' + (kind === '대운' ? '10년' : YR ? '한 해' : '한 달'), t: t1 });
@@ -1473,6 +1501,8 @@
     var table = [
       ['천간', p.gz[0] + ' · ' + p.tg + '(' + G_EASY[gS] + ')', vs > 0.15 ? 'g' : vs < -0.15 ? 'b' : 'n'],
       ['지지', p.gz[1] + ' · ' + p.tz + '(' + G_EASY[gZ] + ')', vz > 0.15 ? 'g' : vz < -0.15 ? 'b' : 'n'],
+      ['지장간', hideTxt(a, p.z), 'n'],
+      ['투출·뿌리', (RI.tc.length ? p.gz[0] + ' 투청(' + RI.tc.join('·') + ')' : RI.root ? p.gz[0] + ' 뿌리 있음' : p.gz[0] + ' 뿌리 없음') + (RI.rz.length ? ' / ' + p.gz[1] + '→' + RI.rz.join('·') + ' 뿌리' : ''), 'n'],
       ['12운성', '일간 ' + s1 + ' · 용신 ' + s2, STG_W[s1] >= 0.4 ? 'g' : STG_W[s1] <= -0.2 ? 'b' : 'n'],
       ['원국과 합충', rlS.length ? rlS.join(' / ') : '크게 얽히지 않음', 'n'],
       ['신살', SS[k] + '(' + SSH[k] + ')', 'n']
