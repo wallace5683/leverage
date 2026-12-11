@@ -338,13 +338,23 @@
     var res = bad.length ? (ok.length ? '성중유패(成中有敗)' : '패격(敗格)') : save.length ? '패중유성(敗中有成)' : ok.length ? '성격(成格)' : '평격(平格)';
     return { res: res, ok: ok, bad: bad, save: save, sick: sick, med: med, src: ZP_SRC[gy] || null };
   }
+  // 삼명통회 「論人元司事」: 월령 지장간이 일을 맡는(司事) 순서와 날수. 「支中所藏止以月論，年日時不論」이라 월지에만 씁니다.
+  var SAMYS = [[['壬', 7], ['癸', 23]], [['癸', 7], ['庚', 5], ['己', 18]], [['戊', 5], ['丙', 5], ['甲', 20]], [['甲', 7], ['乙', 23]], [['乙', 7], ['壬', 5], ['戊', 18]], [['戊', 7], ['庚', 5], ['丙', 18]], [['丙', 7], ['丁', 23]], [['丁', 7], ['甲', 5], ['己', 18]], [['戊', 5], ['壬', 5], ['庚', 20]], [['庚', 7], ['辛', 23]], [['辛', 7], ['丙', 5], ['戊', 18]], [['戊', 5], ['甲', 5], ['壬', 20]]];
+  function saryeong(c) {
+    if (!c.month || c.jieDays == null) return null;
+    var t = SAMYS[c.month.z], d = Math.max(0, c.jieDays), acc = 0, cur = t[t.length - 1][0];
+    for (var i = 0; i < t.length; i++) { acc += t[i][1]; if (d < acc) { cur = t[i][0]; break; } }
+    return { stem: cur, day: Math.floor(d) + 1, tbl: t };
+  }
   function analyze(c, ov) {
     var dg = c.dayGan, dE = el(dg), es = [0, 0, 0, 0, 0];
     [['year', 1], ['month', 1], ['time', 1]].forEach(function (k) { if (c[k[0]]) es[el(c[k[0]].g)] += k[1]; });
     var bw = { year: 1, month: 3, day: 1.5, time: 1.2 }, R = { 1: [1], 2: [0.7, 0.3], 3: [0.6, 0.3, 0.1] };
     Object.keys(bw).forEach(function (k) {
+      if (k === 'month' && c.month) { SAMYS[c.month.z].forEach(function (x) { es[el(GAN.indexOf(x[0]))] += bw.month * x[1] / 30; }); return; }
       var h = c.hide[k] || []; h.forEach(function (ch, i) { es[el(GAN.indexOf(ch))] += bw[k] * R[h.length][i]; });
     });
+    var sary = saryeong(c);
     var rel = natalRel(c);
     rel.bonus.forEach(function (v, i) { es[i] = Math.max(0, es[i] + v); });
     rel.shift.forEach(function (x) { es[x[0]] = Math.max(0, es[x[0]] - 1); es[x[1]] += 1; });
@@ -409,7 +419,7 @@
       yongE: E_KO[(dE + yong) % 5], heeE: E_KO[(dE + hee) % 5], giE: gi >= 0 ? E_KO[(dE + gi) % 5] : '', bing: bing, bingE: bing.map(function (g) { return E_KO[(dE + g) % 5]; }), badset: badset, wetMetal: wetMetal,
       yStem: mode === '직접 지정' ? ((dE + yong) % 5) * 2 : GAN.indexOf(JT[0]), johu: { src: johuSrc, ji: johuJi, jiSrc: jiSrc, order: JT, base: JR[0], cond: cond },
       bStems: badset.map(function (g) { return ((dE + g) % 5) * 2; }),
-      gyeok: gyeok, gy: GYEOK[gyeok], gyHow: GP, gySB: SB, yak: yak, bingWhy: bingWhy, yakE: yak.map(function (g) { return E_KO[(dE + g) % 5]; }), dayE: E_KO[dE], GR: GROUP,
+      sary: sary, gyeok: gyeok, gy: GYEOK[gyeok], gyHow: GP, gySB: SB, yak: yak, bingWhy: bingWhy, yakE: yak.map(function (g) { return E_KO[(dE + g) % 5]; }), dayE: E_KO[dE], GR: GROUP,
       str: S0,
       gg: gunGeop(c, gs, total, S0),
       np: [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; }).map(function (x) { return { k: x[0], g: x[1].g, z: x[1].z }; })
@@ -485,7 +495,7 @@
   }
   var WARM = { winter: { 5: 0.4, 6: 0.4, 7: 0.4, 10: 0.2, 11: -0.3, 0: -0.4, 1: -0.3, 4: -0.1 }, summer: { 11: 0.4, 0: 0.4, 1: 0.3, 4: 0.3, 8: 0.1, 5: -0.3, 6: -0.4, 7: -0.4, 10: -0.2 } };
   var HIDE = ['癸', '己癸辛', '甲丙戊', '乙', '戊乙癸', '丙庚戊', '丁己', '己丁乙', '庚壬戊', '辛', '戊辛丁', '壬甲'], HR = { 1: [1], 2: [0.7, 0.3], 3: [0.6, 0.3, 0.1] };
-  // 지지는 지장간 비중(6:3:1)으로 보고, 계절 온도(조후)와 원국의 뭉친 국을 깨는지까지 더합니다.
+  // 운의 지지는 지장간 비중(6:3:1, 정한 값)으로 보고, 계절 온도(조후)와 원국의 뭉친 국을 깨는지까지 더합니다.
   function zval(a, p) {
     var h = HIDE[p.z].split(''), v = 0;
     h.forEach(function (ch, i) { var t = TG[grp(a.dg, el(GAN.indexOf(ch)))][(a.dg % 2) === (GAN.indexOf(ch) % 2) ? 0 : 1]; v += HR[h.length][i] * (i === 0 ? val(a, t) : a.role[groupOf(t)]); });
@@ -1189,6 +1199,7 @@
     o1.push('일간의 12운성(十二運星·자리별 힘의 세기): ' + (dok ? '태어난 계절에 힘을 얻은 편입니다' : '태어난 계절에는 힘을 얻지 못했') + (dok ? (root.length ? '. 기댈 뿌리도 있어 든든합니다.' : '. 다만 기댈 뿌리는 약합니다.') : (root.length ? '지만 기댈 뿌리가 있어 버팁니다.' : '고 기댈 뿌리도 약해 주변의 도움이 필요합니다.')) + '\n' + zc.map(function (x) { return x[0] + ' ' + ZHI[x[1].z] + ' ' + stg(dg, x[1].z); }).join(', ') + '. 월령에서 ' + stg(dg, c.month.z) + '에 놓이고 월지 본기가 ' + (dok ? '나를 돕는 글자라 득령(得令)하여 계절의 기운을 얻었습니다' : '나를 돕지 않는 글자라 실령(失令)하여 계절의 기운을 얻지 못했습니다') + (root.length ? '. ' + root.map(function (x) { return x[0]; }).join('·') + '에 뿌리를 두어(通根) 버티는 힘이 있습니다.' : '. 지지에 강한 뿌리가 없어 운에서 비겁·인성이 올 때 힘을 얻습니다.'));
     var S = a.str, LVE = ['나를 받치는 힘이 아주 약해 주변 기운의 영향을 크게 받는 사주', '나보다 주변 기운이 커서 혼자보다 도움과 협력 속에서 힘을 내는 사주', '나와 주변 기운이 균형을 이뤄 어느 운에도 크게 흔들리지 않는 사주', '내 힘이 넉넉해 스스로 밀고 나가는 사주', '내 힘이 넘쳐 그 힘을 나눠 쓰는 법이 중요한 사주'];
     var jongTxt = function (j) { return j ? '\n' + j.name + ' 여부: ' + (j.ok ? '성립합니다. 일간이 힘을 버리고 강한 세력을 따르는 구조라, 그 세력을 돕는 운이 오히려 길합니다.' : '얼핏 그렇게 보이지만 성립하지 않습니다. ' + j.why.join(', ') + '이라 일간이 기운을 버리지 않습니다.') : ''; };
+    if (a.sary) { var SY = a.sary, sg2 = tenGod(dg, GAN.indexOf(SY.stem)); o1.push('월령 사령(司令·이달의 주인 기운): 절입 후 ' + SY.day + '일째에 태어나 월지 ' + ZHI[c.month.z] + ' 속 ' + SY.stem + '(' + sg2 + ')' + pp(sg2, '이', '가') + ' 일을 맡은 때입니다. 계절의 기운이 그 글자의 모습으로 이 사주에 들어왔습니다.\n삼명통회 「論人元司事」: ' + ZHI[c.month.z] + ' = ' + SY.tbl.map(function (x) { return x[0] + ' ' + x[1] + '일'; }).join(' → ') + '. 월지의 오행 비중도 이 날수대로 나눕니다(「支中所藏止以月論」이라 년·일·시지는 기존 비율).'); }
     o1.push('일간 강약(强弱): ' + S.head + '입니다. ' + LVE[S.lv] + '입니다.\n득령(得令·계절의 힘) ' + (S.deukR ? '○' : '×') + ' · 득지(得地·앉은 자리의 힘) ' + (S.deukJ ? '○' : '×') + ' · 득세(得勢·천간의 도움) ' + (S.hs.length ? S.hs.join('·') : '없음') + ' · 통근(通根·지지의 뿌리) ' + (S.roots.length ? S.roots.join(', ') : '없음') + '. 비겁과 인성을 합한 나의 세력이 사주의 ' + Math.round(S.ratio * 100) + '%입니다.' + jongTxt(S.jong) + (S.hwa ? '\n' + S.hwa.name + ' 여부: ' + (S.hwa.ok ? '화기격(化氣格)이 성립하여 일간이 합한 기운으로 바뀝니다.' : '합은 있지만 화(化)하지 않습니다. ' + S.hwa.why.join(', ') + '이라 일간은 본래 기운을 지킵니다.') : '') + '\n운용: ' + (S.lv <= 1 ? '비겁(동료·협력)과 인성(배움·후원) 운에 힘이 붙으니 그때 큰일을 벌이고, ' + (['', '식상', '재성', '관살'][S.oth]) + ' 기운이 더 몰리는 시기에는 일을 줄여 체력과 마음을 지키세요.' : S.lv >= 3 ? '넘치는 힘을 식상(표현)·재성(실익)·관성(책임)으로 써야 길하니, 일을 맡고 결과를 내보이는 쪽이 이롭습니다. 비겁이 더 몰리는 시기에는 고집과 경쟁에서 한 걸음 물러서 보세요.' : '치우친 운이 와도 크게 흔들리지 않으니, 조후 용신이 들어오는 시기를 잡는 데 집중하세요.') + ' 길흉의 큰 판단은 조후 용신을 따릅니다.');
     if (a.gg) o1.push('군겁쟁재(群劫爭財·형제와 동료가 한정된 재물을 두고 다투는 구조): ' + (a.gg.strong ? '내 힘과 비겁은 넉넉한데 재성이 작아, 들어온 재물을 여러 사람이 나눠 갖게 되기 쉬운 짜임입니다.' : '그런 결이 보이지만, 이를 풀어 주는 글자가 있어 다툼보다 나눔으로 흐르기 쉽습니다.') + '\n' + a.gg.why.join(', ') + (a.gg.ease.length ? '. 다만 ' + a.gg.ease.join(', ') : '') + '.' + (c.gender ? ' 남명에서 재성은 아내의 별이기도 해, 배우자와의 사이에 형제·친구·동료의 일이 끼어들지 않게 살피면 좋습니다.' : '') + '\n운용: 동업·보증·돈거래는 몫과 기한을 문서로 정하고, 모은 돈은 따로 묶어 두세요. ' + (a.gg.ease.length ? '재능을 상품으로 만들거나(식상) 조직의 틀 안에서 일할 때(관성) 이 구조가 오히려 힘이 됩니다.' : '식상(재능·표현)이나 관성(책임·규칙)이 들어오는 운에 다툼이 풀리고 재물이 남습니다.'));
     var yS = a.yStem, yExact = stemCols.some(function (x) { return x[1].g === yS; }), ySame = stemCols.filter(function (x) { return x[1].g !== yS && el(x[1].g) === el(yS); }), yIn = yExact || ySame.length > 0;
