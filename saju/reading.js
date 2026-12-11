@@ -554,8 +554,16 @@
     return out;
   }
   function hideTxt(a, z) { return HIDE[z].split('').map(function (h) { return h + ' ' + tenGod(a.dg, GAN.indexOf(h)); }).join('·'); }
-  function vS(a, p) { return val(a, p.tg) * rootInfo(a, p).f + natAdj(a, p).g; }
-  function vZ(a, p) { return zval(a, p) + rootInfo(a, p).adj + natAdj(a, p).z; }
+  function vS0(a, p) { return val(a, p.tg) * rootInfo(a, p).f + natAdj(a, p).g; }
+  function vZ0(a, p) { return zval(a, p) + rootInfo(a, p).adj + natAdj(a, p).z; }
+  // 자평진전 十四「論命惟以月令用神為主，然亦須配氣候而互參之」: 격국(월령 용신)을 주로, 조후를 함께 참작합니다.
+  // 격국 희기는 그 격이 반기는 십성 +1, 꺼리는 십성 −1(천간·지장간, 투청·뿌리 포함). 반반(0.5)으로 섞는 비율은 원전에 숫자가 없어 정한 값입니다.
+  var GK_W = 0.5;
+  function gkT(a, t) { return a.gy.bad.indexOf(t) >= 0 ? -1 : a.gy.good.indexOf(t) >= 0 ? 1 : 0; }
+  function gkS(a, p) { return gkT(a, p.tg) * rootInfo(a, p).f; }
+  function gkZ(a, p) { var h = HIDE[p.z].split(''), z = 0; h.forEach(function (ch, i) { z += HR[h.length][i] * gkT(a, tenGod(a.dg, GAN.indexOf(ch))); }); return z; }
+  function vS(a, p) { return (1 - GK_W) * vS0(a, p) + GK_W * gkS(a, p); }
+  function vZ(a, p) { return (1 - GK_W) * vZ0(a, p) + GK_W * gkZ(a, p); }
   function pval(a, p) { return p ? (vS(a, p) + vZ(a, p)) / 2 : 0; }
 
   // 하루 점수(달력 칸 표시용)
@@ -1480,6 +1488,8 @@
     if (RI.tc.length) t1 += ' 천간 ' + p.gz[0] + pp(GK[p.g], '은', '는') + ' 원국 ' + RI.tc.join('·') + ' 속에 숨어 있던 글자가 운에서 드러난 것(透清)이라, ' + (vs > 0 ? '원국이 품고 있던 좋은 기운이 이때 제 쓰임을 얻습니다.' : '원국 속에 잠겨 있던 부담이 이때 겉으로 드러나기 쉽습니다.');
     else if (!RI.root) t1 += ' 천간 ' + p.gz[0] + pp(GK[p.g], '은', '는') + ' 원국과 이 운의 지지 어디에도 뿌리가 없어(虛浮) 힘이 약하게 드러납니다.';
     if (RI.rz.length) t1 += ' 지지 ' + p.gz[1] + pp(zk, '은', '는') + ' 원국 ' + RI.rz.join('·') + '의 뿌리가 되어 ' + (RI.adj > 0.02 ? '그 글자가 힘을 얻으니 반가운 일입니다.' : RI.adj < -0.02 ? '그 글자가 힘을 얻으니 그 기운이 커지지 않게 살피세요.' : '그 글자에 힘을 보탭니다.');
+    var gS1 = gkS(a, p), gZ1 = gkZ(a, p), gkv = (gS1 + gZ1) / 2, jv = (vS0(a, p) + vZ0(a, p)) / 2;
+    t1 += ' 격국(' + a.gyeok + ')으로 보면 ' + (gkv > 0.15 ? '격을 이루는 글자를 돕는 운이라 반갑고' : gkv < -0.15 ? '격을 깨는 글자가 오는 운이라 조심스럽고' : '격에 크게 닿지 않는 운이고') + ', 조후로 보면 ' + (jv > 0.15 ? '계절의 균형을 맞춰 주는 운입니다.' : jv < -0.15 ? '계절의 치우침을 키우는 운입니다.' : '계절의 균형에 큰 영향이 없는 운입니다.') + ' 둘을 함께 놓고 판단합니다(格局爲主, 氣候互參).';
     var s1 = stg(dg, p.z), s2 = stg(a.yStem, p.z);
     t1 += ' 일간 ' + GAN[dg] + pp(GK[dg], '은', '는') + ' 이 지지에서 ' + s1 + '(' + STAGE_TXT[s1] + ')에, 용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '은', '는') + ' ' + s2 + '에 놓입니다.';
     story.push({ h: '십성으로 본 ' + (kind === '대운' ? '10년' : YR ? '한 해' : '한 달'), t: t1 });
@@ -1513,6 +1523,7 @@
       ['천간', p.gz[0] + ' · ' + p.tg + '(' + G_EASY[gS] + ')', vs > 0.15 ? 'g' : vs < -0.15 ? 'b' : 'n'],
       ['지지', p.gz[1] + ' · ' + p.tz + '(' + G_EASY[gZ] + ')', vz > 0.15 ? 'g' : vz < -0.15 ? 'b' : 'n'],
       ['지장간', hideTxt(a, p.z), 'n'],
+      ['격국·조후', '격국 ' + (gkv > 0.15 ? '반김' : gkv < -0.15 ? '꺼림' : '무관') + ' · 조후 ' + (jv > 0.15 ? '반김' : jv < -0.15 ? '꺼림' : '무관'), gkv + jv > 0.3 ? 'g' : gkv + jv < -0.3 ? 'b' : 'n'],
       ['투출·뿌리', (RI.tc.length ? p.gz[0] + ' 투청(' + RI.tc.join('·') + ')' : RI.root ? p.gz[0] + ' 뿌리 있음' : p.gz[0] + ' 뿌리 없음') + (RI.rz.length ? ' / ' + p.gz[1] + '→' + RI.rz.join('·') + ' 뿌리' : ''), 'n'],
       ['12운성', '일간 ' + s1 + ' · 용신 ' + s2, STG_W[s1] >= 0.4 ? 'g' : STG_W[s1] <= -0.2 ? 'b' : 'n'],
       ['원국과 합충', rlS.length ? rlS.join(' / ') : '크게 얽히지 않음', 'n'],
