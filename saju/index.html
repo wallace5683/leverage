@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-11a">
+<meta name="app-version" content="2026-12-11b">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -326,7 +326,7 @@ function renderUn(){
 const glanceT=fs=>`<table class="fgl"><tr>${fs.map(f=>`<th>${esc(f.h.replace(/운$|·컨디션$/,''))}</th>`).join('')}</tr><tr>${fs.map(f=>`<td><span class="tag ${f.g[1]}">${f.g[0]}</span></td>`).join('')}</tr></table>`;
 // 흉한 분야를 원인 기운별로 묶어 한 상자에: 분야마다 할 일 한 가지 + 공통 할 일 + 오행 보태기
 const fixesH=fs=>{const G={};fs.filter(f=>f.fix).forEach(f=>{(G[f.fix.lead]=G[f.fix.lead]||[]).push(f)});
- return Object.values(G).map(L=>`<div class="fix"><b>풀어 주는 법 · ${L.length===fs.length?'다섯 분야 모두':L.map(f=>esc(f.h.replace(/운$|·컨디션$/,''))).join('·')}</b><p>${esc(L[0].fix.lead)}</p><table class="fxt">${L.map(f=>`<tr><th>${esc(f.h.replace(/운$|·컨디션$/,''))}</th><td>${esc(f.fix.acts[0])}</td></tr>`).join('')}<tr><th>공통</th><td>${L[0].fix.acts.slice(1).map(esc).join(', ')}</td></tr></table><p class="aid">${esc(L[0].fix.aid)}</p></div>`).join('')};
+ return Object.values(G).map(L=>`<div class="fix"><b>설기법 · ${L.length===fs.length?'다섯 분야 모두':L.map(f=>esc(f.h.replace(/운$|·컨디션$/,''))).join('·')}</b><p>${esc(L[0].fix.lead)}</p><table class="fxt">${L.map(f=>`<tr><th>${esc(f.h.replace(/운$|·컨디션$/,''))}</th><td>${esc(f.fix.acts[0])}</td></tr>`).join('')}<tr><th>공통</th><td>${L[0].fix.acts.slice(1).map(esc).join(', ')}</td></tr></table><p class="aid">${esc(L[0].fix.aid)}</p></div>`).join('')};
 const fieldsH=(t,fs)=>`<div class="flds"><h4>${t}</h4>${glanceT(fs)}<div class="frs">${fs.map(f=>`<div class="fr ${f.g[1]}"><div class="fh">${esc(f.h)} <span class="tag ${f.g[1]}">${f.g[0]}</span></div><div class="fb">${chunk(f.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`).join('')}</div>${fixesH(fs)}</div>`;
 const ptabH=rows=>`<table class="ptab">${rows.map(r=>`<tr><th>${r[0]}</th><td><i class="dot ${r[2]}"></i>${esc(r[1])}</td></tr>`).join('')}</table>`;
 const periodBody=(pr,storyTitle)=>`<p class="head">${esc(pr.head)}</p><h4>한눈에</h4>${ptabH(pr.table)}${fieldsH('분야별',pr.fields)}<div class="dp10"><h4>${storyTitle}</h4>${storyH(pr.story)}</div>`;
