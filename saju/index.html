@@ -110,11 +110,20 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .unw .pillars.un .ch{background:light-dark(#f3efe6,#26262b)}
 .rgt{min-width:0}.unw{margin-top:12px}
 .dae div[data-i]{cursor:pointer}.dae div.sel{border-color:var(--ink,currentColor);border-style:dashed}.dae div.now.sel{border-style:solid}
-.daep{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.daep .dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.daep h4{margin:0;font-size:16px;word-break:keep-all}.dp10 h4{margin:18px 0 0;font-size:18px}.dp10 .story{margin-top:8px}.daep .head{margin:8px 0 0;word-break:keep-all}
+.dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.dph h3{margin:0}.dp10 h4,.flds h4,.pp>h4{margin:18px 0 8px;font-size:18px}.dp10 .story{margin-top:8px}
 .yr.dy .yb{border:0;font:inherit;color:inherit;cursor:pointer}.yr.dy .yb.on{box-shadow:inset 0 0 0 2px var(--seal)}
 .story.pr h4 small{font-size:14px;font-weight:400;color:var(--mute)}.story.pr .head{font-weight:600}
 .pill.tp{font:inherit;font-size:14px;color:inherit;background:transparent;cursor:help;min-height:0;padding:1px 10px}.pill.tp:hover,.pill.tp[aria-expanded="true"]{border-color:var(--seal)}
 .tip{position:absolute;z-index:50;background:var(--card,Canvas);color:inherit;border:1px solid var(--seal);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.65;word-break:keep-all;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pp h3,#dayp>h3{font-size:20px}.pp .head{font-weight:600;word-break:keep-all;margin:6px 0 12px}
+.fgl{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:4px 0 10px}.fgl th{font-size:13px;font-weight:500;color:var(--mute);word-break:keep-all}.fgl td{text-align:center}
+.frs{display:grid;gap:8px}.fr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.fr.b{border-color:light-dark(#e8b4aa,#6b3128)}.fr.g{border-color:light-dark(#a9d3bb,#2f5e45)}
+.fh{font-weight:600;word-break:keep-all}.fb p{margin:0 0 6px;line-height:1.7;word-break:keep-all}
+.fgl{max-width:640px}.fxt{border-collapse:collapse;margin:6px 0;width:100%}.fxt th{width:84px;text-align:left;font-weight:600;padding:4px 6px;vertical-align:top;word-break:keep-all}.fxt td{padding:4px 6px;word-break:keep-all;line-height:1.6}.fxt tr+tr{border-top:1px dashed light-dark(#e8c9c2,#5a3029)}#dayp .flds h4,.flds h4{margin:22px 0 8px;font-size:20px}.fix{margin-top:10px;background:light-dark(#fbefec,#2e1c19);border-radius:8px;padding:8px 10px}.fix b{color:var(--seal)}.fix p{margin:4px 0}.fix ol{margin:4px 0 4px 18px;padding:0}.fix li{margin:2px 0;word-break:keep-all}.fix .aid{font-size:14px;color:var(--mute)}
+.ptab{width:100%;border-collapse:collapse;margin:0 0 12px}.ptab th{width:110px;text-align:left;font-weight:500;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:keep-all}.ptab td{padding:6px 8px;border-bottom:1px solid var(--line);word-break:keep-all;line-height:1.6}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:light-dark(#d8d5ce,#4a4a50)}.dot.g{background:var(--wood)}.dot.b{background:var(--fire)}
+.fold>summary{font-size:20px;font-weight:700;cursor:pointer;padding:2px 0}.fold[open]>summary{margin-bottom:10px}
+@media (max-width:700px){.fr{grid-template-columns:minmax(0,1fr);gap:4px}.ptab th{width:84px}.fgl th{font-size:12px}}
 .rxl{font-size:13px;line-height:1.5;color:var(--mute);margin:10px 0 0;word-break:keep-all;min-height:3em}@media (max-width:700px){.rxl{min-height:6em}}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
@@ -234,8 +243,11 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
   </section>
  </div>
  <section class="panel" id="dayp"></section>
- <section class="panel natal" id="natal" hidden></section>
- <section class="panel gh" id="gh" hidden></section>
+ <section class="panel pp" id="wolp" hidden></section>
+ <section class="panel pp" id="sep" hidden></section>
+ <section class="panel pp" id="daep" hidden></section>
+ <section class="panel natal" id="natalS" hidden><details class="fold" id="natalF"><summary>원국 분석</summary><div id="natal"></div></details></section>
+ <section class="panel gh" id="ghS" hidden><details class="fold" id="ghF"><summary>궁합</summary><div id="gh"></div></details></section>
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준</p>
 </div>
 <script src="lunar.js"></script>
@@ -290,7 +302,7 @@ function compute(p){
  <p class="kp"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</button>${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p></div>
  <div class="rgt"><div class="daew"><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map((d,i)=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
-  return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p><div id="daep" class="daep"></div>`;
+  return `<div class="${on?'now':''}" data-i="${i}" role="button" tabindex="0" aria-label="${d.y}년부터 ${d.p.gz} 대운 보기"><small>${d.y}년~</small><span class="hz"><span class="rc ${d.p.ge}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="g" data-v="${d.p.g}">${d.p.gz[0]}</span><span class="rc ${d.p.ze}" data-s="d" data-p="${d.y}년 대운 ${d.p.gz}의" data-t="z" data-v="${d.p.z}">${d.p.gz[1]}</span></span><small>${d.p.tg}<br>${d.p.tz}</small></div>`}).join('')}</div></div><div class="unw"><div class="pillars un" id="unp"></div><p class="note" id="unh"></p></div></div></div><p class="rxl" id="rxl" aria-live="polite">${RXH}</p>`;
  renderUn();
  const n=document.querySelector('#dae .now'); if(n) n.parentNode.scrollLeft=n.offsetLeft-n.parentNode.offsetLeft-80;
 }
@@ -307,16 +319,31 @@ function renderUn(){
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}`;
  const di=daeIdx(y,m,d);
  document.querySelectorAll('#dae > div').forEach((e,i)=>e.classList.toggle('sel',i===di));
- const box=$('daep');
- if(di<0){box.innerHTML=`<p class="note">${y}년 ${m}월 ${d}일은 대운이 시작되기 전이라 월주가 바탕이 됩니다.</p>`;return}
+ renderPeriods(o,di);
+}
+// 도표 도우미: 분야별 한눈에 표, 풀어 주는 법(설기), 운 한 기둥 요약표
+const glanceT=fs=>`<table class="fgl"><tr>${fs.map(f=>`<th>${esc(f.h.replace(/운$|·컨디션$/,''))}</th>`).join('')}</tr><tr>${fs.map(f=>`<td><span class="tag ${f.g[1]}">${f.g[0]}</span></td>`).join('')}</tr></table>`;
+// 흉한 분야를 원인 기운별로 묶어 한 상자에: 분야마다 할 일 한 가지 + 공통 할 일 + 오행 보태기
+const fixesH=fs=>{const G={};fs.filter(f=>f.fix).forEach(f=>{(G[f.fix.lead]=G[f.fix.lead]||[]).push(f)});
+ return Object.values(G).map(L=>`<div class="fix"><b>풀어 주는 법 · ${L.length===fs.length?'다섯 분야 모두':L.map(f=>esc(f.h.replace(/운$|·컨디션$/,''))).join('·')}</b><p>${esc(L[0].fix.lead)}</p><table class="fxt">${L.map(f=>`<tr><th>${esc(f.h.replace(/운$|·컨디션$/,''))}</th><td>${esc(f.fix.acts[0])}</td></tr>`).join('')}<tr><th>공통</th><td>${L[0].fix.acts.slice(1).map(esc).join(', ')}</td></tr></table><p class="aid">${esc(L[0].fix.aid)}</p></div>`).join('')};
+const fieldsH=(t,fs)=>`<div class="flds"><h4>${t}</h4>${glanceT(fs)}<div class="frs">${fs.map(f=>`<div class="fr ${f.g[1]}"><div class="fh">${esc(f.h)} <span class="tag ${f.g[1]}">${f.g[0]}</span></div><div class="fb">${chunk(f.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`).join('')}</div>${fixesH(fs)}</div>`;
+const ptabH=rows=>`<table class="ptab">${rows.map(r=>`<tr><th>${r[0]}</th><td><i class="dot ${r[2]}"></i>${esc(r[1])}</td></tr>`).join('')}</table>`;
+const periodBody=(pr,storyTitle)=>`<p class="head">${esc(pr.head)}</p><h4>한눈에</h4>${ptabH(pr.table)}${fieldsH('분야별',pr.fields)}<div class="dp10"><h4>${storyTitle}</h4>${storyH(pr.story)}</div>`;
+function renderPeriods(o,di){
+ const {y,m,d}=sel;
+ [['wolp','월운',o.wol,`월운 · ${y}년 ${m}월`,'이달의 풀이'],['sep','세운',o.se,`세운 · ${y}년`,'이 해의 풀이']].forEach(q=>{
+  const pr=q[2]&&RD.period(A,chart,q[1]==='세운'?'년운':'월운',q[2]),box=$(q[0]);
+  if(!pr){box.hidden=true;return}
+  box.hidden=false;box.innerHTML=`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>${periodBody(pr,q[4])}`});
+ const box=$('daep');box.hidden=false;
+ if(di<0){box.innerHTML=`<h3>대운</h3><p class="note">${y}년 ${m}월 ${d}일은 대운이 시작되기 전이라 월주가 바탕이 됩니다.</p>`;return}
  const dy=chart.daYun[di],ys=[];for(let k=0;k<10;k++){const Y=dy.y+k;ys.push({y:Y,p:C.day(Y,7,1,chart).se})}
  const r=RD.period(A,chart,'대운',dy.p,{years:ys}),age=dy.y-chart.solar.getYear();
  const t=new Date(),isNow=daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===di;
- box.innerHTML=`<div class="dph"><h4>${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 · 대운 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h4>${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<button type="button" id="dnow">오늘로 돌아가기</button>'}</div>
-  <p class="head">${esc(r.head)}</p>
+ box.innerHTML=`<div class="dph"><h3>대운 · ${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h3>${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<button type="button" id="dnow">오늘로 돌아가기</button>'}</div>
   <div class="yr dy">${r.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></button>`).join('')}</div>
   <p class="tll"><span><i class="sw g"></i>좋은 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>쉬어 갈 해</span><span>해를 누르면 그 해로 이동합니다</span></p>
-  <div class="dp10"><h4>대운 10년 풀이</h4>${storyH(r.story)}</div>`;
+  ${periodBody(r,'대운 10년 풀이')}`;
 }
 function goDate(y,m,d){const dm=new Date(y,m,0).getDate();sel={y,m,d:Math.min(d,dm)};cur={y,m};renderCal();renderSide()}
 function pickDae(i){const dy=chart.daYun[i],t=new Date();if(daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===i){goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
@@ -351,15 +378,14 @@ function fmt(x,lab){x=String(x).replace(ADV,'\n$1: ');const ps=x.split('\n').map
 const tagc=t=>/喜用|^길/.test(t)?'g':/쉬어가기|살펴가기|忌|仇/.test(t)?'b':'n';
 function renderDay(){
  const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
- let h=`<h3>${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)} ${o.ilgin.ko}${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
+ let h=`<h3>일운 · ${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)} ${o.ilgin.ko}${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
  if(!chart){$('dayp').innerHTML=h+'<p class="note">명식을 저장하면 이날의 대운·세운·월운·일운과 일운 해설이 나옵니다.</p>';return}
  const r=RD.day(A,chart,o);
  const ys=r.yStem;
  h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>총운</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
    <p class="sub2"><span class="nw">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span> · <span class="nw">오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span></p></div></div>
   ${storyH(r.story)}
-  <div class="story fl"><h4>분야별 오늘</h4>${r.fields.map(f=>`<section><h5>${esc(f.h)} <span class="tag ${f.g[1]}">${f.g[0]}</span></h5>${chunk(f.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>
-  ${[['년운',o.se,`${y}년`],['월운',o.wol,`${m}월`]].map(q=>{const pr=RD.period(A,chart,q[0],q[1]);return pr?`<div class="story fl pr"><h4>${q[2]}의 흐름 <small>${q[0]} ${hz(q[1])}</small> <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h4><p class="head">${esc(pr.head)}</p>${pr.story.map(x=>`<section><h5>${esc(x.h)}</h5>${chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`:''}).join('')}
+  ${fieldsH('분야별 오늘',r.fields)}
   <details class="more"><summary>자세한 근거 · 운별 십신과 희기</summary>
   <div class="scroll"><table class="un4"><thead><tr><th>구분</th><th>간지</th><th>십신</th><th><span class="lg">일간 12운성</span><span class="sh">일간</span></th><th><span class="lg">용신 ${ys} 12운성</span><span class="sh">용신${ys}</span></th><th>희기</th></tr></thead><tbody>
   ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
@@ -377,14 +403,14 @@ function renderDay(){
 }
 function renderNatal(){
  const box=$('natal');
- if(!chart){box.hidden=true;return}
- box.hidden=false;
+ if(!chart){$('natalS').hidden=true;return}
+ $('natalS').hidden=false;
  const EK=RD.E_KO, EN=['wood','fire','earth','metal','water'], max=Math.max(...A.es), G=RD.GROUP;
  const t=new Date(), n=RD.natal(A,chart,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart),(profiles.find(p=>p.id===active)||{}).rel);
  const li=x=>`<li>${fmt(x)}</li>`;
  const sec=(title,arr)=>`<section><h4>${title}</h4><ul>${arr.map(li).join('')}</ul></section>`;
  const nOpen=!!box.querySelector('details.more[open]');
- box.innerHTML=`<h3>원국 분석</h3>
+ box.innerHTML=`
   <div class="ov"><div>
    <p style="margin:0"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</button><button type="button" class="pill tp" data-g="hee">희신 ${A.heeE}(${G[A.hee]})</button>${A.gi>=0?`<button type="button" class="pill tp" data-g="gi">기신 ${A.giE}(${G[A.gi]})</button>`:''}${A.bing.map((g,i)=>`<button type="button" class="pill tp" data-g="bing">병(病) ${A.bingE[i]}(${G[g]})</button>`).join('')}${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p>
   </div><div>
@@ -408,11 +434,11 @@ let ghSel=null, ghPick=[], ghShow=false;
 const ghRow=()=>`<button type="button" class="pri" data-ga="show"${ghPick.length<2?' disabled':''}>궁합 보기${ghPick.length>=2?` (${ghPick.length}명)`:''}</button><button type="button" data-ga="reset"${ghPick.length?'':' hidden'}>선택 초기화</button>`;
 function renderGh(){
  const box=$('gh');
- if(profiles.length<2){box.hidden=true;return}
- box.hidden=false;
+ if(profiles.length<2){$('ghS').hidden=true;return}
+ $('ghS').hidden=false;
  ghPick=ghPick.filter(id=>profiles.some(p=>p.id===id));
  if(!ghShow||ghPick.length<2){ghShow=false;
-  box.innerHTML=`<h3>궁합</h3><p class="note" style="margin:0 0 10px">궁합을 볼 사람을 고르세요. 두 명이면 두 사람 궁합, 세 명 이상이면 모두의 궁합을 한 표로 봅니다.</p>
+  box.innerHTML=`<p class="note" style="margin:0 0 10px">궁합을 볼 사람을 고르세요. 두 명이면 두 사람 궁합, 세 명 이상이면 모두의 궁합을 한 표로 봅니다.</p>
   <div class="ghpick">${profiles.map(p=>`<label class="chk"><input type="checkbox" data-gp="${esc(p.id)}"${ghPick.includes(p.id)?' checked':''}> <span class="nw">${esc(p.name||'이름 없음')}</span></label>`).join('')}</div>
   <div class="row" id="ghrow">${ghRow()}</div>`;
   return}
@@ -433,7 +459,7 @@ function renderGh(){
  const gGl=grp?[`${L.length}명의 평균 궁합은 ${avg}점으로, ${avg>=62?'서로 잘 어울리는 모임':avg>=48?'무난하게 어울리는 모임':'서로 맞춰 가며 다져지는 모임'}입니다.`,`가장 잘 맞는 짝은 ${L[pb.i].n}·${L[pb.j].n}(${pb.s}점), 조율이 조금 더 필요한 짝은 ${L[pw.i].n}·${L[pw.j].n}(${pw.s}점)입니다.`,`모였을 때는 ${EKH[gb.hi]} 기운이 가장 많고 ${EKH[gb.lo]} 기운이 가장 적습니다.`]:[];
  const head=grp?[{h:'나와 잘 맞는 사람',t:`고른 사람 가운데 ${meN} 기준으로 가장 잘 맞는 사람은 ${L[bestO.i].n}(${bestO.s}점)입니다.`+(worstO.s<48?` 반대로 ${L[worstO.i].n}(${worstO.s}점)과는 조율이 필요한 사이이니, 표에서 눌러 '잘 지내는 법'을 참고하세요.`:` 상대적으로 조율이 조금 더 필요한 사람은 ${L[worstO.i].n}(${worstO.s}점)이지만, 크게 어긋나는 사이는 아닙니다.`)},{h:'모였을 때의 기운',t:gb.txt}]:[];
  const bar=`<div>${gb.pct.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/mx*100)}%"></div><span>${Math.round(v*100)}%</span></div>`).join('')}</div>`;
- box.innerHTML=`<div class="ghtop"><h3>궁합 <small class="note">${L.map(x=>esc(x.n)).join(' · ')}</small></h3><span class="sp"></span><button type="button" data-ga="back">다시 고르기</button><button type="button" data-ga="reset">초기화</button></div>
+ box.innerHTML=`<div class="ghtop"><h3><small class="note">${L.map(x=>esc(x.n)).join(' · ')}</small></h3><span class="sp"></span><button type="button" data-ga="back">다시 고르기</button><button type="button" data-ga="reset">초기화</button></div>
   ${grp?`${glH('한눈에 보기 · 모임 전체',gGl)}${storyH(head)}
   <div class="ghs"><div class="scroll"><table class="ght"><thead><tr><th></th>${L.map(x=>`<th>${esc(x.n)}</th>`).join('')}</tr></thead><tbody>
   ${L.map((x,i)=>`<tr><th class="r">${esc(x.n)}</th>${L.map((y,j)=>i===j?'<td>—</td>':`<td><button type="button" class="${M[key(i,j)].grade[1]}${(i===si&&j===sj)||(i===sj&&j===si)?' on':''}" data-gi="${i}" data-gj="${j}" aria-label="${esc(x.n)}와 ${esc(y.n)} 궁합 ${M[key(i,j)].score}점">${M[key(i,j)].score}</button></td>`).join('')}</tr>`).join('')}
@@ -465,7 +491,8 @@ $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-ac
  if(act==='del'){if(delArm!==id){delArm=id;renderProfiles();setTimeout(()=>{if(delArm===id){delArm=null;renderProfiles()}},4000);return}
   delArm=null;profiles=profiles.filter(p=>p.id!==id);store.set('saju.profiles',profiles);activate(active===id?(profiles[0]||{}).id||null:active)}});
 $('new').addEventListener('click',()=>{editing=null;$('f').reset();$('bd').value='';$('bt').disabled=false;$('ds').checked=true;$('lon').value='126.98';renderProfiles();$('fd').open=true;$('nm').focus()});
-$('mp').open=store.get('saju.mpOpen',true);$('mp').addEventListener('toggle',()=>store.set('saju.mpOpen',$('mp').open));
+$('mp').open=store.get('saju.mpOpen',true);
+['natalF','ghF'].forEach(id=>{$(id).open=store.get('saju.'+id,false);$(id).addEventListener('toggle',()=>store.set('saju.'+id,$(id).open))});$('mp').addEventListener('toggle',()=>store.set('saju.mpOpen',$('mp').open));
 
 // 글자를 누르면 원국·대운에서 합·충·형·파·해 하는 글자를 움직임으로 보여 줍니다
 const GANS='甲乙丙丁戊己庚辛壬癸', ZHIS='子丑寅卯辰巳午未申酉戌亥';
@@ -509,9 +536,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.tp');if(b){e.st
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
 addEventListener('resize',tipHide);
 $('out').addEventListener('click',e=>{const dc=e.target.closest('#dae > div');if(dc){e.stopPropagation();rxClear();pickDae(+dc.dataset.i);return}
- const yb=e.target.closest('#daep .yb');if(yb){goDate(+yb.dataset.y,sel.m,sel.d);return}
- if(e.target.closest('#dnow')){const t=new Date();goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
  const r=e.target.closest('.rc');if(r){e.stopPropagation();rxPick(r)}});
+$('daep').addEventListener('click',e=>{const yb=e.target.closest('.yb');if(yb){goDate(+yb.dataset.y,sel.m,sel.d);return}
+ if(e.target.closest('#dnow')){const t=new Date();goDate(t.getFullYear(),t.getMonth()+1,t.getDate())}});
 $('out').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const dc=e.target.closest('#dae > div');if(dc){e.preventDefault();pickDae(+dc.dataset.i);return}
  const r=e.target.closest('.rc');if(r){e.preventDefault();rxPick(r)}});
 document.addEventListener('click',e=>{if(!e.target.closest('#out .rc'))rxClear()});
