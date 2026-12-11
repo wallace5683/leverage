@@ -591,8 +591,9 @@
   function score(a, o) {
     return 0.35 * pval(a, o.dae) + 0.3 * pval(a, o.se) + 0.2 * pval(a, o.wol) + 0.15 * pval(a, o.il);
   }
-  // 달력 칸 표시용: 그날 일진의 길흉(큰 운은 배경으로 30%만)
-  function dayMark(a, o) { return 0.7 * pval(a, o.il) + 0.3 * score(a, o); }
+  // 오늘의 등급(달력 칸 색과 일운 풀이의 등급이 같은 값): 일진 70% + 바탕 운(대운·세운·월운 35:30:20) 30%
+  function bgScore(a, o) { return (0.35 * pval(a, o.dae) + 0.3 * pval(a, o.se) + 0.2 * pval(a, o.wol)) / 0.85; }
+  function dayMark(a, o) { return 0.7 * pval(a, o.il) + 0.3 * bgScore(a, o); }
 
   var TGH = { 비견: '比肩', 겁재: '劫財', 식신: '食神', 상관: '傷官', 편재: '偏財', 정재: '正財', 편관: '偏官', 정관: '正官', 편인: '偏印', 정인: '正印' };
   var DO = {
@@ -710,7 +711,7 @@
     return { h: '운의 바탕', lead: '대운은 10년의 무대, 세운은 올해의 주제, 월운은 이번 달의 분위기입니다. 오늘 일진은 이 세 겹 위에 놓여 읽힙니다.', tbl: tbl, stages: st, t: '' };
   }
   function day(a, c, o) {
-    var s = score(a, o);
+    var s = dayMark(a, o);
     var bgS0 = (0.35 * pval(a, o.dae) + 0.3 * pval(a, o.se) + 0.2 * pval(a, o.wol)) / 0.85, dyS0 = pval(a, o.il);
     var head = (bgS0 >= 0.12 ? '바탕 운이 받쳐 주는 시기' : bgS0 <= -0.12 ? '바탕 운이 쉬어 가는 시기' : '바탕 운이 평이한 시기') + '에, ' + (dyS0 >= 0.3 ? '일진이 용신을 도와 기세를 끌어올리는 날' : dyS0 >= 0.1 ? '일진이 무난히 힘을 보태는 날' : dyS0 > -0.1 ? '일진이 치우치지 않는 날' : dyS0 > -0.3 ? '일진이 기신 쪽으로 기우는 날' : '일진이 기신·병을 거드는 날') + '입니다.';
     var rows = [['대운', o.dae], ['세운', o.se], ['월운', o.wol], ['일운', o.il]].map(function (r) {
@@ -851,10 +852,10 @@
     var W = vS0 <= vZ0 ? gS : gZ;
     var cause = [comp ? 0 : fj != null ? 2 : fs != null ? 1 : W, fg != null ? 3 : sang ? 1 : W, fb != null ? 0 : W, fl != null ? spG : W, heavy ? grp(c.dayGan, overE[0]) : W];
     fld.forEach(function (f, i) { if (f.g[1] === 'b') f.fix = fixFor(a, c, cause[i], f.h); });
-    var bgS = (0.35 * pval(a, o.dae) + 0.3 * pval(a, o.se) + 0.2 * pval(a, o.wol)) / 0.85, dyS = pval(a, il);
+    var bgS = bgScore(a, o), dyS = pval(a, il);
     // 분야별 문장은 '오늘은'으로 반복해 시작하지 않게 다듬습니다
     fld.forEach(function (f) { f.t = f.t.replace(/^오늘은 /, '').replace(/^오늘 내 일간은/, '내 일간은').replace(/오늘 지지/g, '일진의 지지').replace(/([를을와과]) 오늘 /g, '$1 일진 ').replace(/오늘로 잡아/g, '이날로 잡아').replace(/있으면 오늘 말해/g, '있으면 이날 말해').replace(/\s{2,}/g, ' ').trim(); });
-    return { story: sty, fields: fld, score: s, grade: grade(s), bg: grade(bgS), dy: grade(dyS), mark: dayMark(a, o), head: head, rows: rows, good: good, bad: bad, stage: stage, rel: rel, nj: naejeong(a, c, il, o), yStem: GAN[a.yStem],
+    return { story: sty, fields: fld, score: s, grade: grade(s), bg: grade(bgS), dy: grade(dyS), mark: s, head: head, rows: rows, good: good, bad: bad, stage: stage, rel: rel, nj: naejeong(a, c, il, o), yStem: GAN[a.yStem],
       ysTxt: '용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '이', '가') + ' 오늘 지지에서 ' + stg(a.yStem, il.z) + (STG_W[stg(a.yStem, il.z)] >= 0.4 ? '에 앉아 힘이 살아 있습니다(得地).' : STG_W[stg(a.yStem, il.z)] <= -0.2 ? '에 놓여 힘이 약해집니다(無力). 용신을 쓰는 일은 무리하지 마세요.' : '에 놓여 힘이 보통입니다.') };
   }
 
