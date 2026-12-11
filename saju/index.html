@@ -233,7 +233,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
   <section>
    <div class="nav">
     <h2 id="ttl"></h2>
-    <button id="prev" aria-label="이전 달">◀</button><button id="next" aria-label="다음 달">▶</button><button id="tod">오늘</button>
+    <button id="prev" aria-label="이전 달">◀</button><button id="next" aria-label="다음 달">▶</button><button id="tod">오늘</button><button id="rfr" aria-label="새로고침" title="새로고침">↻</button>
     <span class="sp"></span>
     <select id="view" aria-label="칸 표시"><option value="full">칸에 네 운 모두</option><option value="compact">칸에 일운만</option></select>
    </div>
@@ -264,7 +264,7 @@ const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RELN={self:'본인',spouse:'배우자·연인',child:'자녀',parent:'부모',sib:'형제자매',kin:'친척',friend:'친구',work:'동료',etc:'기타'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const now=new Date();
+let now=new Date();
 const RD=window.SajuReading;
 let profiles=store.get('saju.profiles',[]), active=store.get('saju.active',null), chart=null, A=null, editing=null, delArm=null;
 let cur={y:now.getFullYear(),m:now.getMonth()+1}, sel={y:cur.y,m:cur.m,d:now.getDate()};
@@ -545,6 +545,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('#out .rc'))rxClear()
 $('tu').addEventListener('change',()=>{$('bt').disabled=$('tu').checked});
 const move=k=>{cur.m+=k;if(cur.m<1){cur.m=12;cur.y--}if(cur.m>12){cur.m=1;cur.y++}renderCal()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+// 날짜가 바뀌면(앱으로 돌아오거나 자정이 지나면) 오늘 기준으로 다시 그립니다
+function syncToday(){const t=new Date();if(t.toDateString()===now.toDateString())return;
+ const wasToday=sel.y===now.getFullYear()&&sel.m===now.getMonth()+1&&sel.d===now.getDate();now=t;
+ if(wasToday){cur={y:t.getFullYear(),m:t.getMonth()+1};sel={...cur,d:t.getDate()}}
+ const p=profiles.find(x=>x.id===active);if(p)compute(p);all()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncToday()});
+addEventListener('focus',syncToday);addEventListener('pageshow',syncToday);setInterval(syncToday,60000);
+$('rfr').onclick=()=>location.reload();
 $('tod').onclick=()=>{cur={y:now.getFullYear(),m:now.getMonth()+1};sel={...cur,d:now.getDate()};all()};
 $('view').addEventListener('change',e=>{$('cal').classList.toggle('compact',e.target.value==='compact');store.set('saju.view',e.target.value)});
 $('view').value=store.get('saju.view','full');$('cal').classList.toggle('compact',$('view').value==='compact');
