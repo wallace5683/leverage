@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-11b">
+<meta name="app-version" content="2026-12-11c">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,7 +184,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
  .c.jqd .dn::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--seal);margin-left:2px;vertical-align:top}
  .wd{font-size:13px}
  #view{display:none}
- .nav h2{font-size:20px}
+ .nav h2{font-size:20px;flex-basis:100%}
  table.un4{font-size:13px}.verdict{flex-direction:column;align-items:stretch;gap:10px}.gbig{display:flex;justify-content:center;align-items:baseline;gap:10px;padding:8px}.gbig small{display:inline}table.un4 .hz{font-size:16px}table.un4 td,table.un4 th{padding:6px 3px}.lg{display:none}.sh{display:inline}
 }
 @media(prefers-reduced-motion:no-preference){.c{transition:background .15s}}
@@ -234,7 +234,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
   <section>
    <div class="nav">
     <h2 id="ttl"></h2>
-    <button id="prev" aria-label="이전 달">◀</button><button id="next" aria-label="다음 달">▶</button><button id="tod">오늘</button><button id="rfr" aria-label="새로고침" title="새로고침">↻</button>
+    <button id="prev" aria-label="이전 달">◀</button><button id="next" aria-label="다음 달">▶</button><button id="tod">오늘</button><button id="rfr" title="새로고침"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>새로고침</button>
     <span class="sp"></span>
     <select id="view" aria-label="칸 표시"><option value="full">칸에 네 운 모두</option><option value="compact">칸에 일운만</option></select>
    </div>
@@ -249,7 +249,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
  <section class="panel pp" id="daep" hidden></section>
  <section class="panel natal" id="natalS" hidden><details class="fold" id="natalF"><summary>원국 분석</summary><div id="natal"></div></details></section>
  <section class="panel gh" id="ghS" hidden><details class="fold" id="ghF"><summary>궁합</summary><div id="gh"></div></details></section>
- <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준</p>
+ <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
 <script src="lunar.js"></script>
 <script src="core.js"></script>
@@ -555,7 +555,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncToday(
 addEventListener('focus',syncToday);addEventListener('pageshow',syncToday);setInterval(syncToday,60000);
 $('rfr').onclick=()=>{location.replace(location.pathname+'?r='+Date.now())};
 // 새 버전이 배포되면(앱으로 돌아올 때 확인) 저절로 새로 불러옵니다. 캐시된 옛 화면에 머무르지 않게 합니다.
-const APPV=(document.querySelector('meta[name=app-version]')||{}).content;let verAt=0;
+const APPV=(document.querySelector('meta[name=app-version]')||{}).content;let verAt=0;$('ver').textContent=APPV||'';
 function checkVer(){if(Date.now()-verAt<60000||location.protocol==='file:')return;verAt=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&APPV&&m[1]!==APPV)location.replace(location.pathname+'?r='+Date.now())}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});addEventListener('pageshow',checkVer);checkVer();
