@@ -563,7 +563,27 @@
   function gkS(a, p) { return gkT(a, p.tg) * rootInfo(a, p).f; }
   function gkZ(a, p) { var h = HIDE[p.z].split(''), z = 0; h.forEach(function (ch, i) { z += HR[h.length][i] * gkT(a, tenGod(a.dg, GAN.indexOf(ch))); }); return z; }
   function vS(a, p) { return (1 - GK_W) * vS0(a, p) + GK_W * gkS(a, p); }
-  function vZ(a, p) { return (1 - GK_W) * vZ0(a, p) + GK_W * gkZ(a, p); }
+  // 공망(空亡): 삼명통회 「論空亡」 「夫空亡不言太歲，見生日旬中空亡極」 → 운은 일주 순중(旬中) 공망으로 봅니다.
+  // 「若無沖無合無刑，謂真空亡」 → 원국 지지와 충·육합·형이 있으면 해공(解空), 원국에 같은 글자가 있으면 전실(填實, 통설).
+  // 진공망(眞空亡)인 운의 지지는 좋든 나쁘든 그 작용을 절반으로 봅니다. 0.5는 원전에 숫자가 없어 정한 값입니다.
+  var KONG_W = 0.5;
+  function kongU(a, p) {
+    var out = { in: false, st: '', why: [] }; if (!p || !a.np || p.z == null) return out;
+    var d = a.np.filter(function (q) { return q.k === '일'; })[0]; if (!d) return out;
+    var s0 = (d.z - d.g + 12) % 12, kz = [(s0 + 10) % 12, (s0 + 11) % 12];
+    if (kz.indexOf(p.z) < 0) return out;
+    out.in = true; out.kz = kz;
+    a.np.forEach(function (q) {
+      if (q.z === p.z) out.why.push(PKN[q.k] + ' ' + ZHI[q.z] + ' 전실');
+      else if (Math.abs(q.z - p.z) === 6) out.why.push(PKN[q.k] + ' ' + ZHI[q.z] + ' 충');
+      else if ((q.z + p.z) % 12 === 1) out.why.push(PKN[q.k] + ' ' + ZHI[q.z] + ' 합');
+      else if (XING.some(function (x) { return (x[0] === p.z && x[1] === q.z) || (x[0] === q.z && x[1] === p.z); }) && q.z !== p.z) out.why.push(PKN[q.k] + ' ' + ZHI[q.z] + ' 형');
+    });
+    out.st = out.why.some(function (w) { return / 전실$/.test(w); }) ? '전실' : out.why.length ? '해공' : '진공';
+    return out;
+  }
+  function kongF(a, p) { return kongU(a, p).st === '진공' ? KONG_W : 1; }
+  function vZ(a, p) { return ((1 - GK_W) * vZ0(a, p) + GK_W * gkZ(a, p)) * kongF(a, p); }
   function pval(a, p) { return p ? (vS(a, p) + vZ(a, p)) / 2 : 0; }
 
   // 하루 점수(달력 칸 표시용)
@@ -975,7 +995,9 @@
   function shinsalUn(a, c, p) {
     if (!p || p.z == null) return { n: [], t: [] };
     var dg = c.dayGan, K = kongNatal(a, c), n = [], t = [], zk = ZKO[p.z];
-    if (K.dk.indexOf(p.z) >= 0) { n.push('공망'); t.push('지지 ' + ZHI[p.z] + pp(zk, '은', '는') + ' 일주 공망(' + K.dk.map(function (z) { return ZHI[z]; }).join('') + ')에 들어 기대만큼 차지 않기 쉬우니, 큰 결정보다 준비와 점검에 쓰면 좋습니다.'); }
+    var KU = kongU(a, p);
+    if (KU.st === '진공') { n.push('공망'); t.push('지지 ' + ZHI[p.z] + pp(zk, '은', '는') + ' 일주 공망(' + K.dk.map(function (z) { return ZHI[z]; }).join('') + ')에 들고 원국에 이를 풀어 줄 충·합·형도 없어(眞空亡), 이 지지의 작용은 좋든 나쁘든 절반으로 봅니다. 큰 결정보다 준비와 점검에 쓰면 좋습니다.'); }
+    else if (KU.st === '해공') { n.push('해공'); t.push('지지 ' + ZHI[p.z] + pp(zk, '은', '는') + ' 일주 공망(' + K.dk.map(function (z) { return ZHI[z]; }).join('') + ')에 들지만 원국 ' + KU.why.join('·') + pp(KU.why[KU.why.length - 1], '으로', '로') + ' ' + (KU.st === '전실' ? '채워져(填實)' : '풀려(解空)') + ' 제 힘을 그대로 씁니다.'); }
     K.hits.forEach(function (h) {
       if (h.z === p.z) { n.push('전실'); t.push('원국 ' + PNM[h.pos] + ' ' + ZHI[h.z] + '의 공망을 같은 글자가 와서 채웁니다(填實). 비어 있던 ' + KONG_DOM[h.pos] + '의 일이 실제로 움직입니다' + (h.v > 0.1 ? '. 반가운 글자라 기다리던 일이 이루어지기 쉽습니다.' : h.v < -0.1 ? '. 꺼리는 글자라 잠잠하던 부담이 드러날 수 있으니 살피세요.' : '.')); }
       else if (Math.abs(h.z - p.z) === 6 || (h.z + p.z) % 12 === 1) { n.push('해공'); t.push('원국 ' + PNM[h.pos] + ' ' + ZHI[h.z] + '의 공망을 ' + (Math.abs(h.z - p.z) === 6 ? '충으로 깨워' : '합으로 묶어') + ' 풉니다(解空). ' + KONG_DOM[h.pos] + '의 일이 살아납니다' + (h.v > 0.1 ? '.' : h.v < -0.1 ? '. 꺼리는 글자가 깨어나니 그 자리를 살피세요.' : '.')); }
@@ -990,7 +1012,7 @@
     if (YANGIN[dg] === p.z) { n.push('양인'); t.push('양인(' + ZHI[p.z] + ')이 들어와 기세가 강해지니, 결단은 빠르게 하되 말과 몸가짐을 한 번 더 살피세요.'); }
     if (GOEGANG.indexOf(p.gz) >= 0) { n.push('괴강'); t.push(p.gz + pp(ZKO[p.z], '은', '는') + ' 괴강이라 기세가 강해집니다. 힘이 넉넉하면 크게 펼치고, 재물·자리 욕심은 한 번 더 살피세요.'); }
     if (BAEKHO.indexOf(p.gz) >= 0) { n.push('백호'); t.push(p.gz + pp(ZKO[p.z], '은', '는') + ' 백호(통설)라 몸을 쓰는 일과 운전·시술에서 안전을 한 번 더 챙기세요.'); }
-    return { n: n, t: t };
+    return { n: n.filter(function (x, i) { return n.indexOf(x) === i; }), t: t };
   }
   /* ---------- 적천수(滴天髓)로 본 짜임: 풀이에만 쓰고 점수에는 넣지 않습니다 ---------- */
   var EHJ = '木火土金水';
