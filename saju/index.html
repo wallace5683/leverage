@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-11l">
+<meta name="app-version" content="2026-12-11m">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -450,7 +450,10 @@ function renderGh(){
  const L=[];
  profiles.filter(p=>ghPick.includes(p.id)).forEach(p=>{try{const c=C.chart(p);L.push({id:p.id,n:p.name||'이름 없음',c,a:RD.analyze(c,p.yong),rel:p.rel||''})}catch(e){}});
  if(L.length<2){ghShow=false;renderGh();return}
- const M={}, key=(i,j)=>i<j?i+'|'+j:j+'|'+i, relOf=(i,j)=>L[i].rel==='self'&&L[j].rel&&L[j].rel!=='self'?{kind:L[j].rel,self:0}:L[j].rel==='self'&&L[i].rel&&L[i].rel!=='self'?{kind:L[i].rel,self:1}:null;
+ const M={}, key=(i,j)=>i<j?i+'|'+j:j+'|'+i, relOf=(i,j)=>{const a=L[i].rel,b=L[j].rel;if(a==='self'&&b&&b!=='self')return{kind:b,self:0};if(b==='self'&&a&&a!=='self')return{kind:a,self:1};
+  // 본인 기준 관계에서 두 사람 사이의 관계를 이끌어 냅니다(배우자와 자녀 → 부모와 자녀, 자녀끼리 → 형제 등)
+  const D={'spouse|child':{kind:'child',self:0},'child|spouse':{kind:'child',self:1},'child|child':{kind:'sib',self:0},'parent|parent':{kind:'spouse',self:0},'sib|sib':{kind:'sib',self:0},'parent|sib':{kind:'child',self:0},'sib|parent':{kind:'child',self:1}};
+  return L.some(x=>x.rel==='self')?D[a+'|'+b]||null:null};
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)M[key(i,j)]=RD.gunghap(L[i].a,L[i].c,L[j].a,L[j].c,L[i].n,L[j].n,relOf(i,j));
  const me=L.findIndex(x=>x.rel==='self')>=0?L.findIndex(x=>x.rel==='self'):Math.max(0,L.findIndex(x=>x.id===active)), grp=L.length>2;
  if(!ghSel||!L[ghSel[0]]||!L[ghSel[1]]||ghSel[0]===ghSel[1])ghSel=null;

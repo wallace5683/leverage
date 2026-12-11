@@ -1566,6 +1566,48 @@
     return { v: v, yE: yE, yPct: b.es[yE] / T, bad: a.badset.map(function (g) { return (dE + g) % 5; }) };
   }
   function daeAt(c, Y) { var d = null; (c.daYun || []).forEach(function (x) { if (x.y <= Y) d = x; }); return d; }
+  var YK_OK = { spouse: 1, child: 1, parent: 1, sib: 1, kin: 1, friend: 1, work: 1 };
+  var YK_PAL = { day: ['일주', '배우자 자리(일지)'], time: ['시주', '자녀 자리(시주)'], month: ['월주', '부모·형제 자리(월주)'], year: ['년주', '조상·집안 자리(년주)'] };
+  function ykNoun(kind, c, viewer) { // c의 사람을 viewer 쪽에서 부르는 말
+    var m = !!c.gender;
+    return kind === 'spouse' ? (m ? '남편' : '아내') : kind === 'child' ? (m ? '아들' : '딸') : kind === 'parent' ? (m ? '아버지' : '어머니') : kind === 'sib' ? (m ? '형제' : '자매') : kind === 'kin' ? '친척' : kind === 'friend' ? '친구' : '동료';
+  }
+  function yukchin(rel, a1, c1, a2, c2, n1, n2) {
+    var K = rel.kind, S = rel.self === 0 ? { a: a1, c: c1, n: n1 } : { a: a2, c: c2, n: n2 }, O = rel.self === 0 ? { a: a2, c: c2, n: n2 } : { a: a1, c: c1, n: n1 };
+    // 자리: S에게서 O를 보는 궁, O에게서 S를 보는 궁
+    var palS = { spouse: 'day', child: 'time', parent: 'month', sib: 'month', kin: 'year' }[K], palO = { spouse: 'day', child: 'month', parent: 'time', sib: 'month', kin: 'year' }[K];
+    // 별: S에게 O를 뜻하는 십성
+    var star = K === 'spouse' ? (S.c.gender ? ['정재', '편재'] : ['정관', '편관']) : K === 'child' ? (S.c.gender ? ['편관', '정관'] : ['식신', '상관']) : K === 'parent' ? (O.c.gender ? ['편재'] : ['정인']) : K === 'sib' || K === 'friend' ? ['비견', '겁재'] : K === 'work' ? ['비견', '겁재'] : [];
+    var starW = K === 'spouse' ? (S.c.gender ? '재성(財星)은 아내의 별' : '관성(官星)은 남편의 별') : K === 'child' ? (S.c.gender ? '관살(官殺)은 자녀의 별' : '식상(食傷)은 자녀의 별') : K === 'parent' ? (O.c.gender ? '편재(偏財)는 아버지의 별' : '정인(正印)은 어머니의 별') : K === 'sib' ? '비겁(比劫)은 형제의 별' : K === 'friend' ? '비겁(比劫)은 벗의 별' : K === 'work' ? '비겁(比劫)은 동료의 별' : '';
+    var sN = ykNoun(K === 'child' ? 'parent' : K === 'parent' ? 'child' : K, S.c), oN = ykNoun(K, O.c);
+    if (K === 'friend' || K === 'work' || K === 'kin') sN = oN;
+    var out = [], tSO = tenGod(S.c.dayGan, O.c.dayGan), gSO = groupOf(tSO);
+    // 1) 별: O의 일간이 S에게 그 관계의 별인지
+    if (star.length) {
+      var hit = star.indexOf(tSO) >= 0, same = !hit && star.some(function (t) { return groupOf(t) === gSO; });
+      out.push(S.n + '의 사주에서 ' + starW + '입니다. ' + O.n + '의 일간 ' + GAN[O.c.dayGan] + pp(GK[O.c.dayGan], '은', '는') + ' ' + S.n + '에게 ' + tSO + '(' + TGH[tSO] + ')' + pp(tSO, '이라', '라') + (hit ? ', ' + oN + '의 별 자리 그대로 만난 정위(正位)의 인연입니다.' : same ? ', 같은 무리의 별로 만난 인연입니다.' : ', ' + oN + '의 별과는 다른 결로 만난 인연입니다. 정해진 역할보다 ' + tSO + '의 모습이 더 크게 느껴지기 쉽습니다.'));
+      if (K === 'work' && gSO === 3) out.push('일간으로 보면 관성이라, 동료이면서도 윗사람처럼 기준을 잡아 주는 사람입니다.');
+      // 그 별이 S의 원국에 어떻게 있는지 (투출·비중·희기·격국)
+      var sg = groupOf(star[0]), pct = Math.round(S.a.gs[sg] / S.a.total * 100), r = S.a.role[sg];
+      var tou = [['년간', S.c.year], ['월간', S.c.month], ['시간', S.c.time]].filter(function (x) { return x[1] && star.indexOf(tenGod(S.c.dayGan, x[1].g)) >= 0; }).map(function (x) { return x[0] + ' ' + GAN[x[1].g]; });
+      var gk = star.some(function (t) { return S.a.gy.good.indexOf(t) >= 0; }) ? 1 : star.some(function (t) { return S.a.gy.bad.indexOf(t) >= 0; }) ? -1 : 0;
+      out.push(S.n + '의 원국에서 이 별은 ' + (tou.length ? tou.join('·') + '에 드러나 있고' : '천간에 드러나지 않았고') + ' 비중은 ' + pct + '%이며, ' + (r > 0 ? '이 사주가 반기는 기운이라 ' + oN + '의 덕을 보기 쉽습니다' : r < 0 ? '이 사주가 아껴 써야 하는 기운이라 ' + oN + pp(oN, '과', '와') + '의 일에 마음을 많이 쓰게 되기 쉽습니다' : '좋고 나쁨이 크지 않은 기운입니다') + (gk > 0 ? '. 격국(' + S.a.gyeok + ')으로' + (r >= 0 ? '도' : '는') + ' 반기는 글자라 그 인연이 삶의 짜임을 돕습니다.' : gk < 0 ? '. 격국(' + S.a.gyeok + ')으로' + (r > 0 ? '는' : '도') + ' 꺼리는 글자라 거리와 역할을 잘 정해 두는 것이 좋습니다.' : '.'));
+    }
+    // 2) 자리: S의 그 궁과 O의 일주, O의 그 궁과 S의 일주
+    var palTxt = function (X, pk, Y) {
+      var p = X.c[pk]; if (!p) return '';
+      var q = Y.c.day, z1 = p.z, z2 = q.z, zz = ZHI[z1] + ZHI[z2], hs = '자축인묘진사오미신유술해';
+      var zr = z1 === z2 ? ['같은 글자', 1] : (z1 + z2) % 12 === 1 ? ['육합', 1] : Math.abs(z1 - z2) === 6 ? ['충', -1] : (z1 % 4 === z2 % 4) ? ['반합(삼합의 둘)', 1] : ['', 0];
+      var gr = Math.abs(p.g - q.g) === 5 ? '천간합' : Math.abs(p.g - q.g) === 6 ? '천간충' : '';
+      var zv = zRole(X.a, z1);
+      return X.n + '의 ' + YK_PAL[pk][1] + ' ' + p.gz + pp(hs[z1], '과', '와') + ' ' + Y.n + '의 일주 ' + q.gz + pp(hs[z2], '은', '는') + ' ' + (zr[0] ? '지지가 ' + zz + ' ' + zr[0] + (zr[1] > 0 ? pp(zr[0].replace(/\(.*\)$/, ''), '으로', '로') + ' 이어져 그 자리에서 서로 잘 맞물립니다' : '이라 그 자리의 일로 생각과 속도가 엇갈리기 쉽습니다') : '지지끼리 크게 얽히지 않아 무난합니다') + '.' + (gr ? ' 천간은 ' + gr + (gr === '천간합' ? '으로 마음이 끌립니다.' : '이라 의견이 갈리기 쉽습니다.') : '') + ' ' + (zv > 0.3 ? '이 자리는 ' + X.n + '에게 반가운 글자라 그 인연에서 힘을 얻기 쉽습니다.' : zv < -0.3 ? '이 자리는 ' + X.n + '에게 아껴 쓸 글자라 그 인연에 마음 쓸 일이 생기기 쉽습니다.' : '').trim();
+    };
+    if (palS) { out.push(palTxt(S, palS, O)); if (palO !== palS || K === 'spouse' || K === 'sib') out.push(palTxt(O, palO, S)); }
+    var lead = O.n + pp(O.n, '은', '는') + ' ' + S.n + '의 ' + oN + '입니다.';
+    var h = '육친으로 본 인연 · ' + (K === 'friend' || K === 'work' || K === 'kin' ? oN : sN + '에게 ' + oN);
+    var gl = S.n + '에게 ' + O.n + pp(O.n, '은', '는') + ' ' + oN + '이고, 일간으로는 ' + tSO + '(' + TGH[tSO] + ')입니다.';
+    return { h: h, t: out.filter(Boolean).join(' ').replace(/\s{2,}/g, ' '), lead: lead, glance: gl };
+  }
   function gunghap(a1, c1, a2, c2, n1, n2, rel) {
     var sr = stemRel(c1.dayGan, c2.dayGan), br = branchRel(c1.day.z, c2.day.z), s12 = supply(a1, a2), s21 = supply(a2, a1);
     var sup = (s12.v + s21.v) / 2;
@@ -1653,8 +1695,20 @@
       rel3 = [first];
       story[at('서로에게 어떤 존재')].t = oN + pp(oN, '은', '는') + ' ' + sN + '의 ' + REL_NM[K] + '입니다. ' + story[at('서로에게 어떤 존재')].t;
     }
+    // 육친론(六親論): 관계가 정해져 있으면 그 관계의 자리(宮)와 별(星)로 풉니다.
+    // 자평진전 二十三「論宮分用神配六親」: 年月日時 = 祖父·父母·妻·子, 正印=母·偏財=父·正財=妻·官煞=子女·比肩=兄弟, 「既看妻宮，又看妻星」.
+    // 연해자평 「六親總篇」: 여명은 官星=夫, 食神·傷官=子女. 친구·동료는 원전에 따로 자리가 없어 비겁(比肩=兄弟·朋輩)의 통설로 봅니다.
+    if (rel && rel.kind && YK_OK[rel.kind]) {
+      var yk = yukchin(rel, a1, c1, a2, c2, n1, n2);
+      if (yk) {
+        story.splice(at('마음의 결'), 0, { h: yk.h, t: yk.t });
+        var glanceRel = yk.glance;
+      }
+    }
     story.splice(at('잘 지내는 법'), 0, { h: '관계별 조언', t: '', stages: rel3 });
-    var glance = [n1 + pp(n1, '과', '와') + ' ' + n2 + '의 궁합은 ' + score + '점, ' + grade[0] + '입니다.', n1 + '에게 ' + n2 + pp(n2, '은', '는') + ' ' + t12 + '(' + REL_S[t12] + '), ' + n2 + '에게 ' + n1 + pp(n1, '은', '는') + ' ' + t21 + '(' + REL_S[t21] + ')입니다.', (br.k === '무난' ? '배우자 자리(일지)는 특별한 합충 없이 무난하며' : '배우자 자리(일지)는 ' + br.k.replace(/\(.*\)/, '') + (br.v > 0.3 ? pp(br.k.replace(/\(.*\)/, ''), '으로', '로') + ' 생활의 결이 잘 맞고' : br.v < -0.3 ? pp(br.k.replace(/\(.*\)/, ''), '이라', '라') + ' 생활의 결을 맞춰 가는 사이이고' : pp(br.k.replace(/\(.*\)/, ''), '으로', '로') + ' 무난하며')) + ', 서로 채워 주는 기운은 ' + (sup > 0.06 ? '넉넉합니다.' : sup < -0.04 ? '조금 아쉬워 각자의 충전 시간이 필요합니다.' : '보통입니다.'), (yG.length ? '앞으로 10년 중 함께 좋은 해는 ' + yG.slice(0, 3).join('·') + '년' : '앞으로 10년은 서로 번갈아 끌어 주는 흐름') + (yB.length ? ', 함께 쉬어 갈 해는 ' + yB.slice(0, 3).join('·') + '년입니다.' : '입니다.')];
+    var PJ = rel && rel.kind && rel.kind !== 'spouse' ? '생활의 자리(일지)' : '배우자 자리(일지)';
+    if (rel && rel.kind && rel.kind !== 'spouse') story.forEach(function (x) { if (x.t) x.t = x.t.replace(/배우자 자리\(일지\)/g, '생활의 자리(일지)').replace(/배우자 자리가/g, '생활의 자리가'); });
+    var glance = [(glanceRel ? glanceRel + ' ' : '') + n1 + pp(n1, '과', '와') + ' ' + n2 + '의 궁합은 ' + score + '점, ' + grade[0] + '입니다.', n1 + '에게 ' + n2 + pp(n2, '은', '는') + ' ' + t12 + '(' + REL_S[t12] + '), ' + n2 + '에게 ' + n1 + pp(n1, '은', '는') + ' ' + t21 + '(' + REL_S[t21] + ')입니다.', (br.k === '무난' ? PJ + '는 특별한 합충 없이 무난하며' : PJ + '는 ' + br.k.replace(/\(.*\)/, '') + (br.v > 0.3 ? pp(br.k.replace(/\(.*\)/, ''), '으로', '로') + ' 생활의 결이 잘 맞고' : br.v < -0.3 ? pp(br.k.replace(/\(.*\)/, ''), '이라', '라') + ' 생활의 결을 맞춰 가는 사이이고' : pp(br.k.replace(/\(.*\)/, ''), '으로', '로') + ' 무난하며')) + ', 서로 채워 주는 기운은 ' + (sup > 0.06 ? '넉넉합니다.' : sup < -0.04 ? '조금 아쉬워 각자의 충전 시간이 필요합니다.' : '보통입니다.'), (yG.length ? '앞으로 10년 중 함께 좋은 해는 ' + yG.slice(0, 3).join('·') + '년' : '앞으로 10년은 서로 번갈아 끌어 주는 흐름') + (yB.length ? ', 함께 쉬어 갈 해는 ' + yB.slice(0, 3).join('·') + '년입니다.' : '입니다.')];
     var basis = ['일간 ' + GAN[c1.dayGan] + ' · ' + GAN[c2.dayGan] + ' · ' + sr.k + ' (' + (sr.v > 0 ? '+' : '') + sr.v + ')', '일지 ' + ZHI[c1.day.z] + ' · ' + ZHI[c2.day.z] + ' · ' + br.k + ' (' + (br.v > 0 ? '+' : '') + br.v + ')', n1 + ' ← ' + n2 + ' 오행 보완 ' + s12.v.toFixed(2) + ' (용신 ' + EHG[s12.yE] + ' ' + Math.round(s12.yPct * 100) + '%)', n2 + ' ← ' + n1 + ' 오행 보완 ' + s21.v.toFixed(2) + ' (용신 ' + EHG[s21.yE] + ' ' + Math.round(s21.yPct * 100) + '%)', '비중: 일간 30% · 일지 30% · 용신 보완 40%'];
     return { score: score, grade: grade, story: story, basis: basis, glance: glance, parts: { stem: sr, branch: br, s12: s12, s21: s21 } };
   }
