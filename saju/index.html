@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-11d">
+<meta name="app-version" content="2026-12-11e">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -189,6 +189,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
  table.un4{font-size:13px}.verdict{flex-direction:column;align-items:stretch;gap:10px}.gbig{display:flex;justify-content:center;align-items:baseline;gap:10px;padding:8px}.gbig small{display:inline}table.un4 .hz{font-size:16px}table.un4 td,table.un4 th{padding:6px 3px}.lg{display:none}.sh{display:inline}
 }
 @media(prefers-reduced-motion:no-preference){.c{transition:background .15s}}
+.pf>summary h3{display:inline;margin:0}.pf>summary{font-size:20px}.bgt th,.bgt td{text-align:center;width:auto;padding:6px 4px;white-space:nowrap}.bgt tr:first-child th{font-weight:700;color:var(--ink)}.bgt td.tg{color:light-dark(#1f7a4a,#7fd6a3);font-weight:600}.bgt td.tb{color:light-dark(#b3261e,#ff8a80);font-weight:600}
 </style>
 </head>
 <body>
@@ -262,7 +263,7 @@ const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let
 const tlH=tl=>`<div class="tl" role="img" aria-label="0~100세 대운 흐름">${tl.map(x=>`<div class="tb ${x.c}${x.cur?' cur':''}${x.peak?' pk':''}" style="flex:${x.to-x.from+1}" title="${x.from}~${x.to}세 ${x.gz}">${x.cur?'<i class="now">지금</i>':''}${x.peak?'<i class="star">★</i>':''}${x.pre?'':`<b class="hz">${x.gz}</b>`}<span>${x.from}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>순풍</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>내실</span><span>★ 전성기</span><span>빗금은 대운 전, 숫자는 시작 나이</span></p>`;
 const yrH=ys=>`<div class="yr">${ys.map(x=>`<div class="yb ${x.c}" title="${x.y}년 ${x.gz}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>함께 좋은 해</span><span><i class="sw m"></i>한쪽이 끌어 주는 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>함께 쉬어 갈 해</span></p>`;
 const glH=(t,arr)=>`<div class="glance"><h5>${t}</h5><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
-const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
+const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.tbl?`<table class="ptab bgt"><tr>${x.tbl.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.tbl.r.map(r=>`<tr>${r.map((v,i)=>i?`<td class="${/희용|길/.test(v)?'tg':/기신|구신/.test(v)?'tb':''}">${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')}</tr>`).join('')}</table>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RELN={self:'본인',spouse:'배우자·연인',child:'자녀',parent:'부모',sib:'형제자매',kin:'친척',friend:'친구',work:'동료',etc:'기타'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -331,21 +332,23 @@ const fixesH=fs=>{const G={};fs.filter(f=>f.fix).forEach(f=>{(G[f.fix.lead]=G[f.
 const fieldsH=(t,fs)=>`<div class="flds"><h4>${t}</h4>${glanceT(fs)}<div class="frs">${fs.map(f=>`<div class="fr ${f.g[1]}"><div class="fh">${esc(f.h)} <span class="tag ${f.g[1]}">${f.g[0]}</span></div><div class="fb">${chunk(f.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`).join('')}</div>${fixesH(fs)}</div>`;
 const ptabH=rows=>`<table class="ptab">${rows.map(r=>`<tr><th>${r[0]}</th><td><i class="dot ${r[2]}"></i>${esc(r[1])}</td></tr>`).join('')}</table>`;
 const periodBody=(pr,storyTitle)=>`<p class="head">${esc(pr.head)}</p><h4>한눈에</h4>${ptabH(pr.table)}${fieldsH('분야별',pr.fields)}<div class="dp10"><h4>${storyTitle}</h4>${storyH(pr.story)}</div>`;
+const foldH=(k,sum,body)=>`<details class="fold pf" data-k="${k}"${store.get('saju.f.'+k,false)?' open':''}><summary>${sum}</summary>${body}</details>`;
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.pf'))store.set('saju.f.'+d.dataset.k,d.open)},true);
 function renderPeriods(o,di){
  const {y,m,d}=sel;
  [['wolp','월운',o.wol,`월운 · ${y}년 ${m}월`,'이달의 풀이'],['sep','세운',o.se,`세운 · ${y}년`,'이 해의 풀이']].forEach(q=>{
   const pr=q[2]&&RD.period(A,chart,q[1]==='세운'?'년운':'월운',q[2]),box=$(q[0]);
   if(!pr){box.hidden=true;return}
-  box.hidden=false;box.innerHTML=`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>${periodBody(pr,q[4])}`});
+  box.hidden=false;box.innerHTML=foldH(q[0],`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>`,periodBody(pr,q[4]))});
  const box=$('daep');box.hidden=false;
  if(di<0){box.innerHTML=`<h3>대운</h3><p class="note">${y}년 ${m}월 ${d}일은 대운이 시작되기 전이라 월주가 바탕이 됩니다.</p>`;return}
  const dy=chart.daYun[di],ys=[];for(let k=0;k<10;k++){const Y=dy.y+k;ys.push({y:Y,p:C.day(Y,7,1,chart).se})}
  const r=RD.period(A,chart,'대운',dy.p,{years:ys}),age=dy.y-chart.solar.getYear();
  const t=new Date(),isNow=daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===di;
- box.innerHTML=`<div class="dph"><h3>대운 · ${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h3>${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<button type="button" id="dnow">오늘로 돌아가기</button>'}</div>
+ box.innerHTML=foldH('daep',`<h3>대운 · ${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h3>`,`${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<div class="dph"><button type="button" id="dnow">오늘로 돌아가기</button></div>'}
   <div class="yr dy">${r.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></button>`).join('')}</div>
   <p class="tll"><span><i class="sw g"></i>좋은 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>쉬어 갈 해</span><span>해를 누르면 그 해로 이동합니다</span></p>
-  ${periodBody(r,'대운 10년 풀이')}`;
+  ${periodBody(r,'대운 10년 풀이')}`);
 }
 function goDate(y,m,d){const dm=new Date(y,m,0).getDate();sel={y,m,d:Math.min(d,dm)};cur={y,m};renderCal();renderSide()}
 function pickDae(i){const dy=chart.daYun[i],t=new Date();if(daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===i){goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
