@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-11m">
+<meta name="app-version" content="2026-12-11n">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -396,11 +396,11 @@ function renderDay(){
   ${r.rows.map(x=>x.p?`<tr><td>${x.k}</td><td>${hz(x.p)}</td><td>${x.p.tg}·${x.p.tz}</td><td>${x.p.stage}</td><td>${x.ys}</td><td><span class="tag ${tagc(x.tag)}">${x.tag}</span></td></tr>`:`<tr><td>${x.k}</td><td colspan="5" class="t">${x.txt}</td></tr>`).join('')}
   </tbody></table></div>
   <p>${esc(r.stage)} ${esc(r.ysTxt)}</p>
-  ${r.nj.length?`<h4>일진내정(日辰來情) · 신살 · 격국과 운</h4><ul>${r.nj.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:''}
+  ${r.nj.length?`<h4>일진내정(日辰來情) · 신살·공망 · 격국과 운</h4><ul>${r.nj.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:''}
   ${r.good.length?`<h4>희용(喜用) · 살리는 법</h4><ul class="gl">${r.good.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
   ${r.bad.length?`<h4>기구(忌仇) · 대처법</h4><ul class="bl">${r.bad.map(x=>`<li><b>${esc(x.t)}</b> ${fmt(x.txt,false)}</li>`).join('')}</ul>`:''}
   ${!r.good.length&&!r.bad.length?'<p>희기가 크게 치우치지 않은 날입니다. 하던 일을 차분히 이어 가세요.</p>':''}
-  ${r.rel.length?`<h4>형충회합(刑沖會合) · 공망</h4><ul>${r.rel.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul>`:''}
+  ${r.rel.length?`<h4>형충회합(刑沖會合)</h4><ul>${r.rel.map(t=>`<li>${fmt(t)}</li>`).join('')}</ul>`:''}
   </details>`;
  const wasOpen=!!document.querySelector('#dayp details.more[open]');
  $('dayp').innerHTML=h;
@@ -423,12 +423,14 @@ function renderNatal(){
   </div></div>
   ${n.glance?glH('한눈에 보기',n.glance):''}
   ${storyH(n.story)}
-  <details class="more"><summary>자세한 근거 · 오행·성정·격국·진로</summary>
+  <details class="more"><summary>자세한 근거 · 오행·성정·격국·진로·신살·적천수</summary>
   <div class="secs">
   ${sec('1. 원국 오행과 조후(調候)',n.balance)}
   ${sec('2. 일간 성정(性情)·십성(十星)·신살(神煞)',n.nature)}
   ${sec('3. 격국과 운, 총론(總論)',n.summary)}
   ${sec('4. 진로(進路)와 적성(適性)',n.career)}
+  ${n.sinsal?sec('5. 공망(空亡)과 신살(神煞)',n.sinsal):''}
+  ${n.jcs?sec('6. 적천수(滴天髓)로 본 짜임',n.jcs):''}
   </div>
   </details>
   ${chart.timeKnown?'':'<p class="note">시각을 모르면 시주를 빼고 보았습니다.</p>'}`;
