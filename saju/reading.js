@@ -169,7 +169,8 @@
       bStems: badset.map(function (g) { return ((dE + g) % 5) * 2; }),
       gyeok: gyeok, gy: GYEOK[gyeok], dayE: E_KO[dE], GR: GROUP,
       str: S0,
-      gg: gunGeop(c, gs, total, S0)
+      gg: gunGeop(c, gs, total, S0),
+      np: [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; }).map(function (x) { return { k: x[0], g: x[1].g, z: x[1].z }; })
     };
   }
   // 일간 강약: 득령·득지·득세(통근·인성·비겁)로 5단계. 용신은 조후로 따로 정하고, 강약은 성향과 운의 체감을 풀이하는 데 씁니다.
@@ -258,7 +259,30 @@
   var STG = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'], STG0 = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3];
   var STG_W = { 장생: 0.6, 목욕: 0.2, 관대: 0.4, 건록: 0.8, 제왕: 1, 쇠: 0.1, 병: -0.2, 사: -0.4, 묘: -0.3, 절: -0.6, 태: -0.2, 양: 0.1 };
   function stg(g, z) { var s0 = STG0[g]; return STG[g % 2 === 0 ? (z - s0 + 12) % 12 : (s0 - z + 12) % 12]; }
-  function pval(a, p) { return p ? (val(a, p.tg) + zval(a, p)) / 2 : 0; }
+  // 운 기둥이 원국 글자와 합·충할 때의 가감. 용신 쪽 글자를 묶거나 치면 감점, 기신 쪽 글자를 묶거나 치면 가점,
+  // 합해서 나온 오행이 희용이면 가점. 원국의 뭉친 국을 충하는 경우는 zval에서 이미 보므로 여기선 뺍니다.
+  function zRole(a, z) { return a.role[grp(a.dg, el(GAN.indexOf(HIDE[z][0])))]; }
+  function natAdj(a, p) {
+    var out = { g: 0, z: 0 }; if (!p || !a.np) return out;
+    var zl = a.np.map(function (q) { return q.z; }), W = { 년: 0.8, 월: 1.2, 일: 1, 시: 0.8 };
+    a.np.forEach(function (q) {
+      var d = Math.abs(q.g - p.g), w = W[q.k];
+      if (d === 5) out.g += q.k === '일' ? 0.15 * a.role[grp(a.dg, ganE(q.g, p.g))] : w * (0.1 * a.role[grp(a.dg, ganE(q.g, p.g))] - 0.1 * a.role[grp(a.dg, el(q.g))]);
+      else if (d === 6 && q.k !== '일') out.g -= w * 0.15 * a.role[grp(a.dg, el(q.g))];
+      var inGuk = a.rel.formed.some(function (f) { return f.m.indexOf(q.z) >= 0; });
+      if (Math.abs(q.z - p.z) === 6) { if (!inGuk) out.z -= w * 0.15 * zRole(a, q.z); }
+      else if ((q.z + p.z) % 12 === 1) out.z += w * (0.12 * a.role[grp(a.dg, yukE(q.z, p.z))] - 0.06 * zRole(a, q.z));
+    });
+    if (zl.indexOf(p.z) < 0) SAMHAP.concat(BANGHAP).forEach(function (h) {
+      var mem = h.slice(0, 3); if (mem.indexOf(p.z) < 0) return;
+      if (mem.every(function (m) { return m === p.z || zl.indexOf(m) >= 0; })) out.z += 0.2 * a.role[grp(a.dg, h[3])];
+    });
+    out.g = Math.max(-0.45, Math.min(0.45, out.g)); out.z = Math.max(-0.45, Math.min(0.45, out.z));
+    return out;
+  }
+  function vS(a, p) { return val(a, p.tg) + natAdj(a, p).g; }
+  function vZ(a, p) { return zval(a, p) + natAdj(a, p).z; }
+  function pval(a, p) { return p ? (vS(a, p) + vZ(a, p)) / 2 : 0; }
 
   // 하루 점수(달력 칸 표시용)
   // 총운: 대운 35%, 세운 30%, 월운 20%, 일운 15% (큰 운일수록 무겁게)
@@ -389,7 +413,7 @@
     var head = (bgS0 >= 0.12 ? '바탕 운이 받쳐 주는 시기' : bgS0 <= -0.12 ? '바탕 운이 쉬어 가는 시기' : '바탕 운이 평이한 시기') + '에, ' + (dyS0 >= 0.3 ? '일진이 용신을 도와 기세를 끌어올리는 날' : dyS0 >= 0.1 ? '일진이 무난히 힘을 보태는 날' : dyS0 > -0.1 ? '일진이 치우치지 않는 날' : dyS0 > -0.3 ? '일진이 기신 쪽으로 기우는 날' : '일진이 기신·병을 거드는 날') + '입니다.';
     var rows = [['대운', o.dae], ['세운', o.se], ['월운', o.wol], ['일운', o.il]].map(function (r) {
       if (!r[1]) return { k: r[0], p: null, txt: '대운이 시작되기 전이라 월주가 바탕이 됩니다.' };
-      var vs = val(a, r[1].tg), vz = zval(a, r[1]);
+      var vs = vS(a, r[1]), vz = vZ(a, r[1]);
       return { k: r[0], p: r[1], vs: vs, vz: vz, tag: tag((vs + vz) / 2), ys: stg(a.yStem, r[1].z) };
     });
     var il = o.il, good = [], bad = [];
@@ -397,7 +421,7 @@
       if (v > 0.15) good.push({ t: label + ' ' + t + '(' + TGH[t] + ')', txt: '희용으로 작용하여 ' + josa(KW[t][0], '이', '가') + ' 살아납니다. 운용: ' + DO[t][0] + '.' });
       else if (v < -0.15) bad.push({ t: label + ' ' + t + '(' + TGH[t] + ')', txt: '기구로 작용하여 ' + josa(KW[t][1], '이', '가') + ' 드러나기 쉽습니다. 대처: ' + DO[t][1] + '.' });
     }
-    var v1 = val(a, il.tg), v2 = zval(a, il);
+    var v1 = vS(a, il), v2 = vZ(a, il);
     if (il.tg === il.tz && (v1 > 0.15) === (v2 > 0.15) && (v1 < -0.15) === (v2 < -0.15)) item('일운 천간·지지', il.tg, (v1 + v2) / 2);
     else { item('일운 천간', il.tg, v1); item('일운 지지', il.tz, v2); }
     rows.slice(0, 3).forEach(function (r) {
@@ -484,8 +508,8 @@
     var adv1 = (good.map(function (x) { return (x.txt.match(/운용: ([^.]+)\./) || [])[1]; }).filter(Boolean)[0]), adv2 = (bad.map(function (x) { return (x.txt.match(/대처: ([^.]+)\./) || [])[1]; }).filter(Boolean)[0]);
     if (adv1 || adv2) sty.push({ h: '오늘의 조언', t: (adv1 ? '살릴 일로는 ' + adv1 + '. ' : '') + (adv2 ? (adv1 ? '그리고 ' : '오늘은 ') + adv2 + '.' : '') });
     // 분야별 오늘: 일진 십성, 원국 궁위와의 합충, 희기, 12운성·귀인으로 봅니다(점수 엔진과 별개인 풀이용 판정)
-    var gS = groupOf(il.tg), gZ = groupOf(il.tz), vS = val(a, il.tg), vZ = zval(a, il);
-    var has = function (g) { var r = []; if (gS === g) r.push(vS); if (gZ === g) r.push(vZ); return r; };
+    var gS = groupOf(il.tg), gZ = groupOf(il.tz), vS0 = vS(a, il), vZ0 = vZ(a, il);
+    var has = function (g) { var r = []; if (gS === g) r.push(vS0); if (gZ === g) r.push(vZ0); return r; };
     var avg = function (r) { return r.length ? r.reduce(function (p, q) { return p + q; }, 0) / r.length : null; };
     var palRel = function (p) { if (!p) return 0; if (Math.abs(p.z - il.z) === 6) return -1; if ((p.z + il.z) % 12 === 1) return 1; return 0; };
     var FG = function (v) { return v > 0.2 ? ['길', 'g'] : v < -0.2 ? ['흉', 'b'] : ['평', 'n']; };
@@ -523,7 +547,7 @@
       '오늘 내 일간은 12운성으로 ' + stg(c.dayGan, il.z) + '에 놓이는 날입니다.',
       ['컨디션이 좋은 편이니 운동이나 체력을 쓰는 일을 하기 좋습니다.', '컨디션이 평소와 비슷하니 하던 리듬을 지키면 됩니다.', '기운이 가라앉기 쉬우니 무리한 일정은 줄이고 잠을 넉넉히 챙기세요.'],
       (heavy ? '이미 넘치는 기운이 더해지는 날이라 ' + ORG2[overE[0]] + ' 쪽이 쉽게 지치니 가볍게 관리해 주세요.' : '') + (dR < 0 ? ' 내 자리가 충을 받아 몸의 리듬이 흔들리기 쉬우니 운전과 계단에서는 천천히 움직이세요.' : ''));
-    var W = vS <= vZ ? gS : gZ;
+    var W = vS0 <= vZ0 ? gS : gZ;
     var cause = [comp ? 0 : fj != null ? 2 : fs != null ? 1 : W, fg != null ? 3 : sang ? 1 : W, fb != null ? 0 : W, fl != null ? spG : W, heavy ? grp(c.dayGan, overE[0]) : W];
     fld.forEach(function (f, i) { if (f.g[1] === 'b') f.fix = fixFor(a, c, cause[i], f.h); });
     var bgS = (0.35 * pval(a, o.dae) + 0.3 * pval(a, o.se) + 0.2 * pval(a, o.wol)) / 0.85, dyS = pval(a, il);
@@ -1164,7 +1188,7 @@
   function period(a, c, kind, p, opt) {
     opt = opt || {};
     if (!p) return null;
-    var dg = c.dayGan, v = pval(a, p), vs = val(a, p.tg), vz = zval(a, p), gS = groupOf(p.tg), gZ = groupOf(p.tz);
+    var dg = c.dayGan, v = pval(a, p), vs = vS(a, p), vz = vZ(a, p), gS = groupOf(p.tg), gZ = groupOf(p.tz);
     var YR = kind === '세운' || kind === '년운', U = kind === '대운' ? '10년' : YR ? '해' : '달', TH = kind === '대운' ? '이 10년' : YR ? '이 해' : '이달';
     var gr = grade(v), zk = '자축인묘진사오미신유술해'[p.z];
     var mood = v >= 0.35 ? '순풍이 부는 ' + U : v >= 0.12 ? '힘이 붙는 ' + U : v > -0.12 ? '큰 기복 없는 ' + U : v > -0.35 ? '숨을 고르며 다지는 ' + U : '내실을 다지는 ' + U;
