@@ -658,30 +658,7 @@
     var bg = rows.slice(0, 3).filter(function (r) { return r.p; }), dg = c.dayGan;
     var NMK = { 대운: '대운', 세운: '세운(올해)', 월운: '월운(이번 달)', 일운: '일운(오늘)' };
     var tbl = { h: ['운', '간지', '천간', '지지', '희기'], r: rows.filter(function (r) { return r.p; }).map(function (r) { return [NMK[r.k], r.p.gz, r.p.tg, r.p.tz, r.tag.replace(/\(.*\)/, '')]; }) };
-    var st = [];
-    bg.forEach(function (r) {
-      var p = r.p, gs = groupOf(p.tg), gz = groupOf(p.tz), i = ['대운', '세운', '월운'].indexOf(r.k);
-      var t = r.k + ' ' + p.gz + pp(p.ko, '은', '는') + ' ' + ROLE_T[i] + '입니다. 천간 ' + p.tg + '(' + TGH[p.tg] + ')' + pp(p.tg, '은', '는') + ' 겉으로 드러나는 주제로 ' + josa(KW[p.tg][0], '이', '가') + ' 앞에 섭니다. ' +
-        '지지 ' + p.tz + '(' + TGH[p.tz] + ')' + pp(p.tz, '은', '는') + ' 바닥에 깔린 현실로, ' + josa(KW[p.tz][0], '이', '가') + ' 몸으로 느껴지는 자리입니다. ';
-      if (gs === gz) t += '위아래가 같은 ' + GROUP[gs] + '이라 그 기운이 뚜렷하고 순수합니다. ';
-      else t += '위아래는 ' + pairTxt(a, gs, gz, '천간 ' + p.tg, '지지 ' + p.tz).n + '의 짜임입니다. ';
-      var vs = r.vs, vz = r.vz;
-      t += (vs > 0.15 && vz > 0.15 ? '천간과 지지 모두 이 사주에 도움이 되는 글자라 이 운의 일은 적극적으로 붙잡을수록 좋습니다.' : vs < -0.15 && vz < -0.15 ? '천간과 지지 모두 이 사주가 꺼리는 쪽이라 이 운의 일은 크게 벌이기보다 덜어 내고 다지는 편이 낫습니다.' : vs > 0.15 ? '겉의 주제(천간)는 도움이 되지만 바닥(지지)은 ' + (vz < -0.15 ? '꺼리는 쪽' : '중립') + '이라 시작은 좋되 마무리를 단단히 챙기세요.' : vz > 0.15 ? '겉의 주제(천간)는 ' + (vs < -0.15 ? '꺼리는 쪽' : '중립') + '이지만 바닥(지지)이 받쳐 주니 드러나지 않는 실속을 챙기세요.' : '희기가 한쪽으로 크게 기울지 않아 어떻게 쓰느냐에 따라 결과가 갈립니다.') + ' ';
-      if (a.str.lv <= 1) t += '신약한 사주에 ' + GROUP[gs] + pp(GROUP[gs], '은', '는') + ' ' + GSW[gs][0] + '.';
-      else if (a.str.lv >= 3) t += '신강한 사주에 ' + GROUP[gs] + pp(GROUP[gs], '은', '는') + ' ' + GSW[gs][1] + '.';
-      var mt = natMeet(a, c, p, r.k).rl;
-      t += ' ' + (mt.length ? '원국과의 만남을 보면, ' + mt.join(' ') : '원국 글자와 크게 합하거나 맞서지 않아 이 운의 기운이 그대로 들어옵니다.');
-      st.push({ h: r.k + ' ' + p.gz + ' · ' + p.tg + '/' + p.tz, t: t.trim() });
-    });
-    // 운과 운 사이
-    var link = [], seen = {};
-    for (var k = 0; k + 1 < bg.length; k++) {
-      var A1 = bg[k], B1 = bg[k + 1], pr = pairTxt(a, groupOf(A1.p.tg), groupOf(B1.p.tg), A1.k + ' 천간 ' + A1.p.tg, B1.k + ' 천간 ' + B1.p.tg);
-      link.push(A1.k + ' ' + A1.p.tg + ' → ' + B1.k + ' ' + B1.p.tg + ' · ' + pr.n + ': ' + (seen[pr.n] ? '앞과 같은 구도가 한 번 더 이어져 그 흐름이 더 짙어집니다.' : pr.t)); seen[pr.n] = 1;
-      link = link.concat(pillarRel(dg, A1.p, B1.p, A1.k, B1.k));
-    }
-    if (bg.length === 3) link = link.concat(pillarRel(dg, bg[0].p, bg[2].p, bg[0].k, bg[2].k));
-    if (link.length) st.push({ h: '운과 운이 만나는 자리', t: link.join(' ') });
+    var st = [], seen = {};
     // 여섯 글자의 십성 분포
     var cnt = [0, 0, 0, 0, 0];
     bg.forEach(function (r) { cnt[groupOf(r.p.tg)] += 1; cnt[groupOf(r.p.tz)] += 1; });
@@ -691,7 +668,7 @@
     th += '이 시기의 중심 주제는 ' + GHJ[D] + ', 곧 ' + NJ[D][0] + '입니다' + (D2 >= 0 ? '. 여기에 ' + GHJ[D2] + '도 함께 힘을 쓰니 ' + pairTxt(a, D, D2, GROUP[D], GROUP[D2]).n + '의 흐름이 바탕에 깔립니다' : '') + '. ';
     th += a.role[D] > 0 ? '중심 주제가 이 사주에 ' + roleW(a, D) + ' 기운이라 이 분야의 일을 붙잡을수록 운이 삽니다. ' : a.role[D] < 0 ? '중심 주제가 이 사주가 꺼리는 기운이라 이 분야는 무리하게 키우지 말고 흐름을 돌려 쓰는 지혜가 필요합니다. ' : '';
     if (miss.length) th += miss.map(function (g) { return GROUP[g]; }).join('·') + pp(GROUP[miss[miss.length - 1]], '은', '는') + ' 바탕에 없으니 그 기운이 일진으로 들어오는 날에 그 분야가 특히 도드라집니다.';
-    st.push({ h: '바탕의 주제', t: th.trim() });
+    st.push({ h: '바탕의 주제', t: th.split('. ').slice(1, 3).join('. ').trim().replace(/([^.])$/, '$1.') });
     // 오늘 일진이 바탕 위에서
     var g1 = groupOf(il.tg), g2 = groupOf(il.tz), dt = '';
     var pd = pairTxt(a, D, g1, '바탕의 ' + GROUP[D], '오늘 천간 ' + il.tg);
@@ -708,7 +685,7 @@
       : bgS0 <= -0.12 ? (dyS0 >= 0.1 ? '쉬어 가는 시기 속에서 숨통이 트이는 날입니다. 미뤄 둔 일 가운데 꼭 필요한 하나를 오늘 처리하세요.' : dyS0 <= -0.1 ? '바탕과 오늘이 함께 쉬어 가는 쪽이라 지키는 날입니다. 새 일은 줄이고 몸과 관계를 먼저 챙기세요.' : '쉬어 가는 시기에 오늘은 치우치지 않으니, 정리와 준비에 쓰기 좋습니다.')
       : (dyS0 >= 0.1 ? '바탕이 평이한 가운데 오늘이 힘을 보태니, 오늘 한 걸음 나가 보세요.' : dyS0 <= -0.1 ? '바탕이 평이한 가운데 오늘이 기우니, 일을 줄이고 확인을 늘리세요.' : '바탕도 오늘도 평이하니 계획대로 차분히 보내면 됩니다.');
     st.push({ h: '그 위에 놓인 오늘', t: dt.trim() });
-    return { h: '운의 바탕', lead: '대운은 10년의 무대, 세운은 올해의 주제, 월운은 이번 달의 분위기입니다. 오늘 일진은 이 세 겹 위에 놓여 읽힙니다.', tbl: tbl, stages: st, t: '' };
+    return { h: '운의 바탕', lead: '대운·세운·월운은 아래 각 운의 풀이에 자세히 있습니다. 여기서는 표로 한눈에 보고, 오늘과 이어지는 부분만 짚습니다.', tbl: tbl, stages: st, t: '' };
   }
   function day(a, c, o) {
     var s = dayMark(a, o);
