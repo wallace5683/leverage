@@ -767,7 +767,6 @@
     });
     // 원국의 국을 풀어 주는 충은 좋은 기운에 이미 적었으니 일반 충 문구는 뺍니다
     good.forEach(function (g) { var m = g.t.match(/^일운 (.)(.)충으로/); if (m) rel = rel.filter(function (r) { return r.indexOf(m[1] + m[2] + '충: ') !== 0 || r.indexOf('자리의') < 0; }); });
-    if (c.kong && c.kong.indexOf(il.gz[1]) >= 0) rel.push('공망(' + c.kong + '): 오늘 지지가 공망이라 기대만큼 결과가 차지 않기 쉽습니다. 큰 결정은 미루고 준비와 점검에 쓰세요.');
     var sty = [], bgw = function (t) { return /喜用|吉/.test(t) ? '받쳐 주고' : /忌|仇/.test(t) ? '숨을 고르게 하고' : '무난하고'; };
     var bgRows = rows.slice(0, 3).filter(function (r) { return r.p; });
     var nmK = { 대운: '대운', 세운: '올해', 월운: '이번 달' };
@@ -898,6 +897,139 @@
       return { pos: x[0], z: z, k: k, txt: '원국 ' + PNM[x[0]] + ' ' + ZHI[z] + ' · ' + SS[k] + '(' + SSH[k] + '): ' + DOM[x[0]] + ' ' + SS_EV[k][0] + '기 쉬운 구조입니다.\n' + ZHI[z] + pp(zk, '은', '는') + ' 태어난 해의 지지 ' + ZHI[c.year.z] + pp('자축인묘진사오미신유술해'[c.year.z], '을', '를') + ' 기준으로 ' + SS[k] + '에 해당하며, ' + (v > 0.1 ? '나에게 도움이 되는 글자라 이 기운이 기회로 작용하는 경우가 많습니다.\n운용: ' + SS_EV[k][1] + '.' : v < -0.1 ? '나와 결이 맞지 않는 글자라 이런 일이 실제로 신경 쓸 일로 이어지기 쉽습니다.\n대처: ' + DOM_S[x[0]] + ' 관련해서는 ' + SS_EV[k][2] + '.' : '좋고 나쁨이 크지 않은 글자라 쓰기 나름입니다.\n운용: ' + SS_EV[k][1] + '.') };
     });
   }
+  /* ---------- 공망(空亡)·신살(神煞): 삼명통회·연해자평 원문과 통설. 풀이에만 쓰고 점수에는 넣지 않습니다 ---------- */
+  var ZKO = '자축인묘진사오미신유술해';
+  var COLS4 = function (c) { return [['년', c.year], ['월', c.month], ['일', c.day], ['시', c.time]].filter(function (x) { return x[1]; }); };
+  function kongOf(p) { var s = (p.z - p.g + 12) % 12; return [(s + 10) % 12, (s + 11) % 12]; }
+  var KONG_DOM = { 년: '집안과 조상의 덕', 월: '부모·형제와 직장', 일: '배우자 자리', 시: '자녀와 말년의 결실' };
+  var KONG_E = ['木空則折(나무는 비면 꺾인다)', '火空則明(불은 비면 오히려 밝다)', '土空則崩(흙은 비면 무너진다)', '金空則響(쇠는 비면 소리가 난다)', '水空則清(물은 비면 맑다)'];
+  // 원국의 공망: 일주 순중(자평 통설)과 년주 순중(삼명통회가 전하는 옛 법). 해공은 원국 안의 충·육합.
+  function kongNatal(a, c) {
+    var dk = kongOf(c.day), yk = kongOf(c.year), cols = COLS4(c), hits = [];
+    cols.forEach(function (x) {
+      var by = [];
+      if (x[0] !== '일' && dk.indexOf(x[1].z) >= 0) by.push('일주');
+      if (x[0] !== '년' && yk.indexOf(x[1].z) >= 0) by.push('년주');
+      if (!by.length) return;
+      var z = x[1].z, hae = [];
+      cols.forEach(function (y) { if (y[0] === x[0]) return; if (Math.abs(y[1].z - z) === 6) hae.push(PNM[y[0]] + ' ' + ZHI[y[1].z] + ' 충'); else if ((y[1].z + z) % 12 === 1) hae.push(PNM[y[0]] + ' ' + ZHI[y[1].z] + ' 합'); });
+      hits.push({ pos: x[0], p: x[1], z: z, by: by, hae: hae, v: zval(a, x[1]) });
+    });
+    return { dk: dk, yk: yk, hits: hits };
+  }
+  // 신살표. src=출처, base=기준
+  var TIANDE = [['z', 5], ['g', 6], ['g', 3], ['z', 8], ['g', 8], ['g', 7], ['z', 11], ['g', 0], ['g', 9], ['z', 2], ['g', 2], ['g', 1]];
+  var TAIJI = [[0, 6], [0, 6], [3, 9], [3, 9], [4, 10, 1, 7], [4, 10, 1, 7], [2, 11], [2, 11], [8, 5], [8, 5]];
+  var HAKDANG = [11, 6, 2, 9, 2, 9, 5, 0, 8, 3], MUNCHANG = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3], GEUMYEO = [4, 5, 7, 8, 7, 8, 10, 11, 1, 2];
+  var GOEGANG = ['庚辰', '庚戌', '壬辰', '戊戌'], ILDEOK = ['甲寅', '戊辰', '丙辰', '庚辰', '壬戌'], ILGWI = ['丁酉', '丁亥', '癸巳', '癸卯'], GEUMSIN = ['癸酉', '己巳', '乙丑'], BAEKHO = ['甲辰', '乙未', '丙戌', '丁丑', '戊辰', '壬戌', '癸丑'];
+  var SHS = {
+    천덕: { h: '天德貴人', e: '하늘이 돕는 덕', src: '삼명통회 「論天月德」(大統曆 天德合)', base: '월지', q: '凡命中帶凶煞，得此二德扶化，凶不為甚', m: '흉한 기운이 들어와도 크게 번지지 않고 풀려 가는 덕이 있습니다', u: '어려운 때일수록 바르게 처신하면 이 덕이 더 크게 작용합니다' },
+    월덕: { h: '月德貴人', e: '달이 돕는 덕', src: '삼명통회 「論天月德」', base: '월지 삼합', q: '貴神在位，諸煞伏藏；二德扶持，眾凶解散', m: '위기에서 도움을 받아 큰 탈 없이 넘기는 덕이 있습니다', u: '베풀고 돕는 일을 할수록 돌아오는 복이 큽니다' },
+    태극: { h: '太極貴人', e: '처음과 끝을 맺는 별', src: '삼명통회 「論太極貴」', base: '일간', q: '物有所歸曰極，造化始終相保', m: '시작한 일을 끝까지 맺고, 학문·연구·정신적인 일에서 이름을 얻기 쉽습니다(일명 科名星)', u: '한 분야를 오래 파고드는 공부나 연구에 쓰면 좋습니다' },
+    학당: { h: '學堂貴人', e: '배움의 별', src: '삼명통회 「論學堂詞館」(子平云)', base: '일간 장생', q: '學堂者，天地陰陽清秀之氣，五行長生之神，乃甲見亥、乙見午等例', m: '배움이 빠르고 총명하며 글과 공부로 인정받기 쉽습니다', u: '자격·학위·글쓰기처럼 배운 것을 증명하는 일에 쓰세요' },
+    문창: { h: '文昌貴人', e: '글과 지혜의 별', src: '통설(한국 명리 통용표)', base: '일간', q: '', m: '글솜씨와 이해력이 좋아 문서·학문·기획에서 재능이 드러납니다', u: '말보다 글로 정리해 보여 줄 때 실력이 잘 드러납니다' },
+    금여: { h: '金輿', e: '황금 수레', src: '삼명통회 「論金輿」', base: '일간(녹 앞 두 자리)', q: '主人性柔貌愿，舉止溫克… 生日生時遇之為佳', m: '성품이 부드럽고 품위가 있으며, 배우자와 집안의 도움을 받기 쉽습니다', u: '좋은 사람을 곁에 두는 것이 곧 복이니 인연을 소중히 하세요' },
+    양인: { h: '羊刃', e: '날 선 칼', src: '삼명통회 「論羊刃」·자평(양간만 취함)', base: '일간', q: '凡人有祿，必賜刃以衛之', m: '결단과 추진력이 강하고 위기에 강하니, 서두르지 않도록 속도만 조절하면 됩니다', u: '그 힘을 규칙과 책임(관살) 안에서 쓰면 큰 권위가 됩니다. 급할수록 한 박자 쉬어 가세요' },
+    괴강: { h: '魁罡', e: '우두머리 별', src: '연해자평 「論魁罡」', base: '일주', q: '主人性格聰明，文章振發，臨事有斷… 運行身旺，發福百端；一見財官，禍患立至', m: '총명하고 결단이 빠르며 남을 이끄는 기질이 강합니다', u: '몸과 마음의 힘이 넉넉할 때 크게 펼치고, 재물·관직 욕심이 커지는 때에는 한 걸음 물러서 지키세요' },
+    일덕: { h: '日德', e: '일주의 덕', src: '연해자평 「論日德」', base: '일주', q: '大抵日德，主人性格慈善… 忌刑沖破害', m: '마음이 어질고 너그러워 복을 오래 지키는 성품입니다', u: '일지를 충하는 운에는 덕이 흔들리니 그때는 무리하지 마세요' },
+    일귀: { h: '日貴', e: '일주에 앉은 귀인', src: '연해자평 「論日貴」', base: '일주', q: '主人純粹，有仁德，有姿色，不傲物… 最怕刑沖破害', m: '맑고 반듯하며 남에게 호감을 사는 기품이 있습니다', u: '일지를 충·형하는 운에는 귀함이 흔들리니 처신을 조심하세요' },
+    금신: { h: '金神', e: '쇠의 신', src: '연해자평 「論金神」', base: '시주', q: '金神乃破敗之神，要制伏，入火鄉為勝；如四柱中更帶七殺陽刃，真貴人也', m: '강하고 단단한 기운이라 다스려질 때 큰 힘이 됩니다', u: '火 기운이 들어오는 때에 이 기운이 쓸모 있게 다듬어집니다' },
+    백호: { h: '白虎大殺', e: '흰 호랑이', src: '통설(삼명통회·연해자평에는 이 표가 없음)', base: '간지(干支)', q: '', m: '기세와 추진력이 크고, 몸의 안전과 수술·시술 같은 일을 한 번 더 살피라는 신살입니다', u: '운전·운동·시술 같은 일에서 안전을 한 번 더 챙기고, 강한 기세는 일의 추진력으로 돌리세요' }
+  };
+  function shinsalHits(a, c) {
+    var dg = c.dayGan, mz = c.month.z, td = TIANDE[mz], wd = [8, 6, 2, 0][mz % 4], cols = COLS4(c), out = [];
+    var add = function (k, list, basisTxt) { if (list.length) out.push({ k: k, pos: list, why: basisTxt }); };
+    add('천덕', cols.filter(function (x) { return td[0] === 'g' ? x[1].g === td[1] : x[1].z === td[1]; }).map(function (x) { return PNM[x[0]].replace('지', td[0] === 'g' ? '간' : '지'); }), '월지 ' + ZHI[mz] + '의 천덕은 ' + (td[0] === 'g' ? GAN[td[1]] : ZHI[td[1]]));
+    add('월덕', cols.filter(function (x) { return x[1].g === wd; }).map(function (x) { return PNM[x[0]].replace('지', '간'); }), '월지 ' + ZHI[mz] + '의 월덕은 ' + GAN[wd]);
+    add('태극', cols.filter(function (x) { return TAIJI[dg].indexOf(x[1].z) >= 0; }).map(function (x) { return PNM[x[0]]; }), '일간 ' + GAN[dg] + '의 태극귀인은 ' + TAIJI[dg].map(function (z) { return ZHI[z]; }).join('·'));
+    add('학당', cols.filter(function (x) { return x[1].z === HAKDANG[dg]; }).map(function (x) { return PNM[x[0]]; }), '일간 ' + GAN[dg] + '의 장생지 ' + ZHI[HAKDANG[dg]]);
+    add('문창', cols.filter(function (x) { return x[1].z === MUNCHANG[dg]; }).map(function (x) { return PNM[x[0]]; }), '일간 ' + GAN[dg] + '의 문창은 ' + ZHI[MUNCHANG[dg]]);
+    add('금여', cols.filter(function (x) { return x[1].z === GEUMYEO[dg]; }).map(function (x) { return PNM[x[0]]; }), '일간 ' + GAN[dg] + '의 녹 앞 두 자리 ' + ZHI[GEUMYEO[dg]]);
+    if (YANGIN[dg] != null) add('양인', cols.filter(function (x) { return x[1].z === YANGIN[dg]; }).map(function (x) { return PNM[x[0]]; }), '일간 ' + GAN[dg] + '의 양인은 ' + ZHI[YANGIN[dg]]);
+    if (GOEGANG.indexOf(c.day.gz) >= 0) add('괴강', ['일주'], '일주 ' + c.day.gz + '(괴강 네 날: 庚辰·庚戌·壬辰·戊戌)');
+    if (ILDEOK.indexOf(c.day.gz) >= 0) add('일덕', ['일주'], '일주 ' + c.day.gz + '(일덕 다섯 날: 甲寅·戊辰·丙辰·庚辰·壬戌)');
+    if (ILGWI.indexOf(c.day.gz) >= 0) add('일귀', ['일주'], '일주 ' + c.day.gz + '(일귀 네 날: 丁酉·丁亥·癸巳·癸卯)');
+    if (c.time && GEUMSIN.indexOf(c.time.gz) >= 0) add('금신', ['시주'], '시주 ' + c.time.gz + '(금신 세 시: 癸酉·己巳·乙丑)');
+    add('백호', cols.filter(function (x) { return BAEKHO.indexOf(x[1].gz) >= 0; }).map(function (x) { return x[0] + '주'; }), '백호 일곱 간지: ' + BAEKHO.join('·'));
+    return out;
+  }
+  function shinsalNatal(a, c) {
+    var K = kongNatal(a, c), L = [], dz = c.day.z, cols = COLS4(c);
+    var dayHit = cols.some(function (y) { return y[0] !== '일' && (Math.abs(y[1].z - dz) === 6 || XING.some(function (q) { return q[0] === y[1].z && q[1] === dz; })); });
+    var KJ = function (k) { return k.map(function (z) { return ZHI[z]; }).join(''); };
+    L.push('공망(空亡·비어 있는 자리): ' + (K.dk[0] === K.yk[0] ? '일주 ' + c.day.gz + '·년주 ' + c.year.gz + ' 모두 ' + KJ(K.dk) : '일주 ' + c.day.gz + ' 기준 ' + KJ(K.dk) + ', 년주 ' + c.year.gz + ' 기준 ' + KJ(K.yk)) + pp(ZKO[K.yk[1]], '이', '가') + ' 비어 있는 자리입니다. ' + (K.hits.length ? '원국에서는 ' + K.hits.map(function (h) { return PNM[h.pos] + ' ' + ZHI[h.z]; }).join('·') + pp(ZKO[K.hits[K.hits.length - 1].z], '이', '가') + ' 여기에 걸립니다.' : '원국에 이 글자가 없어 공망에 걸린 자리는 없습니다.') + '\n삼명통회 「論空亡」: 「甲子旬遁至酉而十干足，所以無戌亥」. 열 천간이 열두 지지를 다 채우지 못해 남는 두 지지를 공망이라 합니다. 일주 기준은 자평의 통설, 년주 기준은 삼명통회가 전하는 옛 법이라 둘 다 봅니다.');
+    K.hits.forEach(function (h) {
+      var ze = ZHI_E[h.z], hz = h.hae.length, good = h.v > 0.1, bad = h.v < -0.1;
+      L.push('공망 · ' + PNM[h.pos] + ' ' + ZHI[h.z] + '(' + h.p.tz + '): ' + (hz ? '공망에 걸렸지만 원국 안의 ' + h.hae.join('·') + '으로 풀려(解空) 비어 있는 느낌이 크지 않습니다.' : good ? KONG_DOM[h.pos] + '에서 바라는 만큼 채워지지 않는 아쉬움이 있기 쉽습니다.' : bad ? '꺼리는 글자가 비어 있어, ' + KONG_DOM[h.pos] + '에서 올 부담이 오히려 줄어듭니다.' : KONG_DOM[h.pos] + '의 일이 마음먹은 것보다 가볍게 지나가기 쉽습니다.') + '\n' + h.by.join('·') + ' 기준 공망입니다. ' + ZHI[h.z] + pp(ZKO[h.z], '은', '는') + ' 나에게 ' + h.p.tz + '이고 ' + (good ? '반가운 글자' : bad ? '꺼리는 글자' : '희기가 크지 않은 글자') + '입니다. 삼명통회는 「柱有惡神惡煞，全要空亡解之；祿馬財官福聚之氣，全怕空亡散之」라 하여 좋은 글자의 공망은 아쉽고 꺼리는 글자의 공망은 오히려 낫다고 봅니다. 오행으로 보면 이 글자는 삼명통회의 「金空則響，火空則明，水空則清，木空則折，土空則崩」 가운데 ' + KONG_E[ze] + '에 해당합니다.' + (h.pos === '일' ? ' 연해자평은 「日坐空亡，難為妻妾」이라 배우자 자리의 공망을 따로 짚습니다.' : h.pos === '시' ? ' 연해자평은 「時日空亡，難為妻子」라 자녀 자리의 공망을 따로 짚습니다.' : '') + (hz ? ' 「有空亡卻喜見合，合則不能空矣」, 「空亡遇沖必發」.' : '') + '\n' + (good && !hz ? '보완: 이 글자(' + ZHI[h.z] + ')나 이를 충·합하는 글자(' + ZHI[(h.z + 6) % 12] + '·' + ZHI[(13 - h.z) % 12] + ')가 운에서 올 때 비었던 자리가 채워지니, 그때 ' + KONG_DOM[h.pos] + '의 일을 매듭지으세요.' : bad && !hz ? '대처: 이 글자를 채우거나 깨우는 운(' + ZHI[h.z] + '·' + ZHI[(h.z + 6) % 12] + '·' + ZHI[(13 - h.z) % 12] + ')에는 잠잠하던 부담이 다시 움직일 수 있으니 미리 살피세요.' : '운용: 공망은 비어 있어 욕심보다 정신적인 일·연구·봉사에서 오히려 힘을 쓰기 쉬운 자리입니다.'));
+    });
+    var H = shinsalHits(a, c);
+    L.push('신살(神煞) 일람: ' + (H.length ? H.map(function (x) { return x.k + '(' + x.pos.join('·') + ')'; }).join(', ') + pp(H[H.length - 1].k, '이', '가') + ' 있습니다.' : '아래 표의 신살 가운데 원국에 든 것은 없습니다.') + '\n신살은 사주의 큰 틀(조후·격국·강약)을 바꾸지 않고, 그 위에 얹히는 성향과 사건의 색깔로만 봅니다. 그래서 점수에는 넣지 않고 풀이에만 씁니다. 천을귀인과 12신살은 위 2절에 있습니다.');
+    H.forEach(function (x) {
+      var S = SHS[x.k], weak = (x.k === '일덕' || x.k === '일귀' || x.k === '괴강') && dayHit;
+      var extra = x.k === '괴강' ? (a.str.lv >= 3 ? ' 일간의 힘이 넉넉해 괴강의 힘을 감당하는 편입니다.' : a.str.lv <= 1 ? ' 다만 일간의 힘이 약해 괴강의 센 기세가 부담으로 오기 쉬우니, 몸과 마음을 먼저 챙기세요.' : '') : x.k === '양인' ? (a.gs[3] / a.total >= 0.1 ? ' 원국에 관살이 있어 그 힘이 다스려집니다(羊刃駕殺).' : ' 원국에 관살이 약해 그 힘을 다스릴 틀을 스스로 세워야 합니다.') : x.k === '학당' && K.hits.some(function (h) { return HAKDANG[c.dayGan] === h.z; }) ? ' 다만 학당이 공망에 걸려(「學堂切不要犯空亡及沖破」) 배움이 결실로 이어지기까지 시간이 걸립니다.' : '';
+      L.push(x.k + '(' + S.h + '·' + S.e + '): ' + x.pos.join('·') + '에 있어 ' + S.m + '.' + extra + (weak ? ' 원국에 일지를 충·형하는 글자가 있어 그 힘이 조금 줄어듭니다.' : '') + '\n' + x.why + '. 출처: ' + S.src + (S.q ? ' 「' + S.q + '」' : '') + '.\n운용: ' + S.u + '.');
+    });
+    return L;
+  }
+  // 운(대운·세운·월운·일진)에서 만나는 공망·신살
+  function shinsalUn(a, c, p) {
+    if (!p || p.z == null) return { n: [], t: [] };
+    var dg = c.dayGan, K = kongNatal(a, c), n = [], t = [], zk = ZKO[p.z];
+    if (K.dk.indexOf(p.z) >= 0) { n.push('공망'); t.push('지지 ' + ZHI[p.z] + pp(zk, '은', '는') + ' 일주 공망(' + K.dk.map(function (z) { return ZHI[z]; }).join('') + ')에 들어 기대만큼 차지 않기 쉬우니, 큰 결정보다 준비와 점검에 쓰면 좋습니다.'); }
+    K.hits.forEach(function (h) {
+      if (h.z === p.z) { n.push('전실'); t.push('원국 ' + PNM[h.pos] + ' ' + ZHI[h.z] + '의 공망을 같은 글자가 와서 채웁니다(填實). 비어 있던 ' + KONG_DOM[h.pos] + '의 일이 실제로 움직입니다' + (h.v > 0.1 ? '. 반가운 글자라 기다리던 일이 이루어지기 쉽습니다.' : h.v < -0.1 ? '. 꺼리는 글자라 잠잠하던 부담이 드러날 수 있으니 살피세요.' : '.')); }
+      else if (Math.abs(h.z - p.z) === 6 || (h.z + p.z) % 12 === 1) { n.push('해공'); t.push('원국 ' + PNM[h.pos] + ' ' + ZHI[h.z] + '의 공망을 ' + (Math.abs(h.z - p.z) === 6 ? '충으로 깨워' : '합으로 묶어') + ' 풉니다(解空). ' + KONG_DOM[h.pos] + '의 일이 살아납니다' + (h.v > 0.1 ? '.' : h.v < -0.1 ? '. 꺼리는 글자가 깨어나니 그 자리를 살피세요.' : '.')); }
+    });
+    var mz = c.month.z, td = TIANDE[mz], wd = [8, 6, 2, 0][mz % 4];
+    if ((td[0] === 'g' && p.g === td[1]) || (td[0] === 'z' && p.z === td[1])) { n.push('천덕'); t.push('천덕귀인(' + (td[0] === 'g' ? GAN[td[1]] : ZHI[td[1]]) + ')이 들어와 어려운 일이 풀려 가기 쉽습니다.'); }
+    if (p.g === wd) { n.push('월덕'); t.push('월덕귀인(' + GAN[wd] + ')이 들어와 위기에서 도움을 받기 쉽습니다.'); }
+    if (TAIJI[dg].indexOf(p.z) >= 0) { n.push('태극'); t.push('태극귀인(' + ZHI[p.z] + ')이 들어와 시작한 일을 매듭짓고 공부·연구에서 이름을 얻기 쉽습니다.'); }
+    if (HAKDANG[dg] === p.z) { n.push('학당'); t.push('학당귀인(' + ZHI[p.z] + ')이 들어와 배움과 시험에 힘이 붙습니다.'); }
+    if (MUNCHANG[dg] === p.z) { n.push('문창'); t.push('문창귀인(' + ZHI[p.z] + ', 통설)이 들어와 글과 문서 일이 잘 풀립니다.'); }
+    if (GEUMYEO[dg] === p.z) { n.push('금여'); t.push('금여(' + ZHI[p.z] + ')가 들어와 좋은 사람과 인연이 닿고 생활이 넉넉해지기 쉽습니다.'); }
+    if (YANGIN[dg] === p.z) { n.push('양인'); t.push('양인(' + ZHI[p.z] + ')이 들어와 기세가 강해지니, 결단은 빠르게 하되 말과 몸가짐을 한 번 더 살피세요.'); }
+    if (GOEGANG.indexOf(p.gz) >= 0) { n.push('괴강'); t.push(p.gz + pp(ZKO[p.z], '은', '는') + ' 괴강이라 기세가 강해집니다. 힘이 넉넉하면 크게 펼치고, 재물·자리 욕심은 한 번 더 살피세요.'); }
+    if (BAEKHO.indexOf(p.gz) >= 0) { n.push('백호'); t.push(p.gz + pp(ZKO[p.z], '은', '는') + ' 백호(통설)라 몸을 쓰는 일과 운전·시술에서 안전을 한 번 더 챙기세요.'); }
+    return { n: n, t: t };
+  }
+  /* ---------- 적천수(滴天髓)로 본 짜임: 풀이에만 쓰고 점수에는 넣지 않습니다 ---------- */
+  var EHJ = '木火土金水';
+  function jcsStruct(a, c) {
+    var dg = c.dayGan, dE = el(dg), T = a.total, pct = a.es.map(function (v) { return v / T; }), L = [];
+    var R = function (e) { return a.role[grp(dg, e)]; }, NM = function (e) { return EHJ[e] + '(' + E_KO[e] + '·' + G_TH[grp(dg, e)].slice(0, 2) + ')'; };
+    var cols = COLS4(c), stems = cols.filter(function (x) { return x[0] !== '일'; });
+    var where = function (e) { return cols.filter(function (x) { return (x[0] !== '일' && el(x[1].g) === e) || ZHI_E[x[1].z] === e; }).map(function (x) { return x[0]; }).filter(function (v, i, s) { return s.indexOf(v) === i; }); };
+    // 1. 원류(源流): 가장 왕한 기운에서 상생으로 어디까지 흘러 어디서 머무는가. 있다고 보는 기준 5%는 정한 값
+    var src = pct.indexOf(Math.max.apply(null, pct)), path = [src], e = src;
+    while (path.length < 5 && pct[(e + 1) % 5] >= 0.05) { e = (e + 1) % 5; path.push(e); }
+    var stop = path[path.length - 1], full = path.length === 5, blk = (stop + 1) % 5, wz = where(stop);
+    var late = wz.some(function (p) { return p === '일' || p === '시'; }), early = wz.some(function (p) { return p === '년' || p === '월'; });
+    L.push('원류(源流·기운이 흘러가는 길): ' + (full ? '가장 큰 기운에서 시작해 다섯 기운을 끊김 없이 돌아 흐릅니다.' : R(stop) > 0 ? '기운이 흘러가 반가운 곳에 머무르는(好歸路) 사주입니다.' : R(stop) < 0 ? '기운이 흘러가다 꺼리는 곳에서 머무르는 사주라, 흐름을 반가운 쪽으로 돌려 주는 운이 중요합니다.' : '기운이 흘러가 무난한 곳에 머무릅니다.') + '\n원류의 머리(源頭)는 가장 왕한 ' + NM(src) + '이고, 상생으로 ' + path.map(function (x) { return EHJ[x]; }).join('→') + (full ? '까지 한 바퀴 이어집니다.' : '에서 멈춥니다. 다음 고리인 ' + NM(blk) + pp(E_KO[blk], '이', '가') + ' 원국에 거의 없어(5% 미만) 흐름이 여기서 막힙니다.') + (full ? '' : ' 머무는 곳 ' + EHJ[stop] + pp(E_KO[stop], '은', '는') + ' ' + (wz.length ? wz.join('·') + '주에 있어 ' + (late && !early ? '스스로 일군 자리와 자녀 쪽(일·시)에서' : early && !late ? '집안과 부모 쪽(년·월)에서' : '삶 전반에서') + ' 그 결실이 드러나기 쉽습니다.' : '지장간 속에만 있습니다.')) + '\n적천수 「源流」: 「何處起根源？流到何方住？機括此中求，知來亦知去。」 원주: 「只論取最多最旺，而可以為滿局之祖宗者，為源頭也」. 임철초: 「總要流通生化，收局得美為佳」.\n' + (full ? '운용: 흐름이 막힘없으니 한쪽이 지나치게 커지는 운만 살피면 됩니다.' : R(blk) > 0 ? '보완: 막힌 고리인 ' + EHJ[blk] + pp(E_KO[blk], '이', '가') + ' 반가운 기운이라, 이 기운이 운에서 올 때 흐름이 뚫려 크게 움직입니다.' : R(blk) < 0 ? '대처: 막힌 고리인 ' + EHJ[blk] + pp(E_KO[blk], '은', '는') + ' 꺼리는 기운이라, 흐름이 지금 자리에 머무는 편이 오히려 낫습니다. 이 기운이 크게 올 때는 무리하지 마세요.' : '운용: 막힌 고리인 ' + EHJ[blk] + pp(E_KO[blk], '이', '가') + ' 운에서 오면 흐름이 한 단계 더 이어집니다.'));
+    // 2. 통관(通關): 맞서는 두 큰 세력 사이에 다리가 있는가. 큰 세력 25% 이상, 다리 5% 이상은 정한 값
+    var pairs = [];
+    for (var i = 0; i < 5; i++) { var j = (i + 2) % 5; if (pct[i] >= 0.25 && pct[j] >= 0.25) pairs.push([i, j, (i + 1) % 5]); }
+    if (pairs.length) pairs.forEach(function (q) {
+      var ok = pct[q[2]] >= 0.05;
+      L.push('통관(通關·맞선 두 세력의 다리): ' + EHJ[q[0]] + pp(E_KO[q[0]], '과', '와') + ' ' + EHJ[q[1]] + pp(E_KO[q[1]], '이', '가') + ' 둘 다 커서 서로 맞서는 사주입니다. ' + (ok ? '다행히 둘을 이어 주는 ' + EHJ[q[2]] + pp(E_KO[q[2]], '이', '가') + ' 있어 다툼이 흐름으로 바뀝니다.' : '둘을 이어 줄 ' + EHJ[q[2]] + pp(E_KO[q[2]], '이', '가') + ' 원국에 거의 없어 그 사이가 막혀 있습니다.') + '\n' + NM(q[0]) + ' ' + Math.round(pct[q[0]] * 100) + '%가 ' + NM(q[1]) + ' ' + Math.round(pct[q[1]] * 100) + '%를 극하는 자리이고, 다리 ' + NM(q[2]) + pp(E_KO[q[2]], '은', '는') + ' ' + Math.round(pct[q[2]] * 100) + '%입니다. 적천수 「通關」 원주: 「木土而要火，火金而要土，土水而要金」. 임철초: 「倘原局無印，必須歲運逢印，向而通之」.\n' + (ok ? '운용: ' + EHJ[q[2]] + ' 기운이 더해지는 운에 두 세력이 함께 쓰여 일이 크게 풀립니다.' : '보완: ' + EHJ[q[2]] + ' 기운이 운에서 올 때 막힌 관이 열려(此關若通) 오래 엇갈리던 일이 풀립니다. 평소에는 두 영역(' + G_EASY[grp(dg, q[0])] + '·' + G_EASY[grp(dg, q[1])] + ') 사이에서 한쪽을 무리하게 밀지 마세요.'));
+    });
+    else L.push('통관(通關·맞선 두 세력의 다리): 서로 맞서는 두 큰 세력(각 25% 이상)이 없어 따로 다리가 필요한 짜임은 아닙니다.\n적천수 「通關」: 「關內有織女，關外有牛郎，此關若通也，相邀入洞戶」.');
+    // 3. 진신·가신(眞神·假神): 용신이 월령을 얻고 천간에 드러났는가, 꺼리는 글자가 곁에서 어지럽히는가
+    var yS = a.yStem, yE = el(yS), mE = ZHI_E[c.month.z], sE = a.sary ? el(GAN.indexOf(a.sary.stem)) : mE;
+    var deuk = mE === yE || sE === yE, hidM = HIDE[c.month.z].split('').some(function (ch) { return el(GAN.indexOf(ch)) === yE; });
+    var yCols = stems.filter(function (x) { return el(x[1].g) === yE; }), tou = yCols.length > 0;
+    var gE = a.gi >= 0 ? (dE + a.gi) % 5 : -1, badE = [gE].concat(a.bing.map(function (g) { return (dE + g) % 5; })).filter(function (v, i, s) { return v >= 0 && v !== yE && s.indexOf(v) === i; });
+    var ord = { 년: 0, 월: 1, 일: 2, 시: 3 }, gCols = stems.filter(function (x) { return badE.indexOf(el(x[1].g)) >= 0; });
+    var touch = [];
+    yCols.forEach(function (y) { gCols.forEach(function (g) { if (Math.abs(ord[y[0]] - ord[g[0]]) === 1 && (el(g[1].g) + 2) % 5 === yE) touch.push(g[0] + '간 ' + GAN[g[1].g] + pp(GK[g[1].g], '이', '가') + ' ' + y[0] + '간 ' + GAN[y[1].g] + pp(GK[y[1].g], '을', '를') + ' 바로 곁에서 극'); else if (Math.abs(ord[y[0]] - ord[g[0]]) === 1 && Math.abs(y[1].g - g[1].g) === 6) touch.push(g[0] + '간 ' + GAN[g[1].g] + pp(GK[g[1].g], '이', '가') + ' ' + y[0] + '간 ' + GAN[y[1].g] + pp(GK[y[1].g], '을', '를') + ' 바로 곁에서 충'); }); });
+    var nearMe = gCols.filter(function (g) { return g[0] === '월' || g[0] === '시'; });
+    L.push('진신·가신(眞神·假神·용신이 제때 제자리에 섰는가): ' + (deuk && tou ? '용신이 태어난 달의 힘을 얻고 천간에도 드러나 「聚得真」, 곧 참된 용신을 얻은 사주입니다.' : tou ? '용신이 천간에 드러났지만 태어난 달의 힘은 받지 못해, 운에서 힘을 보태 줄 때 제대로 쓰입니다.' : deuk ? '용신이 태어난 달의 힘은 얻었지만 천간에 드러나지 않아, 운에서 드러날 때 크게 쓰입니다.' : hidM ? '용신이 월지 속에 숨어 있어 「暗處尋真」, 드러나는 운을 기다리는 사주입니다.' : '용신이 월령에도 천간에도 없어, 운에서 와야 비로소 쓰이는 사주입니다.') + (touch.length ? ' 다만 꺼리는 글자가 용신 바로 곁에 붙어 있어 맑음이 흐려지기 쉽습니다(假神亂真).' : gCols.length ? ' 꺼리는 글자가 있지만 용신과 떨어져 있어 크게 어지럽히지 않습니다.' : ' 꺼리는 글자가 천간에 드러나지 않아 맑습니다.') + '\n용신 ' + GAN[yS] + '(' + EHJ[yE] + '): 월령 ' + ZHI[c.month.z] + '(본기 ' + EHJ[mE] + (a.sary ? ', 사령 ' + a.sary.stem : '') + ') ' + (deuk ? '○' : '×') + ' · 천간 투출 ' + (tou ? yCols.map(function (x) { return x[0] + '간 ' + GAN[x[1].g]; }).join('·') : '없음') + (touch.length ? ' · ' + touch.join(', ') : '') + (gCols.length && !touch.length ? ' · 꺼리는 글자 ' + gCols.map(function (x) { return x[0] + '간 ' + GAN[x[1].g]; }).join('·') : '') + '. 적천수 「真神」: 「令上尋其聚得真，假神休要亂真神」. 임철초: 「日主所用之神，在提綱司令，又透出天干，謂聚得真… 縱有假神，安頓得好，不與真神緊貼… 亦無害也」.\n' + (touch.length ? '대처: 곁에 붙은 꺼리는 글자를 누르거나 묶어 주는 운이 오면 용신이 맑아집니다. 그 전에는 용신의 일을 한꺼번에 크게 걸지 마세요.' : '운용: ' + (tou ? '드러난 용신이 곧 이 사주의 쓰임이니, 그 기운의 일(' + G_EASY[grp(dg, yE)] + ')을 꾸준히 키우세요.' : '용신 ' + EHJ[yE] + '이 천간으로 오는 운을 기회로 삼으세요.')));
+    // 4. 유정·유력(有情·有力): 용신이 뿌리와 도움을 갖추고 일간 곁에 있는가
+    var rootY = cols.some(function (x) { return HIDE[x[1].z].split('').some(function (ch) { return el(GAN.indexOf(ch)) === yE; }); });
+    var heE = (yE + 4) % 5, help = pct[heE] >= 0.05;
+    var ryoku = rootY && (help || pct[yE] >= 0.15), jeong = yCols.some(function (x) { return x[0] === '월' || x[0] === '시'; }) || ZHI_E[c.day.z] === yE;
+    L.push('유정·유력(有情·有力·용신의 힘과 거리): ' + (ryoku && jeong ? '용신이 힘도 있고 나와 가까이 붙어 있어, 타고난 쓰임을 바로 꺼내 쓸 수 있는 사주입니다.' : ryoku ? '용신은 힘이 있지만 나와 조금 떨어져 있어, 쓰려면 의식해서 가까이 두어야 합니다.' : jeong ? '용신이 나와 가까이 있지만 뿌리나 도움이 약해, 운에서 힘을 받을 때 제대로 쓰입니다.' : '용신이 힘도 약하고 멀리 있어 「清枯」에 가까우니, 운에서 용신이 올 때를 잘 잡아야 합니다.') + (nearMe.length ? ' 꺼리는 글자가 일간 바로 곁(' + nearMe.map(function (x) { return x[0] + '간 ' + GAN[x[1].g]; }).join('·') + ')에 있어 그 영향을 먼저 받기 쉽습니다.' : '') + '\n뿌리(지지 속 ' + EHJ[yE] + ') ' + (rootY ? '○' : '×') + ' · 생해 주는 ' + EHJ[heE] + ' ' + Math.round(pct[heE] * 100) + '% · 일간 곁(월간·시간·일지) ' + (jeong ? '○' : '×') + '. 적천수 「清氣」 임철초: 「喜神宜得地逢生，與日主緊貼者佳；忌神宜失勢臨絕，與日主遠隔者美」, 「濁氣」: 「清枯者，不特日主無根之謂也，即日主有氣，而用神無氣者，亦是也」.\n' + (ryoku && jeong ? '운용: 용신의 일을 생활의 중심에 두면 힘이 오래 갑니다.' : '보완: ' + (!rootY ? '용신의 뿌리가 되는 지지(' + ZHI.split('').filter(function (z, k) { return HIDE[k].split('').some(function (ch) { return el(GAN.indexOf(ch)) === yE; }); }).join('·') + ')가 오는 운에 힘이 붙습니다. ' : '') + (!jeong ? '용신 ' + EHJ[yE] + '의 일(' + G_EASY[grp(dg, yE)] + ')을 가까이 두는 생활 습관이 도움이 됩니다.' : '용신을 생해 주는 ' + EHJ[heE] + ' 기운의 일을 함께 키우세요.')));
+    return L;
+  }
   var NJ = [
     ['형제·동료·경쟁', '동업자나 친구와의 일, 지출과 경쟁'],
     ['표현·활동·' + '자녀', '말과 기획, 새로 만들어 내는 일'],
@@ -923,6 +1055,7 @@
       if (w) out.push('원국 ' + PNM[x[0]] + ' ' + ZHI[z] + ' ↔ 오늘 ' + ZHI[il.z] + ' · ' + w[0] + ': ' + w[1]);
     });
     if (GUIN[c.dayGan].indexOf(il.z) >= 0) out.push('천을귀인(天乙貴人): 오늘 지지 ' + ZHI[il.z] + pp('자축인묘진사오미신유술해'[il.z], '은', '는') + ' 일간의 귀인입니다. 도움을 청하거나 윗사람을 만나기 좋은 날입니다.');
+    var shU = shinsalUn(a, c, il); if (shU.t.length) out.push('오늘의 신살·공망 · ' + shU.n.join('·') + ': ' + shU.t[0] + (shU.t.length > 1 ? '\n' + shU.t.slice(1).join(' ') : '') + '\n출처는 원국 분석의 「공망과 신살」 항목에 밝혀 두었습니다. 점수에는 넣지 않습니다.');
     [['대운', o.dae], ['세운', o.se]].forEach(function (x) {
       var q = x[1]; if (!q) return;
       var g = groupOf(q.tg), gg = a.gy.good.indexOf(q.tg) >= 0, gb = a.gy.bad.indexOf(q.tg) >= 0;
@@ -1316,6 +1449,14 @@
     st.push({ h: '재물의 흐름', t: way.replace(/^재물로 보면 /, '') + cap + wtxt });
     st.push({ h: '일과 적성', t: '타고난 결로는 ' + JOB_G[a.yong] + ' 쪽에서 운이 잘 붙습니다. 일하는 방식은 ' + jobT });
     st.push({ h: '사람과 귀인', t: ppl.replace(/^사람 운으로 보면 /, '') });
+    (function () {
+      var H = shinsalHits(a, c), K = kongNatal(a, c), tx = [];
+      H.slice(0, 3).forEach(function (x) { tx.push(x.pos.join('·') + '의 ' + x.k + '(' + SHS[x.k].e + ')' + pp(SHS[x.k].e, '은', '는') + ' ' + SHS[x.k].m.replace(/습니다$/, '다는 뜻입니다') + '.'); });
+      K.hits.forEach(function (h) { tx.push(PNM[h.pos] + ' ' + ZHI[h.z] + pp(ZKO[h.z], '은', '는') + ' 공망' + (h.hae.length ? '이지만 원국 안에서 풀려 있어 크게 비지 않습니다.' : h.v > 0.1 ? '이라 ' + KONG_DOM[h.pos] + '에서 바라는 만큼 채워지지 않기 쉬우니, 그 글자가 운에서 올 때를 기다려 매듭지으면 좋습니다.' : h.v < -0.1 ? '이라 꺼리는 기운이 비어 있어 ' + KONG_DOM[h.pos] + '의 부담이 오히려 가볍습니다.' : '이라 ' + KONG_DOM[h.pos] + '의 일은 욕심보다 마음을 채우는 쪽으로 흐르기 쉽습니다.')); });
+      if (tx.length) st.push({ h: '타고난 별과 비어 있는 자리', t: tx.join(' ') });
+      var J = jcsStruct(a, c)[0].split('\n')[0].replace(/^[^:]+: /, '');
+      st.push({ h: '기운이 흘러가는 길', t: '적천수의 원류(源流)로 보면, ' + J });
+    })();
     st.push({ h: '연애와 결혼', t: love.replace(/^연애와 결혼은 /, '') });
     st.push({ h: '인생의 흐름', t: life + (now ? ' ' + (now.dae ? '지금 지나고 있는 ' + now.dae.gz + ' 대운은 ' + (dv > 0.15 ? '순풍이 부는 10년이라, 계획해 둔 일을 넓혀 가기 좋은 때입니다.' : dv < -0.15 ? '내실을 다지는 10년이라, 확장보다 실력과 자산을 다져 두면 다음 대운에서 크게 쓰입니다.' : '큰 기복이 없는 10년이라, 세운의 좋은 해를 기회로 삼으면 됩니다.') + ' ' : '') + '올해 ' + now.se.gz + '년은 ' + (sv > 0.15 ? '용신을 돕는 해라 미뤄 둔 시도를 꺼내 보기 좋습니다.' : sv < -0.15 ? '조심스럽게 다지며 지나갈 해입니다.' : '평이한 해라 기반을 다지는 데 쓰면 좋습니다.') : '') + ' 이 사주는 ' + (rs >= 5 ? '넘어져도 금방 다시 일어서는 오뚝이형' : rs >= 3 ? '휘어지되 부러지지 않는 대나무형' : '섬세해서 큰 일 뒤에는 쉬어 가야 하는 유리컵형') + '이니, ' + (rs >= 5 ? '두려워하지 말고 여러 번 시도하는 쪽이 이롭습니다.' : rs >= 3 ? '흐름이 차분한 시기에는 쉬어 가는 구간을 미리 두면 오래 갑니다.' : '한 번에 크게 걸기보다 나누어 쌓아 가는 쪽이 이롭습니다.') + ' 같은 사주라도 어떤 환경에서 어떤 선택을 하느냐에 따라 전혀 다르게 펼쳐지니, 이 풀이는 정해진 운명이 아니라 내 기운을 쓰는 지도로 삼으시면 됩니다.' });
     // 더 자세한 풀이: 네 기둥, 글자끼리의 관계, 십성의 짜임, 용신의 자리, 대운 10년씩
@@ -1419,6 +1560,8 @@
     out.story = st;
     out.summary = o5;
     out.career = careerTxt(a, c);
+    out.sinsal = shinsalNatal(a, c);
+    out.jcs = jcsStruct(a, c);
     return out;
   }
 
@@ -1500,6 +1643,7 @@
     var t3 = (vs > 0.12 ? DO_P[p.tg][0] : DO_P[p.tg][1]) + '. ' + (p.tz !== p.tg ? (vz > 0.12 ? DO_P[p.tz][0] : DO_P[p.tz][1]) + '. ' : '');
     t3 += '지지 ' + p.gz[1] + pp(zk, '은', '는') + ' 태어난 해 기준 ' + SS[k] + '(' + SSH[k] + ')이라 ' + SS_EV[k][0] + '기 쉽습니다. ' + (v > 0 ? SS_EV[k][1] : SS_EV[k][2]) + '.';
     story.push({ h: '이렇게 쓰세요', t: t3 });
+    var shP = shinsalUn(a, c, p); if (shP.t.length) story.push({ h: '신살과 공망', t: shP.t.join(' ') });
     // 분야별(대운·세운·월운): 그 운의 십성이 분야에 닿는지, 원국 궁위와 합충하는지로 봅니다
     var hv = function (g) { var r = []; if (gS === g) r.push(vs); if (gZ === g) r.push(vz); return r.length ? r.reduce(function (x, y) { return x + y; }, 0) / r.length : null; };
     var pr2 = function (q) { if (!q) return 0; if (Math.abs(q.z - p.z) === 6) return -1; if ((q.z + p.z) % 12 === 1) return 1; return 0; };
@@ -1527,7 +1671,7 @@
       ['투출·뿌리', (RI.tc.length ? p.gz[0] + ' 투청(' + RI.tc.join('·') + ')' : RI.root ? p.gz[0] + ' 뿌리 있음' : p.gz[0] + ' 뿌리 없음') + (RI.rz.length ? ' / ' + p.gz[1] + '→' + RI.rz.join('·') + ' 뿌리' : ''), 'n'],
       ['12운성', '일간 ' + s1 + ' · 용신 ' + s2, STG_W[s1] >= 0.4 ? 'g' : STG_W[s1] <= -0.2 ? 'b' : 'n'],
       ['원국과 합충', rlS.length ? rlS.join(' / ') : '크게 얽히지 않음', 'n'],
-      ['신살', SS[k] + '(' + SSH[k] + ')', 'n']
+      ['신살', SS[k] + '(' + SSH[k] + ')' + (shP.n.length ? ' · ' + shP.n.join('·') : ''), 'n']
     ];
     var out = { kind: kind, gz: p.gz, v: v, grade: gr, head: head, story: story, fields: fields, table: table };
     if (opt.years) out.years = opt.years.map(function (y) {
