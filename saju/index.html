@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-11o">
+<meta name="app-version" content="2026-12-12a">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -149,8 +149,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .pc.on{border-color:var(--seal)}.pc.on button:first-child{font-weight:600}
 .pc button.warn{color:#fff;background:var(--seal)}
 #editing{font-size:14px;color:var(--mute)}
-.c.s-good::after,.c.s-ok::after,.c.s-bad::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px}
-.c.s-good::after{background:var(--wood)}.c.s-ok::after{background:light-dark(#9cc9b0,#3f7a5a)}.c.s-bad::after{background:var(--fire)}
+.c.s-good::after,.c.s-ok::after,.c.s-bad1::after,.c.s-bad::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px}
+.c.s-good::after{background:var(--wood)}.c.s-ok::after{background:light-dark(#9cc9b0,#3f7a5a)}.c.s-bad1::after{background:light-dark(#e8a39a,#8a3b32)}.c.s-bad::after{background:var(--fire)}
 .sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .meter{height:10px;border-radius:5px;background:light-dark(#ece8df,#2b2b30);position:relative;margin:6px 0}
 .meter i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--earth)}.meter b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
@@ -242,7 +242,7 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
    </div>
    <div id="cal" class="cal"></div>
    <p class="note mob">날짜를 누르면 아래에 그날의 네 운과 해설이 나옵니다. 빨간 점은 절입일입니다.</p>
-   <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>길(吉)</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>소길(小吉)</span><span><i class="sw" style="background:var(--fire)"></i>흉(凶)</span><span>선 없음은 평(平)</span></div>
+   <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>길(吉)</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>소길(小吉)</span><span><i class="sw" style="background:light-dark(#e8a39a,#8a3b32)"></i>소흉(小凶)</span><span><i class="sw" style="background:var(--fire)"></i>흉(凶)</span><span>선 없음은 평(平)</span></div>
   </section>
  </div>
  <section class="panel" id="dayp"></section>
@@ -357,7 +357,7 @@ function cell(y,m,d){
  const o=C.day(y,m,d,chart), w=new Date(y,m-1,d).getDay(), key=ymd(y,m,d);
  const t=ymd(now.getFullYear(),now.getMonth()+1,now.getDate())===key;
  const mini=chart?[['월',o.wol],['세',o.se],['대',o.dae]].map(r=>`<div class="mini"><b>${r[0]}</b>${hz(r[1])}<span class="t">${tg(r[1])}</span></div>`).join(''):'';
- const sc=chart?RD.dayMark(A,o):0, sk=!chart?'':sc>=0.45?' s-good':sc>=0.15?' s-ok':sc<=-0.3?' s-bad':'';
+ const sk=!chart?'':({g2:' s-good',g1:' s-ok',b1:' s-bad1',b2:' s-bad'})[RD.grade(RD.dayMark(A,o))[1]]||'';
  return `<div class="c${sk}${w===0?' sun':w===6?' sat':''}${t?' today':''}${o.jq?' jqd':''}${sel.y===y&&sel.m===m&&sel.d===d?' sel':''}" data-d="${d}" tabindex="0">
   <div class="top"><span class="dn" data-w="(${WD[w]})">${d}</span><span class="lu">${o.leap?'윤':''}${o.lm}.${o.ld}</span></div>
   ${o.jq?`<div class="jq">${C.JQ_KO[o.jq.name]} ${o.jq.time}</div>`:''}
@@ -387,8 +387,8 @@ function renderDay(){
  if(!chart){$('dayp').innerHTML=h+'<p class="note">명식을 저장하면 이날의 대운·세운·월운·일운과 일운 해설이 나옵니다.</p>';return}
  const r=RD.day(A,chart,o);
  const ys=r.yStem;
- h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>총운</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
-   <p class="sub2"><span class="nw">바탕 운(대운·세운·월운) <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span> · <span class="nw">오늘 일진 <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span></p></div></div>
+ h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>오늘</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
+   <p class="sub2"><span class="nw">일진 70% <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span> · <span class="nw">바탕 운(대운·세운·월운) 30% <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span></p></div></div>
   ${storyH(r.story)}
   ${fieldsH('분야별 오늘',r.fields)}
   <details class="more"><summary>자세한 근거 · 운별 십신과 희기</summary>
