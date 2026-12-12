@@ -1421,7 +1421,7 @@
     var way = jae < 0.06 ? '재물로 보면 재성이 약해 돈을 직접 좇기보다 실력과 자격, 이름을 쌓을수록 그것이 돈으로 바뀌는 사주입니다.' : sik >= 0.1 ? '재물로 보면 재능이 돈을 낳는 구조(식상생재)라, 기술과 말, 아이디어를 상품으로 만들 때 돈이 붙습니다.' : cnt('편재') > cnt('정재') ? '재물로 보면 편재가 앞서 사업이나 거래처럼 큰 흐름을 굴려서 버는 방식이 잘 맞습니다.' : '재물로 보면 정재가 앞서 월급과 꾸준한 저축처럼 차곡차곡 쌓는 방식이 잘 맞습니다.';
     var cap = a.gg ? ' 다만 내 힘과 형제·동료의 기운(비겁)은 넉넉한데 재물의 자리가 작은 짜임(군겁쟁재)' + (a.gg.strong ? '이라, 들어온 돈을 여러 사람이 나눠 갖게 되기 쉽습니다. ' : '의 결이 있어, 돈이 얽힌 관계는 한 번 더 살피면 좋습니다. ') + (a.gg.strong ? '동업이나 보증, 지인과의 돈거래는 몫과 기한을 처음부터 문서로 정해 두고, 모은 돈은 따로 묶어 두면 지키는 힘이 커집니다.' : '다행히 ' + (a.gg.ease[0].indexOf('식상') === 0 ? '재능을 돈으로 바꾸는 길(식상)' : '나를 다잡아 주는 규칙과 책임(관성)') + '이 있어 다툼보다 나눔으로 흐르기 쉬우니, 그 길을 넓혀 두면 좋습니다.') : S2.lv <= 1 && jae >= 0.25 ? ' 다만 재물이 크고 내 힘이 약한 편(재다신약)이라, 큰돈일수록 혼자 쥐기보다 믿을 사람과 나눠 관리할 때 더 많이 남습니다.' : S2.lv >= 3 && jae >= 0.1 ? ' 내 힘이 튼튼해 들어온 재물을 지켜 내는 힘도 있습니다.' : S2.lv >= 3 ? ' 힘은 넉넉한데 재물의 자리가 작아 몫을 나눠 갖게 되기 쉬우니, 계약과 몫은 처음부터 분명히 해 두세요.' : '';
     var wd = dys.filter(function (x) { return x.age >= 20 && x.age < 70 && (x.g.indexOf(2) >= 0 || x.g.indexOf(1) >= 0) && x.v > 0.05; }).sort(function (x, y) { return y.v - x.v; }).slice(0, 2).sort(function (x, y) { return x.age - y.age; });
-    var wtxt = wd.length ? ' 돈이 모이기 좋은 때는 ' + wd.map(ageTxt).join('과 ') + '입니다.' : '';
+    var wtxt = wd.length ? ' 돈이 모이기 좋은 때는 ' + wd.map(ageTxt).join(', ') + '입니다.' : '';
     // 대운의 큰 흐름
     var dz = dys.filter(function (x) { return x.age >= 15 && x.age < 70; }), best = dz.slice().sort(function (x, y) { return y.v - x.v; })[0], worst = dz.slice().sort(function (x, y) { return x.v - y.v; })[0];
     var life = best ? '인생 전체로 보면 ' + ageTxt(best) + pp('운', '이', '가') + ' 가장 힘이 실리는 전성기입니다.' + (worst && worst !== best && worst.v < 0 ? ' 반대로 ' + ageTxt(worst) + '은 속도를 줄이고 내실을 다지며 쉬어 갈 시기입니다.' : '') : '';
@@ -1867,5 +1867,63 @@
     return { pct: pct, hi: hi, lo: lo, txt: txt };
   }
   var E_EN = ['wood', 'fire', 'earth', 'metal', 'water'];
-  return { glossary: glossary, period: period, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
+  /* ---------- 생활 풀이: 용어·한자 없이 일상어로 새로 쓴 풀이. 점수·등급은 명리 풀이와 같은 값을 씁니다 ---------- */
+  var GK_KO = '갑을병정무기경신임계', ZK_KO = '자축인묘진사오미신유술해';
+  var EZ_G = ['동료와 경쟁', '표현과 재주', '돈과 실속', '일과 책임', '배움과 도움'];
+  var EZ_E = ['나무(시작·성장)', '불(열정·표현)', '흙(믿음·꾸준함)', '쇠(정리·결단)', '물(지혜·휴식)'];
+  var EZ_DAY = { g2: '기운이 잘 받쳐 주는 날이에요. 미뤄 둔 일을 꺼내 보기 좋아요.', g1: '조금씩 힘이 붙는 날이에요. 하던 일을 한 걸음 더 밀어 보세요.', n: '크게 좋지도 나쁘지도 않은, 무난하게 흘러가는 날이에요.', b1: '조금 쉬어 가면 좋은 날이에요. 새 일보다 하던 일을 챙기세요.', b2: '몸과 마음을 아끼며 지키는 날이에요. 큰 결정은 다른 날로 미뤄 두세요.' };
+  var EZ_PER = { g2: ['힘이 잘 붙는', '하고 싶던 일을 크게 펼쳐 보기 좋아요.'], g1: ['조금씩 힘이 붙는', '준비해 둔 일을 하나씩 실행해 보세요.'], n: ['무난하게 흘러가는', '하던 일을 꾸준히 이어 가면 충분해요.'], b1: ['쉬어 가며 다지는', '새로 벌이기보다 실력과 기반을 다져 두세요.'], b2: ['몸을 낮추고 지키는', '무리한 확장은 미루고 건강과 살림을 먼저 챙기세요.'] };
+  var EZ_TREND = function (v) { return v >= 0.12 ? '힘이 붙는 때' : v <= -0.12 ? '차분히 다지는 때' : '무난한 때'; }, EZ_IE = function (w) { return w + pp(w, '이에요', '예요'); };
+  // 남은 한자·용어를 일상어로 바꾸고, 그래도 전문 용어가 남는 문장은 뺍니다
+  var EZ_W = [[/비겁/g, '동료·경쟁 기운'], [/식상/g, '표현·재주 기운'], [/재성/g, '돈 기운'], [/관성/g, '일·책임 기운'], [/관살/g, '일·책임 기운'], [/인성/g, '배움·도움 기운'], [/용신/g, '나를 살리는 기운'], [/희신/g, '돕는 기운'], [/기신/g, '부담 되는 기운'], [/대운/g, '10년 운'], [/세운/g, '올해 운'], [/월운/g, '이달 운'], [/일진/g, '오늘 기운'], [/천을귀인으로는/g, '띠로 보면']];
+  var EZ_BAD = /[一-鿿]|「|천간|지지|지장간|십성|십신|12운성|격국|상신|파격|조후|투출|통근|공망|신살|육합|삼합|반합|방합|천간합|충하|충을|충으로|충이|형\(|원국|일간|일지|월지|년지|시지|병약|득령|득지|신강|신약|태강|태약|궁위|합화|합하여|설기|제화|귀인\(|천을/;
+  function plain(t) {
+    if (!t) return '';
+    t = String(t).replace(/\([^()]*\)/g, '').replace(/（[^（）]*）/g, '');
+    EZ_W.forEach(function (w) { t = t.replace(w[0], w[1]); });
+    return t.split(/(?<=[.!?요])\s+|\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !EZ_BAD.test(s) && !/^(운용|보완|대처):?$/.test(s); }).join(' ').replace(/\s{2,}/g, ' ').trim();
+  }
+  function ezKo(p) { return p ? GK_KO[p.g] + ZK_KO[p.z] : ''; }
+  function ezFields(fs) { return fs.map(function (f) { return { h: f.h, g: f.g, t: plain(f.t) || (f.g[1] === 'g' ? '좋은 흐름이에요.' : f.g[1] === 'b' ? '조금 조심하면 좋아요.' : '평소와 비슷해요.'), tip: f.fix ? f.fix.acts[0] : '' }; }); }
+  function easyDay(a, c, o, r) {
+    r = r || day(a, c, o);
+    var il = o.il, g1 = groupOf(il.tg), g2 = groupOf(il.tz), cls = r.grade[1];
+    var yE = el(a.yStem), fs = ezFields(r.fields), B = [];
+    B.push({ h: '오늘은 어떤 날', t: EZ_DAY[cls] + ' ' + (g1 === g2 ? EZ_G[g1] : EZ_G[g1] + ', ' + EZ_G[g2]) + '에 관한 일이 눈에 띄기 쉬워요. 구체적으로는 ' + NJ[g1][1] + (g2 !== g1 ? ', 그리고 ' + NJ[g2][1] : '') + '이 움직이는 날이에요.' });
+    var good = fs.filter(function (f) { return f.g[1] === 'g'; }).map(function (f) { return f.h + ': ' + f.t; });
+    var bad = fs.filter(function (f) { return f.g[1] === 'b'; }).map(function (f) { return f.h + ': ' + f.t + (f.tip ? ' 이렇게 해 보세요: ' + f.tip + '.' : ''); });
+    var dv = pval(a, il);
+    if (dv >= 0) good.unshift(DO[il.tg][0] + '.'); else bad.unshift(DO[il.tg][1] + '.');
+    if (good.length) B.push({ h: '하면 좋은 일', list: good });
+    if (bad.length) B.push({ h: '조심하면 좋은 일', list: bad });
+    B.push({ h: '요즘 흐름', t: [o.wol ? '이번 달은 ' + EZ_TREND(pval(a, o.wol)) : '', o.se ? '올해는 ' + EZ_TREND(pval(a, o.se)) : '', o.dae ? '지금의 10년은 ' + EZ_TREND(pval(a, o.dae)) : ''].filter(Boolean).join(', ').replace(/때$/, '때예요') + '. 자세한 내용은 아래 이달·올해·10년 풀이에서 볼 수 있어요.' });
+    B.push({ h: '기운을 돋우는 법', t: '나에게 힘이 되는 기운은 ' + EZ_E[yE] + '의 기운이에요. ' + E_ACT[yE] + ' 같은 것이 도움이 돼요.' });
+    return { head: EZ_DAY[cls], blocks: B, fields: fs };
+  }
+  function easyPeriod(a, c, kind, p, pr) {
+    if (!p) return null;
+    pr = pr || period(a, c, kind, p);
+    var U = kind === '대운' ? '10년' : kind === '세운' || kind === '년운' ? '한 해' : '한 달', cls = pr.grade[1], gs = groupOf(p.tg), gz = groupOf(p.tz), v = pval(a, p);
+    var head = '이 ' + U + pp(U, '은', '는') + ' ' + EZ_PER[cls][0] + ' ' + U + pp(U, '이에요', '예요') + '. ' + EZ_PER[cls][1];
+    var B = [{ h: '어떤 ' + U + '인가', t: head + ' ' + (gs === gz ? EZ_G[gs] : EZ_G[gs] + pp(EZ_G[gs], '과', '와') + ' ' + EZ_G[gz]) + pp(EZ_G[gz], '이', '가') + ' 중심이 되는 ' + U + pp(U, '이에요', '예요') + '. ' + (vS(a, p) > 0.12 ? DO_P[p.tg][0] : DO_P[p.tg][1]) + '.' }];
+    var fs = ezFields(pr.fields);
+    var good = fs.filter(function (f) { return f.g[1] === 'g'; }).map(function (f) { return f.h + ': ' + f.t; }), bad = fs.filter(function (f) { return f.g[1] === 'b'; }).map(function (f) { return f.h + ': ' + f.t + (f.tip ? ' 이렇게 해 보세요: ' + f.tip + '.' : ''); });
+    if (good.length) B.push({ h: '잘 풀리는 쪽', list: good });
+    if (bad.length) B.push({ h: '조심하면 좋은 쪽', list: bad });
+    return { head: head, blocks: B, fields: fs, ko: ezKo(p), v: v };
+  }
+  function easyNatal(a, c, n, now) {
+    var dg = c.dayGan, d = DM[dg], yE = el(a.yStem), gE = a.gi >= 0 ? (el(dg) + a.gi) % 5 : -1, B = [];
+    B.push({ h: '나는 이런 사람', t: '타고난 기운은 ' + d[0] + '에 가까워요. ' + d[1] + ' ' + plain(d[2]) + ' ' + DM_DO[dg][0] + '. 그리고 ' + DM_DO[dg][1] + '.' });
+    B.push({ h: '나를 살리는 기운', t: EZ_E[yE] + '의 기운이 들어올 때 일이 잘 풀려요. ' + YONG_ADV[yE] + ' ' + E_ACT[yE] + '도 좋아요.' });
+    if (gE >= 0) B.push({ h: '덜어 내면 좋은 기운', t: EZ_E[gE] + '의 기운이 몰릴 때는 조금 버거워지기 쉬워요. 그럴 때는 ' + EM_FIX[gE][0] + '.' });
+    B.push({ h: '잘 맞는 일', t: JOB_G[a.yong] + ' 같은 쪽에서 힘을 받기 쉬워요.' });
+    var pick = function (h) { var s = (n.story || []).filter(function (x) { return x.h === h; })[0]; return s ? plain(s.t) : ''; };
+    [['재물의 흐름', '돈'], ['사람과 귀인', '사람'], ['연애와 결혼', '연애와 결혼'], ['건강', '건강']].forEach(function (q) { var t = pick(q[0]); if (t) B.push({ h: q[1], t: t.split(/(?<=[.요])\s/).slice(0, 3).join(' ').replace(/^(다만|그래서|반대로|또|그리고) /, '') }); });
+    var life = (n.story || []).filter(function (x) { return x.tl; })[0];
+    if (now) B.push({ h: '지금의 흐름', tl: life ? life.tl : null, t: (now.dae ? '지금의 10년은 ' + EZ_TREND(pval(a, now.dae)) + '이고, ' : '') + (now.se ? '올해는 ' + EZ_IE(EZ_TREND(pval(a, now.se))) + '.' : '') + ' 막대에서 초록은 순풍, 회색은 무난, 붉은색은 쉬어 가는 시기예요.' });
+    if (life && life.stages) B.push({ h: '나이별 흐름', list: life.stages.map(function (g) { return g.h + ': ' + plain(g.t).split(/(?<=[.요])\s/).slice(0, 2).join(' '); }).filter(function (t) { return !/: $/.test(t); }) });
+    return { blocks: B };
+  }
+  return { glossary: glossary, period: period, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO, easyDay: easyDay, easyPeriod: easyPeriod, easyNatal: easyNatal, plain: plain };
 });
