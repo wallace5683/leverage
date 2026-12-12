@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-12c">
+<meta name="app-version" content="2026-12-12d">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -167,9 +167,6 @@ table.un4{width:100%;border-collapse:collapse;font-size:14px}table.un4 td,table.
 table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scroll{overflow-x:auto}.sh{display:none}
 .pill,.tag,button,.gbig,.jq,.lb,.dn,.lu{white-space:nowrap}
 .tag{font-size:13px;border-radius:999px;padding:1px 8px;white-space:nowrap}.tag.g{background:light-dark(#dcefe4,#1f3a2b)}.tag.b{background:light-dark(#f7dcd6,#47221d)}.tag.n{background:light-dark(#eeeae2,#2b2b30)}
-.mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}.mode button{border:0;border-radius:0;background:transparent;min-height:36px;padding:0 14px;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}.mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
-body.ez .kp{display:none}
-.story.ez .dl li{margin:4px 0}.tipl{color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
 @media(min-width:721px){.mob{display:none}}
 @media(min-width:721px) and (max-width:1000px){.c .mini{flex-wrap:wrap;column-gap:3px}.c .mini .t{width:100%;text-align:center;line-height:1.2;margin-bottom:2px}}
@@ -193,6 +190,8 @@ body.ez .kp{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.c{transition:background .15s}}
 .pf>summary h3{display:inline;margin:0}.pf>summary{font-size:20px}.bgt th,.bgt td{text-align:center;width:auto;padding:6px 4px;white-space:nowrap}.bgt tr:first-child th{font-weight:700;color:var(--ink)}.bgt td.tg{color:light-dark(#1f7a4a,#7fd6a3);font-weight:600}.bgt td.tb{color:light-dark(#b3261e,#ff8a80);font-weight:600}
+.mode{display:flex;width:max-content;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 0}.mode button{border:0;border-radius:0;background:transparent;min-height:36px;padding:0 16px;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}.mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+body.ez .hzk{display:none}body.ez .hz{white-space:nowrap}body.ez :is(#dayp,#wolp,#sep,#daep,#natal,#gh) :is(td,th){white-space:normal;word-break:keep-all;overflow-wrap:anywhere}body.ez :is(#dayp,#wolp,#sep,#daep,#natal,#gh) table{max-width:100%}
 </style>
 </head>
 <body>
@@ -233,6 +232,7 @@ body.ez .kp{display:none}
   </details>
   <div id="out"></div>
  </details>
+ <div class="mode" id="modeBar" role="group" aria-label="풀이 방식"><button type="button" data-mode="easy">생활 풀이</button><button type="button" data-mode="pro">명리 풀이</button></div>
  </section>
 
  <div class="main">
@@ -256,9 +256,9 @@ body.ez .kp{display:none}
  <section class="panel gh" id="ghS" hidden><details class="fold" id="ghF"><summary>궁합</summary><div id="gh"></div></details></section>
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
-<script src="lunar.js"></script>
-<script src="core.js"></script>
-<script src="reading.js"></script>
+<script src="lunar.js?v=2026-12-12d"></script>
+<script src="core.js?v=2026-12-12d"></script>
+<script src="reading.js?v=2026-12-12d"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
@@ -271,10 +271,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const RELN={self:'본인',spouse:'배우자·연인',child:'자녀',parent:'부모',sib:'형제자매',kin:'친척',friend:'친구',work:'동료',etc:'기타'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let now=new Date();
-// 풀이 방식: 이름은 여기서만 바꾸면 됩니다
+// 풀이 방식: 버튼 이름은 여기서만 바꾸면 됩니다. 생활 풀이 = 명리 풀이와 같은 내용을 한자·용어만 쉬운 말로 옮긴 것
 const MODE_L={easy:'생활 풀이',pro:'명리 풀이'};
 let mode=store.get('saju.mode','easy')==='pro'?'pro':'easy';
-const EZ=()=>mode==='easy';
+const EZ=()=>mode==='easy'&&typeof RD.ez==='function';
+const EZ_AREA='#dayp,#wolp,#sep,#daep,#natal,#gh,#tip';
+function ezDom(root){if(!EZ()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())L.push(w.currentNode);
+ for(const n of L){if(n.parentElement&&n.parentElement.closest('script,style'))continue;const v=n.nodeValue;if(!/[\u4e00-\u9fff가-힣]/.test(v))continue;if(n.parentElement&&n.parentElement.closest('.hz')){n.nodeValue=v.replace(/[\u4e00-\u9fff]/g,c=>RD.ez(c).replace(/\(.*\)/,''));continue}const td=n.parentElement&&n.parentElement.closest('td');let c12=false;if(td){const tb=td.closest('table'),th=tb&&tb.rows[0]&&tb.rows[0].cells[td.cellIndex];c12=!!th&&/운성|자리별 힘/.test(th.textContent)}const r=RD.ez(v,c12);if(r!==v)n.nodeValue=r}
+ root.querySelectorAll&&root.querySelectorAll('[title],[aria-label]').forEach(e=>{for(const a of ['title','aria-label']){const v=e.getAttribute(a);if(v)e.setAttribute(a,RD.ez(v))}})}
+function modeSync(){document.body.classList.toggle('ez',EZ());document.querySelectorAll('#modeBar button').forEach(b=>{b.textContent=MODE_L[b.dataset.mode];b.setAttribute('aria-pressed',String(b.dataset.mode===mode))})}
+new MutationObserver(ms=>{if(!EZ())return;const done=new Set();for(const m of ms)for(const n of m.addedNodes){const el=n.nodeType===1?n:n.parentElement;if(!el||!el.closest(EZ_AREA))continue;const t=n.nodeType===1?n:n.parentElement;if(done.has(t))continue;done.add(t);ezDom(t)}}).observe(document.body,{childList:true,subtree:true});
 const RD=window.SajuReading;
 let profiles=store.get('saju.profiles',[]), active=store.get('saju.active',null), chart=null, A=null, editing=null, delArm=null;
 let cur={y:now.getFullYear(),m:now.getMonth()+1}, sel={y:cur.y,m:cur.m,d:now.getDate()};
@@ -309,7 +315,6 @@ function compute(p){
   ${cols.map((c,i)=>`<div class="ch ${i===1?'me':''}">${c[1]?`<span class="hz"><span class="rc ${c[1].ge}" data-s="n" data-p="${c[0][0]}간" data-t="g" data-v="${c[1].g}" role="button" tabindex="0">${c[1].gz[0]}</span><br><span class="rc ${c[1].ze}" data-s="n" data-p="${c[0][0]}지" data-t="z" data-v="${c[1].z}" role="button" tabindex="0">${c[1].gz[1]}</span></span>`:'<span class="t">?<br>?</span>'}</div>`).join('')}
   ${cols.map(c=>`<div class="tg">${c[1]?c[1].tz:''}</div>`).join('')}
  </div><p class="note">양력 ${s.getYear()}.${s.getMonth()}.${s.getDay()}${p.timeKnown?' '+String(s.getHour()).padStart(2,'0')+':'+String(s.getMinute()).padStart(2,'0'):' (시각 모름)'} · ${p.gender?'남':'여'}${chart.notes.length?'<br>'+chart.notes.map(esc).join('<br>'):''}</p>
- <div class="mode" role="group" aria-label="풀이 방식">${['easy','pro'].map(k=>`<button type="button" data-mode="${k}" aria-pressed="${mode===k}">${MODE_L[k]}</button>`).join('')}</div>
  <p class="kp"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}</button>${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p></div>
  <div class="rgt"><div class="daew"><div class="note" style="margin:0 0 6px">대운 ${chart.forward?'순행':'역행'} · 대운수 ${chart.startText} (첫 대운 ${chart.start.y}.${chart.start.m}.${chart.start.d})</div>
  <div class="dae" id="dae">${chart.daYun.map((d,i)=>{const st=ymd(d.y,d.m,d.d),en=ymd(d.y+10,d.m,d.d),on=today>=st&&today<en;
@@ -340,10 +345,6 @@ const fixesH=fs=>{const G={};fs.filter(f=>f.fix).forEach(f=>{(G[f.fix.lead]=G[f.
 const fieldsH=(t,fs)=>`<div class="flds"><h4>${t}</h4>${glanceT(fs)}<div class="frs">${fs.map(f=>`<div class="fr ${f.g[1]}"><div class="fh">${esc(f.h)} <span class="tag ${f.g[1]}">${f.g[0]}</span></div><div class="fb">${chunk(f.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`).join('')}</div>${fixesH(fs)}</div>`;
 const ptabH=rows=>`<table class="ptab">${rows.map(r=>`<tr><th>${r[0]}</th><td><i class="dot ${r[2]}"></i>${esc(r[1])}</td></tr>`).join('')}</table>`;
 const periodBody=(pr,storyTitle)=>`<p class="head">${esc(pr.head)}</p><h4>한눈에</h4>${ptabH(pr.table)}${fieldsH('분야별',pr.fields)}<div class="dp10"><h4>${storyTitle}</h4>${storyH(pr.story)}</div>`;
-const ezH=bl=>`<div class="story ez">${bl.map(b=>`<section><h5>${esc(b.h)}</h5>${b.tl?tlH(b.tl):''}${b.t?`<p>${esc(b.t)}</p>`:''}${b.list?`<ul class="dl">${b.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</section>`).join('')}</div>`;
-const ezFieldsH=(t,fs)=>`<div class="flds"><h4>${t}</h4>${glanceT(fs)}<div class="frs">${fs.map(f=>`<div class="fr ${f.g[1]}"><div class="fh">${esc(f.h)} <span class="tag ${f.g[1]}">${f.g[0]}</span></div><div class="fb"><p>${esc(f.t)}</p>${f.tip?`<p class="tipl">이렇게 해 보세요: ${esc(f.tip)}</p>`:''}</div></div>`).join('')}</div></div>`;
-const ezPeriodBody=e=>`<p class="head">${esc(e.head)}</p>${ezH(e.blocks.slice(1))}${ezFieldsH('분야별',e.fields)}`;
-const EZN={월운:'이달의 흐름',세운:'올해의 흐름',년운:'올해의 흐름',대운:'10년의 흐름'};
 const foldH=(k,sum,body)=>`<details class="fold pf" data-k="${k}"${store.get('saju.f.'+k,false)?' open':''}><summary>${sum}</summary>${body}</details>`;
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.pf'))store.set('saju.f.'+d.dataset.k,d.open)},true);
 function renderPeriods(o,di){
@@ -351,18 +352,16 @@ function renderPeriods(o,di){
  [['wolp','월운',o.wol,`월운 · ${y}년 ${m}월`,'이달의 풀이'],['sep','세운',o.se,`세운 · ${y}년`,'이 해의 풀이']].forEach(q=>{
   const pr=q[2]&&RD.period(A,chart,q[1]==='세운'?'년운':'월운',q[2]),box=$(q[0]);
   if(!pr){box.hidden=true;return}
-  box.hidden=false;
-  if(EZ()){const e=RD.easyPeriod(A,chart,q[1],q[2],pr);box.innerHTML=foldH(q[0],`<h3>${EZN[q[1]]} · ${q[1]==='세운'?y+'년':y+'년 '+m+'월'} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>`,ezPeriodBody(e));return}
-  box.innerHTML=foldH(q[0],`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>`,periodBody(pr,q[4]))});
+  box.hidden=false;box.innerHTML=foldH(q[0],`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>`,periodBody(pr,q[4]))});
  const box=$('daep');box.hidden=false;
  if(di<0){box.innerHTML=`<h3>대운</h3><p class="note">${y}년 ${m}월 ${d}일은 대운이 시작되기 전이라 월주가 바탕이 됩니다.</p>`;return}
  const dy=chart.daYun[di],ys=[];for(let k=0;k<10;k++){const Y=dy.y+k;ys.push({y:Y,p:C.day(Y,7,1,chart).se})}
  const r=RD.period(A,chart,'대운',dy.p,{years:ys}),age=dy.y-chart.solar.getYear();
  const t=new Date(),isNow=daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===di;
- box.innerHTML=foldH('daep',`<h3>${EZ()?'10년의 흐름':'대운'} · ${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 ${EZ()?'':hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h3>`,`${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<div class="dph"><button type="button" id="dnow">오늘로 돌아가기</button></div>'}
+ box.innerHTML=foldH('daep',`<h3>대운 · ${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h3>`,`${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<div class="dph"><button type="button" id="dnow">오늘로 돌아가기</button></div>'}
   <div class="yr dy">${r.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></button>`).join('')}</div>
   <p class="tll"><span><i class="sw g"></i>좋은 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>쉬어 갈 해</span><span>해를 누르면 그 해로 이동합니다</span></p>
-  ${EZ()?ezPeriodBody(RD.easyPeriod(A,chart,'대운',dy.p,r)):periodBody(r,'대운 10년 풀이')}`);
+  ${periodBody(r,'대운 10년 풀이')}`);
 }
 function goDate(y,m,d){const dm=new Date(y,m,0).getDate();sel={y,m,d:Math.min(d,dm)};cur={y,m};renderCal();renderSide()}
 function pickDae(i){const dy=chart.daYun[i],t=new Date();if(daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===i){goDate(t.getFullYear(),t.getMonth()+1,t.getDate());return}
@@ -397,11 +396,10 @@ function fmt(x,lab){x=String(x).replace(ADV,'\n$1: ');const ps=x.split('\n').map
 const tagc=t=>/喜用|^길/.test(t)?'g':/쉬어가기|살펴가기|忌|仇/.test(t)?'b':'n';
 function renderDay(){
  const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
- let h=`<h3>일운 · ${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)} ${o.ilgin.ko}${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
+ let h=`<h3>일운 · ${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)}<span class="hzk"> ${o.ilgin.ko}</span>${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
  if(!chart){$('dayp').innerHTML=h+'<p class="note">명식을 저장하면 이날의 대운·세운·월운·일운과 일운 해설이 나옵니다.</p>';return}
  const r=RD.day(A,chart,o);
  const ys=r.yStem;
- if(EZ()){const e=RD.easyDay(A,chart,o,r);$('dayp').innerHTML=h+`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>오늘</small>${r.grade[0]}</div><div><p class="head">${esc(e.head)}</p></div></div>${ezH(e.blocks.slice(1))}${ezFieldsH('분야별 오늘',e.fields)}`;return}
  h+=`<div class="verdict"><div class="gbig ${r.grade[1]}"><small>오늘</small>${r.grade[0]}</div><div><p class="head">${esc(r.head)}</p>
    <p class="sub2"><span class="nw">일진 70% <span class="tag ${r.dy[1]}">${r.dy[0]}</span></span> · <span class="nw">바탕 운(대운·세운·월운) 30% <span class="tag ${r.bg[1]}">${r.bg[0]}</span></span></p></div></div>
   ${storyH(r.story)}
@@ -430,7 +428,6 @@ function renderNatal(){
  const li=x=>`<li>${fmt(x)}</li>`;
  const sec=(title,arr)=>`<section><h4>${title}</h4><ul>${arr.map(li).join('')}</ul></section>`;
  const nOpen=!!box.querySelector('details.more[open]');
- if(EZ()){const e=RD.easyNatal(A,chart,n,C.day(t.getFullYear(),t.getMonth()+1,t.getDate(),chart));box.innerHTML=`<div class="ov"><div>${A.es.map((v,i)=>`<div class="ebar ${EN[i]}"><span>${EK[i]}</span><div style="width:${Math.max(2,v/max*100)}%"></div><span>${Math.round(v/A.total*100)}%</span></div>`).join('')}</div></div>${ezH(e.blocks)}`;return}
  box.innerHTML=`
   <div class="ov"><div>
    <p style="margin:0"><button type="button" class="pill tp" data-g="str">${esc(A.str.head)}</button><button type="button" class="pill tp" data-g="gyeok">격국 ${A.gyeok}</button><button type="button" class="pill tp" data-g="yong">${A.mode==='조후'?'조후용신':'용신(지정)'} ${A.yongE}(${G[A.yong]})</button><button type="button" class="pill tp" data-g="hee">희신 ${A.heeE}(${G[A.hee]})</button>${A.gi>=0?`<button type="button" class="pill tp" data-g="gi">기신 ${A.giE}(${G[A.gi]})</button>`:''}${A.bing.map((g,i)=>`<button type="button" class="pill tp" data-g="bing">병(病) ${A.bingE[i]}(${G[g]})</button>`).join('')}${A.gg?'<button type="button" class="pill tp" data-g="gg">군겁쟁재</button>':''}</p>
@@ -492,9 +489,9 @@ function renderGh(){
   </tbody></table><p class="note">숫자를 누르면 두 사람의 궁합 풀이가 아래에 열립니다.</p></div>
   ${bar}</div>`:''}
   <div class="${grp?'ghd':''}" id="ghd"><div class="verdict"><div class="gbig ${r.grade[1]}"><small>${esc(L[si].n)} · ${esc(L[sj].n)}</small>${r.score}점</div><div><p class="head">${esc(r.grade[0])}</p><p class="sub2"><span class="nw">일간 ${esc(r.parts.stem.k)}</span> · <span class="nw">일지 ${esc(r.parts.branch.k)}</span></p></div></div>
-  ${r.glance?glH('한눈에 보기',EZ()?r.glance.map(RD.plain).filter(Boolean):r.glance):''}
-  ${storyH(EZ()?r.story.map(x=>({h:x.h.replace(/\s*[·(]?[\u4e00-\u9fff].*$/,''),t:RD.plain(x.t)})).filter(x=>x.t):r.story)}
-  ${EZ()?'':'<details class="more"><summary>자세한 근거 · 점수 계산</summary>'}${EZ()?'':`<ul>${r.basis.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`}</div>`;
+  ${r.glance?glH('한눈에 보기',r.glance):''}
+  ${storyH(r.story)}
+  <details class="more"><summary>자세한 근거 · 점수 계산</summary><ul>${r.basis.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details></div>`;
 }
 $('gh').addEventListener('change',e=>{const c=e.target.closest('input[data-gp]');if(!c)return;const id=c.dataset.gp;ghPick=c.checked?[...new Set([...ghPick,id])]:ghPick.filter(x=>x!==id);$('ghrow').innerHTML=ghRow()});
 $('gh').addEventListener('click',e=>{
@@ -502,8 +499,6 @@ $('gh').addEventListener('click',e=>{
  if(a){const k=a.dataset.ga;if(k==='show'){ghShow=true;ghSel=null}else if(k==='back'){ghShow=false}else if(k==='reset'){ghShow=false;ghPick=[];ghSel=null}renderGh();$('gh').scrollIntoView({behavior:'smooth',block:'start'});return}
  const b=e.target.closest('button[data-gi]');if(!b)return;ghSel=[+b.dataset.gi,+b.dataset.gj];renderGh();$('ghd').scrollIntoView({behavior:'smooth',block:'nearest'})});
 function all(){renderCal();renderDay();renderNatal();renderGh()}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b||b.dataset.mode===mode)return;mode=b.dataset.mode;store.set('saju.mode',mode);document.body.classList.toggle('ez',EZ());document.querySelectorAll('button[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));renderDay();renderUn();renderNatal();renderGh()});
-document.body.classList.toggle('ez',EZ());
 function activate(id){
  const p=profiles.find(x=>x.id===id); active=p?p.id:null; store.set('saju.active',active);
  editing=p?p.id:null;
@@ -596,6 +591,8 @@ $('cal').addEventListener('click',e=>pick(e.target));
 $('cal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
 if(!profiles.length){$('bd').value='1990-05-15';$('bt').value='14:30';$('nm').value='예시'}
+$('modeBar').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b||b.dataset.mode===mode)return;mode=b.dataset.mode;store.set('saju.mode',mode);modeSync();tipHide();if(chart){renderSide();renderNatal();renderGh()}});
+modeSync();
 activate(profiles.some(p=>p.id===active)?active:null);
 }
 </script>
