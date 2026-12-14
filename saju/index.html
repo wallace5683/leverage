@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-13c">
+<meta name="app-version" content="2026-12-14a">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -192,6 +192,8 @@ table.un4 .hz{font-size:18px}table.un4 td,table.un4 th{white-space:nowrap}.scrol
 .pf>summary h3{display:inline;margin:0}.pf>summary{font-size:20px}.bgt th,.bgt td{text-align:center;width:auto;padding:6px 4px;white-space:nowrap}.bgt tr:first-child th{font-weight:700;color:var(--ink)}.bgt td.tg{color:light-dark(#1f7a4a,#7fd6a3);font-weight:600}.bgt td.tb{color:light-dark(#b3261e,#ff8a80);font-weight:600}
 .mode{display:flex;width:max-content;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 0}.mode button{border:0;border-radius:0;background:transparent;min-height:36px;padding:0 16px;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}.mode button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 body.ez .hzk{display:none}body.ez .hz{white-space:nowrap}body.ez :is(#dayp,#wolp,#sep,#daep,#natal,#gh) :is(td,th){white-space:normal;word-break:keep-all;overflow-wrap:anywhere}body.ez :is(#dayp,#wolp,#sep,#daep,#natal,#gh) table{max-width:100%}
+.fgrid label.bdl{grid-column:1/-1}.bds{display:flex;gap:6px}.bds select{flex:1 1 0;min-width:0;padding:0 6px}.bds #bdy{flex:1.4 1 0}
+input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;display:block;text-align:left}input::-webkit-date-and-time-value{text-align:left}
 </style>
 </head>
 <body>
@@ -212,7 +214,7 @@ body.ez .hzk{display:none}body.ez .hz{white-space:nowrap}body.ez :is(#dayp,#wolp
      <label>관계<select id="rl"><option value="">선택 안 함</option><option value="self">본인</option><option value="spouse">배우자·연인</option><option value="child">자녀</option><option value="parent">부모</option><option value="sib">형제자매</option><option value="kin">친척</option><option value="friend">친구</option><option value="work">동료·사업 파트너</option><option value="etc">기타</option></select></label>
      <label>성별<select id="gd"><option value="1">남</option><option value="0">여</option></select></label>
      <label>달력<select id="cl"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
-     <label>생년월일<input id="bd" type="date" required min="1901-01-01" max="2099-12-31"></label>
+     <label class="bdl">생년월일<input id="bd" type="hidden"><span class="bds"><select id="bdy" aria-label="태어난 해"></select><select id="bdm" aria-label="태어난 달"></select><select id="bdd" aria-label="태어난 날"></select></span></label>
      <label>태어난 시각<input id="bt" type="time"></label>
      <label>출생지(경도 보정)<select id="lon">
       <option value="">보정 안 함</option><option value="126.98" selected>서울 (−32분)</option><option value="126.70">인천</option><option value="127.03">수원</option>
@@ -256,9 +258,9 @@ body.ez .hzk{display:none}body.ez .hz{white-space:nowrap}body.ez :is(#dayp,#wolp
  <section class="panel gh" id="ghS" hidden><details class="fold" id="ghF"><summary>궁합</summary><div id="gh"></div></details></section>
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
-<script src="lunar.js?v=2026-12-13c"></script>
-<script src="core.js?v=2026-12-13c"></script>
-<script src="reading.js?v=2026-12-13c"></script>
+<script src="lunar.js?v=2026-12-14a"></script>
+<script src="core.js?v=2026-12-14a"></script>
+<script src="reading.js?v=2026-12-14a"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
@@ -294,7 +296,7 @@ function readForm(){
   y,m,d,h,mi,timeKnown:!tu,calendar:$("cl").value,leap:$('lp').checked,gender:+$('gd').value,lon:$('lon').value?+$('lon').value:null,yong:$('ys').value,dst:$('ds').checked,ziSect:+$('zi').value,rel:$('rl').value};
 }
 function fillForm(p){
- $('nm').value=p.name;$('gd').value=p.gender;$("cl").value=p.calendar;$('bd').value=ymd(p.y,p.m,p.d);
+ $('nm').value=p.name;$('gd').value=p.gender;$("cl").value=p.calendar;$('bd').value=ymd(p.y,p.m,p.d);bdSync();
  $('bt').value=p.timeKnown?String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):'';$('tu').checked=!p.timeKnown;
  $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;$('ys').value=p.yong||'';$('rl').value=p.rel||'';
 }
@@ -505,7 +507,13 @@ function activate(id){
  if(p){fillForm(p);compute(p);$('fd').open=false}else{chart=null;A=null;$('out').innerHTML='';$('fd').open=true;$('mp').open=true}
  renderProfiles();all();
 }
-$('f').addEventListener('submit',e=>{e.preventDefault();if(!$('bd').value)return;const p=readForm();
+// 생년월일: 폰마다 다르게 뜨는 달력 대신 년·월·일 선택
+(()=>{const y=$('bdy'),m=$('bdm'),d=$('bdd');y.innerHTML='<option value="">년</option>'+Array.from({length:199},(_,i)=>2099-i).map(v=>`<option value="${v}">${v}년</option>`).join('');
+ m.innerHTML='<option value="">월</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
+ d.innerHTML='<option value="">일</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');
+ const up=()=>{$('bd').value=y.value&&m.value&&d.value?ymd(+y.value,+m.value,+d.value):''};[y,m,d].forEach(e=>e.addEventListener('change',up))})();
+function bdSync(){const v=$('bd').value,[a,b,c]=v?v.split('-').map(Number):['','',''];$('bdy').value=a||'';$('bdm').value=b||'';$('bdd').value=c||''}
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!$('bd').value){$('bdy').focus();return}const p=readForm();
  if(p.rel==='self')profiles.forEach(x=>{if(x.id!==p.id&&x.rel==='self')x.rel=''});const i=profiles.findIndex(x=>x.id===p.id);if(i>=0)profiles[i]=p;else profiles.push(p);store.set('saju.profiles',profiles);activate(p.id)});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
  if(act!=='del')delArm=null;
@@ -513,7 +521,7 @@ $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-ac
  if(act==='edit'){activate(id);$('fd').open=true;$('nm').focus()}
  if(act==='del'){if(delArm!==id){delArm=id;renderProfiles();setTimeout(()=>{if(delArm===id){delArm=null;renderProfiles()}},4000);return}
   delArm=null;profiles=profiles.filter(p=>p.id!==id);store.set('saju.profiles',profiles);activate(active===id?(profiles[0]||{}).id||null:active)}});
-$('new').addEventListener('click',()=>{editing=null;$('f').reset();$('bd').value='';$('bt').disabled=false;$('ds').checked=true;$('lon').value='126.98';renderProfiles();$('fd').open=true;$('nm').focus()});
+$('new').addEventListener('click',()=>{editing=null;$('f').reset();$('bd').value='';bdSync();$('bt').disabled=false;$('ds').checked=true;$('lon').value='126.98';renderProfiles();$('fd').open=true;$('nm').focus()});
 $('mp').open=store.get('saju.mpOpen',true);
 ['natalF','ghF'].forEach(id=>{$(id).open=store.get('saju.'+id,false);$(id).addEventListener('toggle',()=>store.set('saju.'+id,$(id).open))});$('mp').addEventListener('toggle',()=>store.set('saju.mpOpen',$('mp').open));
 
@@ -590,7 +598,7 @@ const pick=t=>{const c=t.closest('.c[data-d]');if(!c)return;sel={y:cur.y,m:cur.m
 $('cal').addEventListener('click',e=>pick(e.target));
 $('cal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
-if(!profiles.length){$('bd').value='1990-05-15';$('bt').value='14:30';$('nm').value='예시'}
+if(!profiles.length){$('bd').value='1990-05-15';$('bt').value='14:30';$('nm').value='예시'}bdSync();
 $('modeBar').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b||b.dataset.mode===mode)return;mode=b.dataset.mode;store.set('saju.mode',mode);modeSync();tipHide();if(chart){renderSide();renderNatal();renderGh()}});
 modeSync();
 activate(profiles.some(p=>p.id===active)?active:null);
