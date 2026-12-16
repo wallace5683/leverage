@@ -344,11 +344,14 @@
   // 喜·最宜·最利 +1, 亦吉·亦利·反吉·亦亨 +0.5, 不忌·不礙·任意 0, 不利·不美·非吉·有礙 −0.5, 忌·切忌·最忌·凶 −1.
   // 원문에 그 국에서 말하지 않은 분류는 0으로 둡니다. 身輕=신약 이하, 身重·身強=신강 이상.
   function cat10(t) { var g = groupOf(t); return g === 0 ? 'B' : g === 1 ? 'S' : g === 2 ? 'J' : g === 4 ? 'I' : t === '정관' ? 'G' : 'K'; }
-  function quWun(c, dg, gy, lv, gs, total, gone) {
+  function quWun(c, dg, gy, lv, gs, total, gone, chong) {
     gone = gone || [];
     var st = [['년간', c.year], ['월간', c.month], ['시간', c.time]].filter(function (x) { return x[1] && gone.indexOf(x[0]) < 0; }).map(function (x) { return cat10(tenGod(dg, x[1].g)); });
     // 자평진전은 투출을 주로 보되 「財要有根」처럼 지지에 놓인 글자도 그 국의 글자로 봅니다. 월지는 격 자체라 빼고 년·일·시지 본기를 함께 셉니다.
-    [c.year, c.day, c.time].filter(Boolean).forEach(function (p) { st.push(cat10(tenGod(dg, GAN.indexOf(HIDE[p.z][0])))); });
+    // 자평진전 七「論刑沖會合解法」 「八字支中，刑沖俱非美事」: 원국에서 충을 맞고 회합으로 풀리지 않은 지지는 그 국의 글자로 세지 않습니다.
+    // 다만 「四墓土自為沖，乃沖動之沖，非沖克之沖也」라 辰戌·丑未의 충은 글자를 깨지 않으므로 그대로 셉니다.
+    var hurt = function (z) { return (chong || []).some(function (q) { return q.indexOf(z) >= 0 && !(q[0] % 3 === 1 && q[1] % 3 === 1); }); };
+    [c.year, c.day, c.time].filter(Boolean).forEach(function (p) { if (!hurt(p.z)) st.push(cat10(tenGod(dg, GAN.indexOf(HIDE[p.z][0])))); });
     var T = function (k) { return st.indexOf(k) >= 0; }, N = function (k) { return st.filter(function (x) { return x === k; }).length; };
     var sh = function (g) { return gs[g] / total; }, light = lv <= 1, heavy = lv >= 3, me = sh(0) + sh(4);
     var R = function (nm, v, src) { return { nm: nm, v: v, src: src }; };
@@ -514,7 +517,7 @@
     }
     // 겨울·여름생(조후)과 전왕이 아니면, 자평진전 取運法대로 격이 이룬 국의 희기로 용신과 운의 희기를 함께 정합니다(억부·통관 판단을 대신함).
     var QU = null, gv = null;
-    if (meth && (meth.m === '억부' || meth.m === '통관') && mode !== '직접 지정') QU = quWun(c, dg, gyeok, S0.lv, gs, total, rel.gone);
+    if (meth && (meth.m === '억부' || meth.m === '통관') && mode !== '직접 지정') QU = quWun(c, dg, gyeok, S0.lv, gs, total, rel.gone, rel.chong);
     if (QU) {
       var qv = QU.v, q3 = qv.G != null && qv.K != null ? (qv.G + qv.K) / 2 : qv.G != null ? qv.G : qv.K != null ? qv.K : 0;
       gv = [qv.B || 0, qv.S || 0, qv.J || 0, q3, qv.I || 0];
