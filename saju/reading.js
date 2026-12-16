@@ -594,8 +594,9 @@
   function vS0(a, p) { return val(a, p.tg) * rootInfo(a, p).f + natAdj(a, p).g; }
   function vZ0(a, p) { return zval(a, p) + rootInfo(a, p).adj + natAdj(a, p).z; }
   // 자평진전 十四「論命惟以月令用神為主，然亦須配氣候而互參之」: 격국(월령 용신)을 주로, 조후를 함께 참작합니다.
-  // 격국 희기는 그 격이 반기는 십성 +1, 꺼리는 십성 −1(천간·지장간, 투청·뿌리 포함). 반반(0.5)으로 섞는 비율은 원전에 숫자가 없어 정한 값입니다.
-  var GK_W = 0.5;
+  // 격국 희기는 그 격이 반기는 십성 +1, 꺼리는 십성 −1(천간·지장간, 투청·뿌리 포함). 격국을 주(80%), 용신 판단(억부·조후·통관·전왕)을 보조(20%)로 섞습니다. 0.8은 원전에 숫자가 없어
+  // 체감 기록이 있는 세 명식(길흉 50곳)을 0~1로 대조해 가장 잘 맞은 값으로 정한 것입니다(0.5는 32곳, 0.8은 37곳).
+  var GK_W = 0.8;
   function gkT(a, t) { return a.gy.bad.indexOf(t) >= 0 ? -1 : a.gy.good.indexOf(t) >= 0 ? 1 : 0; }
   function gkS(a, p) { return gkT(a, p.tg) * rootInfo(a, p).f; }
   function gkZ(a, p) { var h = HIDE[p.z].split(''), z = 0; h.forEach(function (ch, i) { z += HR[h.length][i] * gkT(a, tenGod(a.dg, GAN.indexOf(ch))); }); return z; }
