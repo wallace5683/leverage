@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-18b">
+<meta name="app-version" content="2026-12-18c">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@ button,select,input{min-height:44px;border:1px solid var(--line);background:var(
 button{cursor:pointer}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 :focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-details.mp>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none;flex-wrap:wrap}details.mp>summary::-webkit-details-marker{display:none}details.mp>summary::before{content:'▸';transition:transform .15s}details.mp[open]>summary::before{transform:rotate(90deg)}details.mp[open]>summary{margin-bottom:8px}
+details.mp>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none;flex-wrap:wrap}details.mp>summary::-webkit-details-marker{display:none}details.mp>summary::before{content:'▶';font-size:17px;line-height:1;transition:transform .15s}details.mp[open]>summary::before{transform:rotate(90deg)}details.mp[open]>summary{margin-bottom:8px}
 details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
 .fgrid label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
@@ -273,9 +273,9 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
 <button type="button" id="totop" aria-label="맨 위로">TOP</button>
-<script src="lunar.js?v=2026-12-18b"></script>
-<script src="core.js?v=2026-12-18b"></script>
-<script src="reading.js?v=2026-12-18b"></script>
+<script src="lunar.js?v=2026-12-18c"></script>
+<script src="core.js?v=2026-12-18c"></script>
+<script src="reading.js?v=2026-12-18c"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
