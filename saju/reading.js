@@ -1737,9 +1737,11 @@
     var yPos = [['년간', c.year], ['월간', c.month], ['시간', c.time]].filter(function (x) { return x[1] && el(x[1].g) === el(a.yStem); }).map(function (x) { return x[0] + ' ' + GAN[x[1].g]; });
     var ySent = '용신 ' + GAN[a.yStem] + pp(GK[a.yStem], '은', '는') + ' ' + (yPos.length ? '원국의 ' + yPos.join('·') + '에 같은 기운으로 드러나 있고, ' : '원국 천간에는 드러나 있지 않고, ') + '지지에서는 ' + yRoots[0][0] + '에서 ' + yRoots[0][1] + (yRoots[0][2] >= 0.4 ? '이라 뿌리가 튼튼합니다.' : yRoots[0][2] >= 0 ? '이라 뿌리가 약한 편입니다.' : '일 만큼 뿌리가 없어, 운에서 뿌리가 되는 지지가 올 때 비로소 힘을 씁니다.');
     var curD = now && now.dae ? now.dae.gz : '';
+    // 대운 10년의 말: 대운 패널(period)과 같은 grade() 5단계
+    var mood10 = function (v) { return v >= 0.35 ? '순풍이 부는 10년' : v >= 0.12 ? '힘이 붙는 10년' : v > -0.12 ? '큰 기복 없는 10년' : v > -0.35 ? '숨을 고르며 다지는 10년' : '내실을 다지는 10년'; };
     var daeT = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pvU(x.p) }; }).filter(function (x) { return x.age < 100; }).map(function (x) {
       var g1 = groupOf(x.p.tg), g2 = groupOf(x.p.tz);
-      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + (x.v > 0.15 ? '순풍이 부는 10년' : x.v < -0.15 ? '내실을 다지는 10년' : '무난한 10년') + '으로, ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
+      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + grade(x.v)[0] + ' · ' + mood10(x.v) + pp('년', '으로', '로') + ', ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
     });
     var ins = function (afterH, item) { var i = st.findIndex(function (x) { return x.h === afterH; }); st.splice(i + 1, 0, item); };
     ins('타고난 성향', { h: '글자끼리의 관계', t: relT.join(' ') });
@@ -1789,7 +1791,7 @@
     var lifeHead = (pk ? '그림에서 보듯 전성기는 ' + pk.from + '~' + pk.to + '세(' + pk.gz + ' 대운)입니다.' : '그림에서 보듯 어느 한 시기에 크게 몰리지 않고 고르게 이어지는 삶입니다.') + (turns.length ? ' 큰 전환점은 ' + turns.map(function (x) { return x.age + '세 무렵 ' + x.a + '에서 ' + x.b + ' 대운으로 넘어갈 때'; }).join(', 그리고 ') + '로, 이때 흐름이 ' + turns.map(function (x) { return x.up ? '밝아지고' : '차분해지고'; }).join(' 다시 ') + ' 삶의 무게중심이 옮겨 갑니다.' : '');
     var lifeIt = byH('인생의 흐름');
     lifeIt.t = lifeIt.t.replace(life, '').trim();
-    lifeIt.lead = lifeHead; lifeIt.tl = tl.map(function (x) { return { from: x.from, to: x.to, gz: x.gz, c: x.c, cur: !!x.cur, peak: !!x.peak, pre: !!x.pre }; }); lifeIt.stages = stages;
+    lifeIt.lead = lifeHead; lifeIt.tl = tl.map(function (x) { var g = grade(x.v); return { from: x.from, to: x.to, gz: x.gz, c: x.pre ? 'pre' : g[1], gs: x.pre ? '' : g[0].replace(/\(.*\)/, ''), cur: !!x.cur, peak: !!x.peak, pre: !!x.pre }; }); lifeIt.stages = stages;
     // 한눈에 보기
     var curB = tl.filter(function (x) { return x.cur; })[0];
     // 저장된 관계에 맞춘 풀이(본인 기준)
@@ -1806,7 +1808,7 @@
     out.glance = [
       GAN[dg] + EH[dE] + ' 일간, ' + a.str.head + '(' + a.str.name.slice(3, 5) + ') 사주로 ' + a.gyeok + '의 틀을 타고났습니다.',
       '열쇠는 ' + EH[yE] + '(' + E_KO[yE] + ') 기운이라, ' + (gStem.length ? gStem.slice(0, 3).join('·') + ' 같은 글자가 들어올 때' : '이 기운이 들어올 때') + ' 일이 잘 풀립니다.',
-      (pk ? '전성기는 ' + pk.from + '~' + pk.to + '세(' + pk.gz + ' 대운)이고' : '큰 기복 없이 고르게 이어지는 삶이고') + (curB ? ', 지금은 ' + curB.gz + ' 대운으로 ' + FLW[curB.c === 'pre' ? 'n' : curB.c].replace('흐름', '10년') + '입니다.' : '입니다.'),
+      (pk ? '전성기는 ' + pk.from + '~' + pk.to + '세(' + pk.gz + ' 대운)이고' : '큰 기복 없이 고르게 이어지는 삶이고') + (curB ? ', 지금은 ' + curB.gz + ' 대운으로 ' + (curB.pre ? FLW.n.replace('흐름', '10년') : mood10(curB.v)) + '입니다.' : '입니다.'),
       '일은 ' + JOB_G[a.yong].split(', ').slice(0, 3).join(', ') + ' 쪽에서 운이 잘 붙습니다.'
     ];
     out.story = st;
