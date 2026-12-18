@@ -146,5 +146,22 @@
   }
 
   var JQ_KO = { '冬至': '동지', '小寒': '소한', '大寒': '대한', '立春': '입춘', '雨水': '우수', '惊蛰': '경칩', '春分': '춘분', '清明': '청명', '谷雨': '곡우', '立夏': '입하', '小满': '소만', '芒种': '망종', '夏至': '하지', '小暑': '소서', '大暑': '대서', '立秋': '입추', '处暑': '처서', '白露': '백로', '秋分': '추분', '寒露': '한로', '霜降': '상강', '立冬': '입동', '小雪': '소설', '大雪': '대설' };
-  return { chart: chart, day: day, pillar: pillar, tenGod: tenGod, JQ_KO: JQ_KO, GAN_KO: GAN_KO, ZHI_KO: ZHI_KO };
+  // 세운 한 해(입춘~다음 해 소한 전)의 열두 절월: 절입일(한국시간)과 끝날, 월주
+  function jieMonths(Y, c) {
+    var out = [];
+    for (var k = 0; k < 12; k++) {
+      var yy = Y + Math.floor((1 + k) / 12), mm = (1 + k) % 12 + 1;
+      var t = Solar.fromYmd(yy, mm, 15).getLunar().getPrevJie().getSolar();
+      var kst = new Date(Date.UTC(t.getYear(), t.getMonth() - 1, t.getDay(), t.getHour() + 1, t.getMinute()));
+      out.push({ y: kst.getUTCFullYear(), m: kst.getUTCMonth() + 1, d: kst.getUTCDate(), p: day(yy, mm, 15, c).wol });
+    }
+    out.forEach(function (x, i) {
+      var n = out[i + 1], e;
+      if (n) e = new Date(Date.UTC(n.y, n.m - 1, n.d - 1));
+      else { var t2 = Solar.fromYmd(Y + 1, 2, 15).getLunar().getPrevJie().getSolar(), k2 = new Date(Date.UTC(t2.getYear(), t2.getMonth() - 1, t2.getDay(), t2.getHour() + 1, t2.getMinute())); e = new Date(Date.UTC(k2.getUTCFullYear(), k2.getUTCMonth(), k2.getUTCDate() - 1)); }
+      x.ey = e.getUTCFullYear(); x.em = e.getUTCMonth() + 1; x.ed = e.getUTCDate();
+    });
+    return out;
+  }
+  return { chart: chart, day: day, jieMonths: jieMonths, pillar: pillar, tenGod: tenGod, JQ_KO: JQ_KO, GAN_KO: GAN_KO, ZHI_KO: ZHI_KO };
 });

@@ -115,7 +115,7 @@ details.form>summary{display:none}
 .rgt{min-width:0}.unw{margin-top:12px}
 .dae div[data-i]{cursor:pointer}.dae div.sel{border-color:var(--ink,currentColor);border-style:dashed}.dae div.now.sel{border-style:solid}
 .dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.dph h3{margin:0}.dp10 h4,.flds h4,.pp>h4{margin:18px 0 8px;font-size:18px}.dp10 .story{margin-top:8px}
-.yr.dy .yb{border:0;font:inherit;color:inherit;cursor:pointer}.yr.dy .yb.on{box-shadow:inset 0 0 0 2px var(--seal)}
+.yr.dy .yb{border:0;font:inherit;color:inherit;cursor:pointer}.yr.m12{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}.yr.m12 .yb b{font-size:11px}.tl.dl .tb{font:inherit;color:inherit;cursor:pointer;flex:1}.tl.dl .tb.on{box-shadow:inset 0 0 0 2px var(--seal)}.yr.dy .yb.on{box-shadow:inset 0 0 0 2px var(--seal)}
 .yr.dy .yb .gs{font-size:11px;font-weight:600;white-space:nowrap;line-height:1}
 .yr.dy .yb.g2,.tll .sw.g2{background:light-dark(#2f8a5a,#2c7550)}.yr.dy .yb.g1,.tll .sw.g1{background:light-dark(#d5ecdf,#1f4a34)}.yr.dy .yb.b1,.tll .sw.b1{background:light-dark(#f6d9d3,#55271f)}.yr.dy .yb.b2,.tll .sw.b2{background:light-dark(#c8432c,#a33a26)}
 .yr.dy .yb.g2,.yr.dy .yb.b2,.yr.dy .yb.g2 b,.yr.dy .yb.b2 b{color:#fff}
@@ -367,18 +367,28 @@ const foldH=(k,sum,body)=>`<details class="fold pf" data-k="${k}"${store.get('sa
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.pf'))store.set('saju.f.'+d.dataset.k,d.open)},true);
 function renderPeriods(o,di){
  const {y,m,d}=sel;
+ // 세운 띠: 선택한 해가 든 대운의 10년(대운 전이면 태어난 해부터 첫 대운 전까지)
+ const by=chart.solar.getYear(),y0=di>=0?chart.daYun[di].y:by,yn=di>=0?10:Math.max(1,Math.min(10,(chart.daYun[0]?chart.daYun[0].y:by+10)-by)),ys=[];
+ for(let k=0;k<yn;k++){const Y=y0+k;ys.push({y:Y,p:C.day(Y,7,1,chart).se})}
  [['wolp','월운',o.wol,`월운 · ${y}년 ${m}월`,'이달의 풀이'],['sep','세운',o.se,`세운 · ${y}년`,'이 해의 풀이']].forEach(q=>{
-  const pr=q[2]&&RD.period(A,chart,q[1]==='세운'?'년운':'월운',q[2]),box=$(q[0]);
+  const SE=q[1]==='세운',pr=q[2]&&RD.period(A,chart,SE?'년운':'월운',q[2],SE?{years:ys}:{}),box=$(q[0]);
   if(!pr){box.hidden=true;return}
-  box.hidden=false;box.innerHTML=foldH(q[0],`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>`,periodBody(pr,q[4]))});
+  const strip=SE&&pr.years?`<div class="yr dy">${pr.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span><span class="gs">${x.gs}</span></button>`).join('')}</div>
+  <p class="tll"><span><i class="sw g2"></i>길</span><span><i class="sw g1"></i>소길</span><span><i class="sw n"></i>평</span><span><i class="sw b1"></i>소흉</span><span><i class="sw b2"></i>흉</span><span>해를 누르면 그 해로 이동합니다</span></p>`:'';
+  let jm=SE?null:C.jieMonths(y,chart);if(jm&&ymd(y,m,d)<ymd(jm[0].y,jm[0].m,jm[0].d))jm=C.jieMonths(y-1,chart);
+  const mstrip=SE?'':`<div class="yr dy m12">${jm.map(x=>{const g=RD.grade(RD.pval(A,x.p)),inM=ymd(y,m,d)>=ymd(x.y,x.m,x.d)&&ymd(y,m,d)<=ymd(x.ey,x.em,x.ed);return `<button type="button" class="yb ${g[1]}${inM?' on':''}" data-jy="${x.y}" data-jm="${x.m}" data-jd="${x.d}" title="${x.p.gz}월 · 양력 ${x.y}.${x.m}.${x.d}~${x.ey}.${x.em}.${x.ed} · ${g[0]}"><b>${x.m}/${x.d}<span class="yl">~${x.em}/${x.ed}</span></b><span class="hz">${x.p.gz}</span><span class="gs">${g[0].replace(/\(.*\)/,'')}</span></button>`}).join('')}</div>
+  <p class="tll"><span><i class="sw g2"></i>길</span><span><i class="sw g1"></i>소길</span><span><i class="sw n"></i>평</span><span><i class="sw b1"></i>소흉</span><span><i class="sw b2"></i>흉</span><span>월운은 절기(절입일)로 바뀝니다. 숫자는 양력 시작일, 누르면 그 달로 이동합니다</span></p>`;
+  box.hidden=false;box.innerHTML=foldH(q[0],`<h3>${q[3]} ${hz(q[2])} <span class="tag ${pr.grade[1]}">${pr.grade[0]}</span></h3>`,strip+mstrip+periodBody(pr,q[4]))});
  const box=$('daep');box.hidden=false;
  if(di<0){box.innerHTML=`<h3>대운</h3><p class="note">${y}년 ${m}월 ${d}일은 대운이 시작되기 전이라 월주가 바탕이 됩니다.</p>`;return}
- const dy=chart.daYun[di],ys=[];for(let k=0;k<10;k++){const Y=dy.y+k;ys.push({y:Y,p:C.day(Y,7,1,chart).se})}
- const r=RD.period(A,chart,'대운',dy.p,{years:ys}),age=dy.y-chart.solar.getYear();
- const t=new Date(),isNow=daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate())===di;
+ const dy=chart.daYun[di];
+ const r=RD.period(A,chart,'대운',dy.p),age=dy.y-by;
+ const t=new Date(),nowI=daeIdx(t.getFullYear(),t.getMonth()+1,t.getDate()),isNow=nowI===di;
+ // 대운 띠: 대운 10개를 같은 grade() 5단계로, 누르면 그 대운으로
+ const dl=chart.daYun.map((x,i)=>({i,x,a:x.y-by})).filter(q=>q.a<100).map(q=>{const g=RD.grade(RD.pval(A,q.x.p));return `<button type="button" class="tb ${g[1]}${q.i===nowI?' cur':''}${q.i===di?' on':''}" data-i="${q.i}" title="${q.a}~${q.a+9}세 ${q.x.p.gz} · ${g[0]}">${q.i===nowI?'<i class="now">지금</i>':''}<b class="hz">${q.x.p.gz}</b><em class="gs">${g[0].replace(/\(.*\)/,'')}</em><span>${q.a}</span></button>`}).join('');
  box.innerHTML=foldH('daep',`<h3>대운 · ${dy.y}~${dy.y+9}년 · ${age}~${age+9}세 ${hz(dy.p)} <span class="tag ${r.grade[1]}">${r.grade[0]}</span>${isNow?' <span class="tag n">지금</span>':''}</h3>`,`${isNow&&ymd(y,m,d)===ymd(t.getFullYear(),t.getMonth()+1,t.getDate())?'':'<div class="dph"><button type="button" id="dnow">오늘로 돌아가기</button></div>'}
-  <div class="yr dy">${r.years.map(x=>`<button type="button" class="yb ${x.c}${x.y===y?' on':''}" data-y="${x.y}" title="${x.y}년 ${x.gz} · ${x.grade}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span><span class="gs">${x.gs}</span></button>`).join('')}</div>
-  <p class="tll"><span>해별 세운 등급</span><span><i class="sw g2"></i>길</span><span><i class="sw g1"></i>소길</span><span><i class="sw n"></i>평</span><span><i class="sw b1"></i>소흉</span><span><i class="sw b2"></i>흉</span><span>해를 누르면 그 해로 이동합니다</span></p>
+  <div class="tl dl">${dl}</div>
+  <p class="tll"><span><i class="sw g2"></i>길</span><span><i class="sw g1"></i>소길</span><span><i class="sw n"></i>평</span><span><i class="sw b1"></i>소흉</span><span><i class="sw b2"></i>흉</span><span>숫자는 시작 나이, 누르면 그 대운으로 이동합니다</span></p>
   ${periodBody(r,'대운 10년 풀이')}`);
 }
 function goDate(y,m,d){const dm=new Date(y,m,0).getDate();sel={y,m,d:Math.min(d,dm)};cur={y,m};renderCal();renderSide()}
@@ -595,7 +605,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')tipHide()});
 addEventListener('resize',tipHide);
 $('out').addEventListener('click',e=>{const dc=e.target.closest('#dae > div');if(dc){e.stopPropagation();rxClear();pickDae(+dc.dataset.i);return}
  const r=e.target.closest('.rc');if(r){e.stopPropagation();rxPick(r)}});
-$('daep').addEventListener('click',e=>{const yb=e.target.closest('.yb');if(yb){goDate(+yb.dataset.y,sel.m,sel.d);return}
+$('wolp').addEventListener('click',e=>{const yb=e.target.closest('.yb[data-jm]');if(!yb)return;const Y=+yb.dataset.jy,M=+yb.dataset.jm,D=+yb.dataset.jd;goDate(Y,M,sel.d>=D?sel.d:15)});
+$('sep').addEventListener('click',e=>{const yb=e.target.closest('.yb[data-y]');if(yb)goDate(+yb.dataset.y,sel.m,sel.d)});
+$('daep').addEventListener('click',e=>{const tb=e.target.closest('.tb[data-i]');if(tb){pickDae(+tb.dataset.i);return}
  if(e.target.closest('#dnow')){const t=new Date();goDate(t.getFullYear(),t.getMonth()+1,t.getDate())}});
 $('out').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const dc=e.target.closest('#dae > div');if(dc){e.preventDefault();pickDae(+dc.dataset.i);return}
  const r=e.target.closest('.rc');if(r){e.preventDefault();rxPick(r)}});
