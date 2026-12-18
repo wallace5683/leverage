@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-18d">
+<meta name="app-version" content="2026-12-18e">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,7 +91,7 @@ details.form>summary{display:none}
 .story{margin:14px 0 4px;font-size:16px;line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}.story section{margin:0 0 18px}#dayp .story.fl h4,.story.fl h4{margin:22px 0 12px;padding-top:14px;border-top:1px solid var(--line);font-size:21px;font-weight:800;color:var(--ink)}.story.fl h4::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.8em;vertical-align:.1em}.story h5 .tag{font-weight:500;margin-left:4px}
 .tl{display:flex;gap:2px;margin:10px 0 4px;padding-top:22px;min-width:0}
 .tb{position:relative;min-width:0;border-radius:6px;padding:6px 0 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent}
-.tb.g{background:light-dark(#d5ecdf,#1f4a34)}.tb.n{background:light-dark(#eceae4,#2c2c31)}.tb.b{background:light-dark(#f6d9d3,#55271f)}.tb.pre{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)}
+.tb.g{background:light-dark(#d5ecdf,#1f4a34)}.tb.n{background:light-dark(#eceae4,#2c2c31)}.tb.b{background:light-dark(#f6d9d3,#55271f)}.tb.g1{background:light-dark(#d5ecdf,#1f4a34)}.tb.g2{background:light-dark(#2f8a5a,#2c7550)}.tb.b1{background:light-dark(#f6d9d3,#55271f)}.tb.b2{background:light-dark(#c8432c,#a33a26)}.tb.g2,.tb.b2,.tb.g2 span,.tb.b2 span{color:#fff}.tb .gs{font-style:normal;font-size:11px;font-weight:600;white-space:nowrap;line-height:1}.tb.pre{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)}
 .tb .hz{font:700 15px/1.1 "Noto Serif KR",serif;writing-mode:vertical-rl;letter-spacing:1px}.tb span{font-size:12px;color:var(--mute);white-space:nowrap}.tb.pre{justify-content:flex-end}
 @media (min-width:700px){.tb .hz{writing-mode:horizontal-tb;font-size:16px}}.tb.cur{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.tb.pk{border-color:var(--earth)}
 .tb .now{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font:700 11px/1 sans-serif;font-style:normal;background:var(--ink);color:var(--bg);padding:3px 5px;border-radius:4px;white-space:nowrap}
@@ -273,14 +273,14 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
 <button type="button" id="totop" aria-label="맨 위로">TOP</button>
-<script src="lunar.js?v=2026-12-18d"></script>
-<script src="core.js?v=2026-12-18d"></script>
-<script src="reading.js?v=2026-12-18d"></script>
+<script src="lunar.js?v=2026-12-18e"></script>
+<script src="core.js?v=2026-12-18e"></script>
+<script src="reading.js?v=2026-12-18e"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
 const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let cur='',n=0;for(const x of ss){if(cur&&(n>=2||cur.length+x.length>140)){out.push(cur);cur='';n=0}cur+=(cur?' ':'')+x;n++}if(cur)out.push(cur);return out};
-const tlH=tl=>`<div class="tl" role="img" aria-label="0~100세 대운 흐름">${tl.map(x=>`<div class="tb ${x.c}${x.cur?' cur':''}${x.peak?' pk':''}" style="flex:${x.to-x.from+1}" title="${x.from}~${x.to}세 ${x.gz}">${x.cur?'<i class="now">지금</i>':''}${x.peak?'<i class="star">★</i>':''}${x.pre?'':`<b class="hz">${x.gz}</b>`}<span>${x.from}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>순풍</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>내실</span><span>★ 전성기</span><span>빗금은 대운 전, 숫자는 시작 나이</span></p>`;
+const tlH=tl=>`<div class="tl" role="img" aria-label="0~100세 대운 흐름">${tl.map(x=>`<div class="tb ${x.c}${x.cur?' cur':''}${x.peak?' pk':''}" style="flex:${x.to-x.from+1}" title="${x.from}~${x.to}세 ${x.gz}">${x.cur?'<i class="now">지금</i>':''}${x.peak?'<i class="star">★</i>':''}${x.pre?'':`<b class="hz">${x.gz}</b>`}${x.gs?`<em class="gs">${x.gs}</em>`:''}<span>${x.from}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g2"></i>길</span><span><i class="sw g1"></i>소길</span><span><i class="sw n"></i>평</span><span><i class="sw b1"></i>소흉</span><span><i class="sw b2"></i>흉</span><span>★ 전성기</span><span>빗금은 대운 전, 숫자는 시작 나이</span></p>`;
 const yrH=ys=>`<div class="yr">${ys.map(x=>`<div class="yb ${x.c}" title="${x.y}년 ${x.gz}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>함께 좋은 해</span><span><i class="sw m"></i>한쪽이 끌어 주는 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>함께 쉬어 갈 해</span></p>`;
 const glH=(t,arr)=>`<div class="glance"><h5>${t}</h5><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
 const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.tbl?`<table class="ptab bgt"><tr>${x.tbl.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.tbl.r.map(r=>`<tr>${r.map((v,i)=>i?`<td class="${/희용|길/.test(v)?'tg':/기신|구신/.test(v)?'tb':''}">${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')}</tr>`).join('')}</table>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
