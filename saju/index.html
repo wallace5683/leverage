@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-18d">
+<meta name="app-version" content="2026-12-18e">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,7 +102,7 @@ details.form>summary{display:none}
 .yr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:10px 0 4px}.yb{border-radius:6px;padding:5px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.yb .yl{display:none}@media (min-width:700px){.yb .yl{display:inline}}.yb b{white-space:nowrap;font-size:12px;font-weight:600;color:var(--mute)}.yb .hz{font:700 14px/1.1 "Noto Serif KR",serif;writing-mode:vertical-rl}
 @media (min-width:700px){.yb .hz{writing-mode:horizontal-tb;font-size:15px}}
 .yb.g,.tll .sw.g{background:light-dark(#d5ecdf,#1f4a34)}.yb.n{background:light-dark(#eceae4,#2c2c31)}.yb.b{background:light-dark(#f6d9d3,#55271f)}.yb.m,.tll .sw.m{background:light-dark(#eef1d8,#3d4426)}
-.pc .rt{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:2px;vertical-align:1px}
+.mpw{font-weight:600;flex:1 1 0;min-width:0}.mpw:empty,details.mp[open] .mpw{display:none}.pc .rt,.mpw .rt{display:inline-block;font-size:12px;font-weight:700;color:var(--seal);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-right:2px;vertical-align:1px}
 #out .rc{display:inline-block;cursor:pointer;border-radius:5px;padding:0 2px;transition:background .2s;-webkit-tap-highlight-color:transparent}
 #out .rc.rx-sel{background:light-dark(#fff0b8,#4d3f12);box-shadow:0 0 0 2px var(--earth)}
 #out .rc.rx-chong{background:light-dark(#fbd9d3,#5a2219);box-shadow:0 0 0 2px var(--fire);animation:rxShake 1.1s ease-in-out infinite}
@@ -217,7 +217,7 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
 <div class="wrap">
  <section class="panel" id="mpS">
  <details class="mp" id="mp" open>
-  <summary>명식</summary>
+  <summary>명식<span id="mpWho" class="mpw"></span></summary>
   <div class="plist"><div id="plist" class="plist" style="margin:0" aria-label="저장된 명식"></div><button type="button" id="new">+ 새 명식</button></div>
   <details class="form" id="fd" open>
    <summary>명식</summary>
@@ -273,9 +273,9 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
 <button type="button" id="totop" aria-label="맨 위로">TOP</button>
-<script src="lunar.js?v=2026-12-18d"></script>
-<script src="core.js?v=2026-12-18d"></script>
-<script src="reading.js?v=2026-12-18d"></script>
+<script src="lunar.js?v=2026-12-18e"></script>
+<script src="core.js?v=2026-12-18e"></script>
+<script src="reading.js?v=2026-12-18e"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
@@ -316,6 +316,7 @@ function fillForm(p){
  $('lon').value=p.lon==null?'':p.lon.toFixed(2);$('zi').value=p.ziSect||1;$('lp').checked=!!p.leap;$('ds').checked=p.dst!==false;$('ys').value=p.yong||'';$('rl').value=p.rel||'';
 }
 function renderProfiles(){
+ {const p=profiles.find(x=>x.id===active);$('mpWho').innerHTML=p?`· ${p.rel?`<span class="rt">${esc(RELN[p.rel]||'')}</span> `:''}<span class="nw">${esc(p.name)}</span> <span class="nw" style="color:var(--mute)">${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''} · ${p.gender?'남':'여'}</span>`:''}
  $('plist').innerHTML=profiles.map(p=>`<div class="pc${p.id===active?' on':''}"><button type="button" data-act="use" data-id="${esc(p.id)}">${p.rel?`<span class="rt">${esc(RELN[p.rel]||'')}</span> `:''}<span class="nw">${esc(p.name)}</span> · <span class="nw">${p.calendar==='lunar'?'음':'양'} ${p.y}.${p.m}.${p.d}${p.timeKnown?' '+String(p.h).padStart(2,'0')+':'+String(p.mi).padStart(2,'0'):''}</span> · <span class="nw">${p.gender?'남':'여'}</span></button><button type="button" data-act="edit" data-id="${esc(p.id)}">수정</button><button type="button" data-act="del" data-id="${esc(p.id)}"${delArm===p.id?' class="warn"':''}>${delArm===p.id?'정말 삭제':'삭제'}</button></div>`).join('');
  const ep=profiles.find(p=>p.id===editing);
  $('save').textContent=ep?'수정 내용 저장':'명식 저장';
