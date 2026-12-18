@@ -629,6 +629,8 @@
       hs.forEach(function (x) { why.push(x.k + ' ' + GAN[x.g] + '(' + GN[x.r] + ')' + pp(GN[x.r], '이', '가') + ' 나를 받침'); });
       if (oth === 3) stems.filter(function (x) { return x.r === 1; }).forEach(function (x) { why.push(x.k + ' ' + GAN[x.g] + '(식상)' + pp(GK[x.g], '이', '가') + ' 관살을 제어함(制殺)'); });
       if (oth === 2) stems.filter(function (x) { return x.r === 0; }).forEach(function (x) { why.push(x.k + ' ' + GAN[x.g] + '(비겁)' + pp(GK[x.g], '이', '가') + ' 재성과 다툼(爭財)'); });
+      // 자평진전 四十八 「弃命保財…有官煞則亦無從財兼從煞之理，其格不成」: 종재격은 천간이나 지지 본기에 관살이 있으면 성립하지 않습니다.
+      if (oth === 2) { var gsK = stems.filter(function (x) { return x.r === 3; }).map(function (x) { return x.k + ' ' + GAN[x.g]; }).concat(ps.filter(function (k) { return mainG(c[k].z) === 3; }).map(function (k) { return PN[k] + '지 ' + ZHI[c[k].z]; })); if (gsK.length) why.push(gsK.join('·') + '(관살)이 있어 재를 따르면서 살까지 따를 수는 없음(「有官煞則亦無從財兼從煞之理」)'); }
       jong = { name: JN[oth], ok: !why.length, why: why };
     } else if (lv === 4) {
       var nm = own === 0 ? '종왕격(從旺格)' : '종강격(從强格)', w2 = [];
