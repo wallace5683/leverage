@@ -61,8 +61,8 @@ details.form>summary{display:none}
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .nav h2{font:700 clamp(22px,3vw,30px)/1.1 "Noto Serif KR",serif;margin:0 8px 0 0}
 .nav .sp{flex:1}
-.jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.jump b{font-size:14px;white-space:nowrap}.jump .js{display:flex;gap:6px;flex:0 1 auto}.jump select{padding:0 8px}.jump #jy{min-width:128px}
-@media(max-width:720px){.jump b{flex-basis:100%}.jump .js{flex:1 1 100%}.jump .js select{flex:1 1 0;min-width:0}.jump #jy{flex:1.6 1 0;min-width:0}.jump button{flex:1 1 100%}}
+.jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.jump b{font-size:14px;white-space:nowrap}.jump .js{display:flex;gap:6px;flex:0 1 auto}.jump select{padding:0 8px}.jump button{width:48px;padding:0}.jump #jy{min-width:128px}
+@media(max-width:720px){.jump b{flex-basis:100%}.jump .js{flex:1 1 100%}.jump .js select{flex:1 1 0;min-width:0}.jump #jy{flex:2 1 0;min-width:0}.jump .js{flex:1 1 0}.jump button{flex:none;width:48px;padding:0}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--card)}
 .cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .wd{text-align:center;font-weight:600;padding:6px 0;background:light-dark(#f1eee7,#232327);font-size:14px}
@@ -258,7 +258,7 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
     <span class="sp"></span>
     <select id="view" aria-label="칸 표시"><option value="full">칸에 네 운 모두</option><option value="compact">칸에 일운만</option></select>
    </div>
-   <form class="jump" id="jump" aria-label="날짜로 운 찾기"><b>날짜로 찾기</b><span class="js"><select id="jy" aria-label="해"></select><select id="jm" aria-label="달"></select><select id="jd" aria-label="날"></select></span><button type="submit" class="pri">이날의 운 보기</button></form>
+   <form class="jump" id="jump" aria-label="특정일 바로가기"><b>특정일 바로가기</b><span class="js"><select id="jy" aria-label="해"></select><select id="jm" aria-label="달"></select><select id="jd" aria-label="날"></select></span><button type="submit" class="pri" aria-label="이날의 운 보기" title="이날의 운 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="vertical-align:-4px"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></form>
    <div id="cal" class="cal"></div>
    <p class="note mob">날짜를 누르면 아래에 그날의 네 운과 해설이 나옵니다. 빨간 점은 절입일입니다.</p>
    <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>길(吉)</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>소길(小吉)</span><span><i class="sw" style="background:light-dark(#e8a39a,#8a3b32)"></i>소흉(小凶)</span><span><i class="sw" style="background:var(--fire)"></i>흉(凶)</span><span>선 없음은 평(平)</span></div>
@@ -417,7 +417,7 @@ const JY0=1900,JY1=2100;
 function jumpDays(){const y=+$('jy').value,m=+$('jm').value,n=new Date(y,m,0).getDate(),v=Math.min(+$('jd').value||1,n);
  $('jd').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');$('jd').value=v}
 function jumpSync(){const by=chart?chart.solar.getYear():null,L=chart&&chart.daYun.length?chart.daYun[chart.daYun.length-1].y+9:JY1,y0=by!=null?by:JY0,y1=Math.max(Math.min(L,JY1),sel.y);
- $('jy').innerHTML=Array.from({length:y1-Math.min(y0,sel.y)+1},(_,i)=>{const Y=Math.min(y0,sel.y)+i;return `<option value="${Y}">${Y}년${by!=null&&Y>=by?` (${Y-by}세)`:''}</option>`}).join('');
+ $('jy').innerHTML=Array.from({length:y1-Math.min(y0,sel.y)+1},(_,i)=>{const Y=Math.min(y0,sel.y)+i;return `<option value="${Y}">${Y}${by!=null&&Y>=by?` (${Y-by}세)`:'년'}</option>`}).join('');
  $('jm').innerHTML||($('jm').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join(''));
  $('jy').value=sel.y;$('jm').value=sel.m;$('jd').value=sel.d;jumpDays();$('jd').value=sel.d}
 function renderDay(){
