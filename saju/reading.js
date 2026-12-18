@@ -1927,9 +1927,10 @@
       ['신살', SS[k] + '(' + SSH[k] + ')' + (shP.n.length ? ' · ' + shP.n.join('·') : ''), 'n']
     ];
     var out = { kind: kind, gz: p.gz, v: v, grade: gr, head: head, story: story, fields: fields, table: table };
+    // 해별 칸: 대운이 흉이어도 세운은 그 해의 글자를 원국 희기에 대어 따로 판정합니다(세운 풀이와 같은 값·같은 5단계).
     if (opt.years) out.years = opt.years.map(function (y) {
-      var yv = (0.35 * v + 0.3 * pval(a, y.p)) / 0.65;
-      return { y: y.y, gz: y.p.gz, v: yv, c: yv > 0.15 ? 'g' : yv < -0.15 ? 'b' : 'n', grade: grade(yv)[0] };
+      var yv = pval(a, y.p), g = grade(yv);
+      return { y: y.y, gz: y.p.gz, v: yv, c: g[1], grade: g[0], gs: g[0].replace(/\(.*\)/, '') };
     });
     return out;
   }
