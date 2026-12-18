@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-18a">
+<meta name="app-version" content="2026-12-18b">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,6 +61,8 @@ details.form summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .nav h2{font:700 clamp(22px,3vw,30px)/1.1 "Noto Serif KR",serif;margin:0 8px 0 0}
 .nav .sp{flex:1}
+.jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.jump b{font-size:14px;white-space:nowrap}.jump .js{display:flex;gap:6px;flex:0 1 auto}.jump select{padding:0 8px}.jump #jy{min-width:128px}
+@media(max-width:720px){.jump b{flex-basis:100%}.jump .js{flex:1 1 100%}.jump .js select{flex:1 1 0;min-width:0}.jump #jy{flex:1.6 1 0;min-width:0}.jump button{flex:1 1 100%}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--card)}
 .cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .wd{text-align:center;font-weight:600;padding:6px 0;background:light-dark(#f1eee7,#232327);font-size:14px}
@@ -253,6 +255,7 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
     <span class="sp"></span>
     <select id="view" aria-label="칸 표시"><option value="full">칸에 네 운 모두</option><option value="compact">칸에 일운만</option></select>
    </div>
+   <form class="jump" id="jump" aria-label="날짜로 운 찾기"><b>날짜로 찾기</b><span class="js"><select id="jy" aria-label="해"></select><select id="jm" aria-label="달"></select><select id="jd" aria-label="날"></select></span><button type="submit" class="pri">이날의 운 보기</button></form>
    <div id="cal" class="cal"></div>
    <p class="note mob">날짜를 누르면 아래에 그날의 네 운과 해설이 나옵니다. 빨간 점은 절입일입니다.</p>
    <div class="legend"><span>십신은 <b>천간·지지</b> 순서(지지는 본기 기준)</span><span class="wood">목</span><span class="fire">화</span><span class="earth">토</span><span class="metal">금</span><span class="water">수</span><span><i class="sw" style="background:var(--wood)"></i>길(吉)</span><span><i class="sw" style="background:light-dark(#9cc9b0,#3f7a5a)"></i>소길(小吉)</span><span><i class="sw" style="background:light-dark(#e8a39a,#8a3b32)"></i>소흉(小凶)</span><span><i class="sw" style="background:var(--fire)"></i>흉(凶)</span><span>선 없음은 평(平)</span></div>
@@ -267,9 +270,9 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
 <button type="button" id="totop" aria-label="맨 위로">TOP</button>
-<script src="lunar.js?v=2026-12-18a"></script>
-<script src="core.js?v=2026-12-18a"></script>
-<script src="reading.js?v=2026-12-18a"></script>
+<script src="lunar.js?v=2026-12-18b"></script>
+<script src="core.js?v=2026-12-18b"></script>
+<script src="reading.js?v=2026-12-18b"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
@@ -405,7 +408,16 @@ function fmt(x,lab){x=String(x).replace(ADV,'\n$1: ');const ps=x.split('\n').map
   h+=`<span class="dt">${esc(t)}</span>`});
  return h}
 const tagc=t=>/喜用|^길/.test(t)?'g':/쉬어가기|살펴가기|忌|仇/.test(t)?'b':'n';
+// 날짜로 찾기: 해(나이 함께)·달·날을 고르면 그날의 대운·세운·월운·일운으로 갑니다
+const JY0=1900,JY1=2100;
+function jumpDays(){const y=+$('jy').value,m=+$('jm').value,n=new Date(y,m,0).getDate(),v=Math.min(+$('jd').value||1,n);
+ $('jd').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');$('jd').value=v}
+function jumpSync(){const by=chart?chart.solar.getYear():null,L=chart&&chart.daYun.length?chart.daYun[chart.daYun.length-1].y+9:JY1,y0=by!=null?by:JY0,y1=Math.max(Math.min(L,JY1),sel.y);
+ $('jy').innerHTML=Array.from({length:y1-Math.min(y0,sel.y)+1},(_,i)=>{const Y=Math.min(y0,sel.y)+i;return `<option value="${Y}">${Y}년${by!=null&&Y>=by?` (${Y-by}세)`:''}</option>`}).join('');
+ $('jm').innerHTML||($('jm').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join(''));
+ $('jy').value=sel.y;$('jm').value=sel.m;$('jd').value=sel.d;jumpDays();$('jd').value=sel.d}
 function renderDay(){
+ jumpSync();
  const {y,m,d}=sel, o=C.day(y,m,d,chart), key=ymd(y,m,d), w=new Date(y,m-1,d).getDay();
  let h=`<h3>일운 · ${y}년 ${m}월 ${d}일 (${WD[w]})</h3><p class="sub">음력 ${o.leap?'윤':''}${o.lm}월 ${o.ld}일 · 일진 ${hz(o.ilgin)}<span class="hzk"> ${o.ilgin.ko}</span>${o.jq?' · '+C.JQ_KO[o.jq.name]+' '+o.jq.time:''}</p>`;
  if(!chart){$('dayp').innerHTML=h+'<p class="note">명식을 저장하면 이날의 대운·세운·월운·일운과 일운 해설이 나옵니다.</p>';return}
@@ -607,6 +619,9 @@ const pick=t=>{const c=t.closest('.c[data-d]');if(!c)return;sel={y:cur.y,m:cur.m
  document.querySelectorAll('.c.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');renderSide();
  $('dayp').scrollIntoView({behavior:'smooth',block:'start'})};
 $('cal').addEventListener('click',e=>pick(e.target));
+['jy','jm'].forEach(id=>$(id).addEventListener('change',jumpDays));
+$('jump').addEventListener('submit',e=>{e.preventDefault();goDate(+$('jy').value,+$('jm').value,+$('jd').value);
+ const t=chart&&!$('daep').hidden?$('daep'):$('dayp');t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
 $('cal').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e.target)}});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
 if(!profiles.length){$('bd').value='1990-05-15';$('bt').value='14:30';$('nm').value='예시'}bdSync();
