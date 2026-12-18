@@ -2227,5 +2227,5 @@
     return t;
   }
 
-  return { ez: ez, glossary: glossary, period: period, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
+  return { ez: ez, glossary: glossary, period: period, pval: pval, gunghap: gunghap, groupBalance: groupBalance, natal: natal, analyze: analyze, day: day, score: score, dayMark: dayMark, grade: grade, GROUP: GROUP, E_KO: E_KO };
 });
