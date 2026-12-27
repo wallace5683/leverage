@@ -1226,6 +1226,111 @@
     var fk = field ? field.slice(0, 2) : null;
     return { lead: lead, acts: (fk && FA[fk] ? [FA[fk][f]] : []).concat(FLOW_ACT[f].slice(0, 2)), aid: '木火土金水'[e] + ' 기운 보태기: ' + E_ACT[e], g: f };
   }
+  /* ---------- 대운 10년의 방편: 길한 글자는 살리고(生扶·流通) 꺼리는 글자는 풀어 줍니다(설기→제화→용신, fixFor와 같은 순서) ---------- */
+  // 십성별 [살리는 법, 조심할 일과 대처](20~64세)
+  var D10 = {
+    비견: ['뜻이 맞는 동료와 역할을 나눠 일의 판을 키우고, 각자의 몫은 처음부터 문서로 정해 두세요', '동업과 돈거래는 줄이고, 내 이름으로 된 자산과 거래처를 따로 챙기세요'],
+    겁재: ['승부가 필요한 일에 나서되, 얻은 것은 그때그때 내 몫으로 묶어 두세요', '보증·동업·급한 투자는 피하고, 큰돈은 쉽게 꺼내 쓰지 못하는 곳에 두세요'],
+    식신: ['한 가지 재주를 꾸준히 갈고닦아 평생 쓸 밑천으로 만드세요', '벌여 놓은 일을 줄이고, 먹고 마시는 습관부터 규칙을 세우세요'],
+    상관: ['글·말·기획처럼 나를 드러내는 일로 이름을 알리세요', '윗사람이나 제도와 맞부딪히는 말은 하루 묵혔다 하고, 약속은 글로 남기세요'],
+    편재: ['활동 범위를 넓혀 새 거래와 사람을 만나고, 번 돈의 일부는 바로 묶어 두세요', '빚을 내는 투자와 확장은 멈추고, 잃어도 되는 금액의 한도를 먼저 정하세요'],
+    정재: ['고정 수입을 늘리고 장기 저축과 내 집 같은 단단한 자산을 쌓으세요', '돈 때문에 무리하게 일을 늘리지 말고, 고정 지출부터 가볍게 하세요'],
+    편관: ['남들이 어려워하는 자리나 과제를 맡아 실력으로 인정받으세요', '일을 다 떠안지 말고, 해마다 건강검진을 받고 안전과 보험을 먼저 챙기세요'],
+    정관: ['승진·자격·공식 직함처럼 이름이 남는 자리를 목표로 삼으세요', '책임의 범위를 분명히 정하고, 계약과 세금은 전문가와 함께 확인하세요'],
+    편인: ['전문 자격이나 연구처럼 깊이 파는 공부에 시간을 투자하세요', '생각만 하다 때를 놓치지 않게, 작게 시작하고 결과를 보며 고치세요'],
+    정인: ['공부와 문서, 좋은 스승의 도움으로 평생 쓸 자격을 갖추세요', '남이 해 주기를 기다리지 말고, 스스로 마감을 정해 움직이세요']
+  };
+  // 어린 시기·노년은 십성 그룹(비겁·식상·재성·관성·인성)별로 나이에 맞춘 [살리는 법, 대처]
+  var D10_Y = [
+    ['친구들과 함께하는 운동이나 모둠 활동으로 자신감을 키워 주세요', '친구와 비교하거나 다투는 일이 잦기 쉬우니, 이기고 지는 것보다 약속 지키기를 먼저 가르치세요'],
+    ['그리기·만들기·말하기처럼 표현하는 활동을 마음껏 하게 해 주세요', '산만해지기 쉬우니 하고 싶은 일을 한두 가지로 줄이고 끝맺는 습관을 들이세요'],
+    ['용돈 관리와 작은 목표 달성으로 현실 감각을 키워 주세요', '물건이나 놀이에 마음이 쏠리기 쉬우니 공부 시간과 노는 시간을 나눠 정하세요'],
+    ['학급 일이나 대회처럼 책임을 맡는 경험이 실력으로 남습니다', '규칙과 성적의 부담이 크게 느껴지기 쉬우니, 다그치기보다 쉬는 시간을 먼저 지켜 주세요'],
+    ['책과 좋은 선생님이 큰 힘이 되니 관심 있는 분야를 깊이 배우게 해 주세요', '생각이 많고 의존하기 쉬우니 작은 일은 스스로 정하고 해 보게 하세요']
+  ];
+  var D10_O = [
+    ['오랜 친구, 형제와 자주 어울리는 모임을 꾸준히 이어 가세요', '돈 부탁과 보증은 거절하는 원칙을 세우고, 사람 사이의 서운함은 오래 두지 마세요'],
+    ['취미와 솜씨를 살려 나누고 가르치는 일에서 보람을 찾으세요', '말이 앞서 오해를 사기 쉬우니 자녀 일은 묻기 전에는 한 걸음 물러서 보세요'],
+    ['그동안 쌓은 자산을 정리해 다달이 쓸 돈이 나오게 만들어 두세요', '큰 투자 권유는 가족과 상의하기 전에는 결정하지 말고, 재산은 단순하게 정리하세요'],
+    ['모임이나 봉사에서 어른 역할을 맡아 이름을 남기세요', '무거운 책임은 내려놓고, 정기 검진과 넘어짐 예방을 먼저 챙기세요'],
+    ['책과 신앙, 배움의 자리에서 마음의 여유를 넓히세요', '혼자 지내는 시간이 길어지기 쉬우니 날마다 나갈 곳과 만날 사람을 정해 두세요']
+  ];
+  // 부담을 풀거나 좋은 기운을 받쳐 주는 통로(십성 그룹)를 10년 동안 쌓는 방법 [어린 시기, 20~64세, 노년]
+  var D10_WAY = [
+    ['마음 맞는 친구를 만들고 몸을 쓰는 단체 운동을 꾸준히 하기', '믿을 만한 동료 두세 명과 정기적으로 만나 일과 고민을 나누기', '걷기 모임처럼 사람과 함께 몸을 움직이는 자리를 만들기'],
+    ['일기·그림·악기처럼 속마음을 밖으로 꺼내는 취미 하나를 오래 이어 가기', '글·강의·제작처럼 재주를 밖으로 꺼내는 일을 매주 정해진 시간에 하기', '노래·글씨·텃밭처럼 손과 입을 쓰는 취미를 날마다 조금씩 하기'],
+    ['용돈 기록과 작은 목표표로 결과가 눈에 보이게 하기', '가계부와 분기별 목표를 숫자로 적어 일의 결과를 눈에 보이게 하기', '재산과 서류를 한곳에 정리하고 살림의 규모를 알맞게 맞추기'],
+    ['자고 일어나는 시간과 공부 시간을 정해 생활의 틀을 잡기', '업무 시간·지출 한도·운동 요일을 규칙으로 정해 그대로 지키기', '식사·운동·검진 날짜를 달력에 적어 두고 그대로 지키기'],
+    ['책 읽는 시간과 믿고 따를 선생님을 만들어 주기', '자격이나 전공 공부 하나를 정해 해마다 한 단계씩 올리고, 조언해 줄 스승을 두기', '배움 교실이나 독서로 머리를 쓰고 잠을 넉넉히 자기']
+  ];
+  // 분야가 길할 때 더 키우는 행동. 받쳐 주는 기운(0 비겁 1 식상 2 재성 3 관성 4 인성)별. 흉할 때는 FA를 씁니다.
+  var FA_UP = {
+    재물: ['함께 일할 사람을 늘려 벌이의 폭 넓히기', '내 재주로 만든 것을 꾸준한 수입으로 키우기', '들어온 돈의 일부를 바로 장기 저축으로 옮기기', '자동이체로 목돈을 만드는 규칙 세우기', '계약서·자격처럼 문서로 남는 자산 갖추기'],
+    '일·': ['손발이 맞는 팀을 꾸려 큰일 맡기', '내 기획과 성과를 자주 내보여 이름 알리기', '성과를 숫자로 남겨 연봉·계약 협상에 쓰기', '승진이나 책임 있는 자리에 먼저 손들기', '전문 자격을 더해 자리의 격 높이기'],
+    인간: ['좋은 사람들과 정기 모임을 만들어 오래 이어 가기', '먼저 연락하고 칭찬을 아끼지 않기', '도움받은 사람에게 작은 답례로 인연 다지기', '모임에서 총무나 대표처럼 믿음을 쌓는 역할 맡기', '배울 점이 있는 윗사람과 가까이 지내기'],
+    연애: ['같은 취미나 운동을 함께 시작하기', '고마움과 애정을 말로 자주 표현하기', '여행·집·저축처럼 함께 이룰 목표 세우기', '기념일과 가족 행사를 정해 꼬박꼬박 챙기기', '서로의 이야기를 들어 주는 시간을 날마다 갖기'],
+    노년재물: ['가족과 살림 계획을 터놓고 나눠 서로 힘이 되기', '솜씨를 살린 소일거리로 용돈 벌이 만들기', '여윳돈을 안전한 예금으로 나눠 두기', '다달이 들어오고 나가는 돈의 날짜를 맞춰 두기', '재산 서류를 정리하고 믿을 만한 전문가와 점검하기'],
+    건강: ['함께 운동할 사람을 만들어 체력 끌어올리기', '좋아하는 운동 하나를 깊이 배우기', '제철 음식으로 식단을 갖추기', '운동 요일을 정해 습관으로 굳히기', '충분한 잠과 휴식으로 좋은 컨디션을 오래 지키기']
+  };
+  // 좋은 기운을 받쳐 줄 통로: 낳아 주는 기운(生)이 꺼리지 않으면 그것으로, 꺼리면 그 기운이 낳는 쪽(流通)으로 잇습니다.
+  var DDI = ['쥐', '소', '범', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+  function liveFor(a, g) {
+    var src = (g + 4) % 5, out = (g + 1) % 5;
+    return a.role[src] >= 0 ? { g: src, how: 'feed' } : a.role[out] >= 0 ? { g: out, how: 'flow' } : { g: g, how: 'self' };
+  }
+  function daeGuide(a, c, p, from, next) {
+    var mid = from + 4.5, band = mid < 20 ? 0 : mid < 65 ? 1 : 2, vs = vS(a, p), vz = vZ(a, p), v = pval(a, p);
+    var gn = function (g) { return GROUP[g] + '(' + G_EASY[g] + ')'; }, ro = function (g) { return GROUP[g] + '(' + G_EASY[g] + pp(G_EASY[g], ')으로', ')로'); };
+    var CH = [{ nm: '천간 ' + p.gz[0], ko: GK[p.g], t: p.tg, v: vs }, { nm: '지지 ' + p.gz[1], ko: '자축인묘진사오미신유술해'[p.z], t: p.tz, v: vz, z: true }];
+    CH.forEach(function (x) { x.gr = groupOf(x.t); x.c = x.v >= 0.12 ? 'g' : x.v <= -0.12 ? 'b' : 'n'; });
+    var txt = CH.map(function (x) {
+      return x.nm + pp(x.ko, '은', '는') + ' ' + x.t + '의 자리로, ' + (x.c === 'g' ? KW[x.t][0] + pp(KW[x.t][0], '이', '가') + ' 힘이 됩니다(길).' : x.c === 'b' ? KW[x.t][1] + pp(KW[x.t][1], '이', '가') + ' 부담이 되기 쉽습니다(흉).' : KW[x.t][0] + '의 기운이 무난하게 흐릅니다(평).');
+    }).join(' ');
+    var act = function (x, bad) { return band === 1 ? D10[x.t][bad ? 1 : 0] : (band === 0 ? D10_Y : D10_O)[x.gr][bad ? 1 : 0]; };
+    var up = CH.filter(function (x) { return x.c === 'g'; }).sort(function (x, y) { return y.v - x.v; }), dn = CH.filter(function (x) { return x.c === 'b'; }).sort(function (x, y) { return x.v - y.v; });
+    if (!up.length && !dn.length) up = [CH[0].v >= CH[1].v ? CH[0] : CH[1]];
+    var adv = [], good = [], bad = [];
+    var each = function (L, isBad) { var seen = {}; return L.filter(function (x) { var k = band === 1 ? x.t : x.gr; if (seen[k]) return false; return (seen[k] = true); }).map(function (x) { return act(x, isBad) + '.'; }).join(' '); };
+    if (up.length) {
+      var lv = liveFor(a, up[0].gr);
+      good.push({ k: '운용', c: 'g', t: each(up, false) });
+      good.push({ k: '살리는 길', c: 'g', t: (lv.how === 'feed' ? gn(up[0].gr) + '의 좋은 기운은 ' + ro(lv.g) + ' 뒤를 받쳐 주면(生) 오래갑니다. ' : lv.how === 'flow' ? gn(up[0].gr) + '의 좋은 기운은 ' + ro(lv.g) + ' 이어 주면(流通) 결실이 됩니다. ' : gn(up[0].gr) + '의 좋은 기운을 그대로 곧게 쓰면 좋습니다. ') + '방법은 ' + D10_WAY[lv.g][band] + '입니다.' });
+    }
+    if (dn.length) {
+      bad.push({ k: '대처', c: 'b', t: each(dn, true) });
+      var seenL = {}, ways = dn.map(function (x) {
+        // 글자 자체는 꺼리지 않는데 원국과의 충 등으로 기운 경우에는 용신으로 바로잡습니다
+        var fx = a.role[x.gr] < 0 ? fixFor(a, c, x.gr) : null, g = fx ? fx.g : a.yong;
+        if (seenL[g]) return ''; seenL[g] = true;
+        return (fx ? fx.lead : '흔들리는 자리는 열쇠 기운인 ' + ro(g) + ' 채우면 균형이 돌아옵니다.') + ' 방법은 ' + D10_WAY[g][band] + '입니다.';
+      }).filter(Boolean);
+      bad.push({ k: '푸는 길', c: 'b', t: ways.join(' ') });
+      // 충은 합으로 풉니다(會合可以解之): 부딪친 두 글자 가운데 하나와 육합하는 글자 중 꺼리지 않는 것
+      if (vz <= -0.12 && !unTie(p, (p.z + 6) % 12)) {
+        var hit = (a.np || []).filter(function (q) { return Math.abs(q.z - p.z) === 6; })[0];
+        if (hit) {
+          var ok = [p.z, hit.z].map(function (z) { return (13 - z) % 12; }).filter(function (z) { return zRole(a, z) >= 0; });
+          if (ok.length) bad.push({ k: '충 풀기', c: 'b', t: p.gz[1] + ZHI[hit.z] + ' 충으로 ' + { 년: '집안과 바깥 관계', 월: '직장과 부모', 일: '나와 배우자', 시: '자녀와 일의 마무리' }[hit.k] + ' 쪽이 흔들리기 쉽습니다. 부딪힘은 합이 되는 글자가 풀어 주니, ' + ok.map(function (z) { return ZHI[z] + '(' + DDI[z] + ')'; }).join('·') + '의 해와 달에 중요한 약속을 잡고, 그 띠의 사람에게 중재나 조언을 구하면 좋습니다.' });
+        }
+      }
+    }
+    adv = v <= -0.12 || (v < 0.12 && !good.length) ? bad.concat(good) : good.concat(bad);
+    if (v < 0.12) adv.push({ k: '보완', c: 'n', t: '열쇠 기운을 생활에 들이세요. ' + EM_AID(a, c) + '.' });
+    if (next) {
+      var nv = pval(a, next), A0 = v >= 0.12 ? 'g' : v <= -0.12 ? 'b' : 'n', N0 = nv >= 0.12 ? 'g' : nv <= -0.12 ? 'b' : 'n', nz = '다음 ' + next.gz + ' 대운', NX = N0 === 'b' && A0 !== 'b'
+        ? [nz + '은 숨을 고르는 때이니, 지금 좋은 습관과 기초 실력을 몸에 익혀 두면 든든합니다.', nz + '은 숨을 고르는 때이니, 이 10년 안에 빚을 줄이고 비상금과 자격을 갖춰 두세요.', nz + '은 숨을 고르는 때이니, 재산과 건강 관리 계획을 미리 가족과 나눠 두세요.']
+        : N0 === 'g' && A0 !== 'g' ? [nz + '에 흐름이 밝아지니, 조급해하지 말고 좋아하는 것을 하나씩 찾아 두면 그때 꽃핍니다.', nz + '에 흐름이 밝아지니, 이 대운의 뒤쪽 두세 해는 그때 펼칠 일의 사람·자금·자격을 준비하는 데 쓰세요.', nz + '에 흐름이 밝아지니, 몸을 아끼며 하고 싶은 일을 적어 두고 그때 천천히 펼치세요.'] : null;
+      if (NX) adv.push({ k: '준비', c: 'n', t: NX[band] });
+    }
+    // 분야별 방편: 등급은 대운 패널과 같은 값. 어린 시기는 분야가 맞지 않아 빼고, 노년은 일·직장을 뺍니다
+    var fields = band === 0 ? [] : period(a, c, '대운', p).fields.filter(function (f) { return band === 1 || f.h !== '일·직장'; }).map(function (f) {
+      var k = f.h.slice(0, 2), t = f.g[1] === 'b' ? f.fix.acts[0] : f.g[1] === 'g' ? FA_UP[band === 2 && k === '재물' ? '노년재물' : k][f.src < 0 ? a.yong : liveFor(a, f.src).g] : FLD_N[k];
+      return { h: band === 2 && f.h === '연애·가정' ? '가정' : f.h, g: f.g, t: t };
+    });
+    return { t: txt, adv: adv, fields: fields, tip: (v <= -0.12 ? bad[0] || good[0] : good[0] || bad[0]) };
+  }
+  var FLD_N = { 재물: '지금의 저축과 지출 비율을 그대로 지키기', '일·': '맡은 일을 이어 가며 한 해에 한 가지씩 새 기술 익히기', 인간: '가까운 사람과의 연락을 끊기지 않게 이어 가기', 연애: '함께 밥 먹고 이야기하는 시간을 꾸준히 지키기', 건강: '해마다 검진을 받고 지금의 운동 습관 이어 가기' };
+  function EM_AID(a, c) { var e = (el(c.dayGan) + a.yong) % 5; return '木火土金水'[e] + '(' + E_KO[e] + ') 기운을 돕는 것은 ' + E_ACT[e]; }
   /* ---------- 12신살 ---------- */
   var SS = ['겁살', '재살', '천살', '지살', '년살', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살'];
   var SSH = ['劫煞', '災煞', '天煞', '地煞', '年煞·桃花', '月煞', '亡身煞', '將星煞', '攀鞍煞', '驛馬煞', '六害煞', '華蓋煞'];
@@ -1768,7 +1873,6 @@
     st.push({ h: '잘 풀리는 운', t: '그래서 운에서 ' + gStem.join('·') + ' 같은 천간과 ' + zs3.slice(0, 3).map(function (x) { return ZHI[x[0]]; }).join('·') + ' 같은 지지가 들어올 때 일이 잘 풀립니다.' + (mainF && a.role[grp(dg, mainF.e)] < 0 ? ' 특히 ' + mainF.m.map(function (m) { return ZHI[(m + 6) % 12]; }).join('·') + ' 운이 와서 뭉쳐 있던 ' + EH[mainF.e] + '국을 흔들어 풀어 주면, 막혀 있던 기운이 터지면서 재물과 기회가 함께 열리는 경험을 하기 쉽습니다.' : '') + (bStem.length ? ' 반대로 ' + bStem.join('·') + pp(GK[GAN.indexOf(bStem[bStem.length - 1])], '이', '가') + ' 겹쳐 들어오는 시기에는 ' + (mainBad >= 0 ? EH[mainBad] + ' 기운이 더 쌓여 ' + G_UN[grp(dg, mainBad)][1] + ' 흐름이 되기 쉬우니, 새로 벌이기보다 지키고 다지는 쪽이 현명합니다.' : '무리하지 않는 편이 좋습니다.') : '') });
     // 사람들이 흔히 묻는 여섯 가지(재물·직업·인연·건강·사람·인생 흐름)를 풀이 속에 녹입니다
     var gp2 = function (g) { return a.gs[g] / a.total; }, byear = c.solar.getYear(), thisY = new Date().getFullYear();
-    var DDI = ['쥐', '소', '범', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
     var dys = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pvU(x.p), g: [groupOf(x.p.tg), groupOf(x.p.tz)] }; }).filter(function (x) { return x.age >= 0 && x.age < 90; });
     var ageTxt = function (x) { return x.age + '~' + (x.age + 9) + '세(' + x.p.gz + ' 대운)'; };
     var tgs = [c.year, c.month, c.time].filter(Boolean).map(function (p) { return p.tg; }).concat([c.year, c.month, c.day, c.time].filter(Boolean).map(function (p) { return p.tz; }));
@@ -1851,15 +1955,24 @@
     var curD = now && now.dae ? now.dae.gz : '';
     // 대운 10년의 말: 대운 패널(period)과 같은 grade() 5단계
     var mood10 = function (v) { return v >= 0.35 ? '순풍이 부는 10년' : v >= 0.12 ? '힘이 붙는 10년' : v > -0.12 ? '큰 기복 없는 10년' : v > -0.35 ? '숨을 고르며 다지는 10년' : '내실을 다지는 10년'; };
-    var daeT = (c.daYun || []).map(function (x) { return { p: x.p, age: x.y - byear, v: pvU(x.p) }; }).filter(function (x) { return x.age < 100; }).map(function (x) {
-      var g1 = groupOf(x.p.tg), g2 = groupOf(x.p.tz);
-      return x.age + '~' + (x.age + 9) + '세 ' + x.p.gz + (x.p.gz === curD ? ' (지금)' : '') + ' · ' + grade(x.v)[0] + ' · ' + mood10(x.v) + pp('년', '으로', '로') + ', ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.';
+    // 대운마다: 두 글자의 길흉, 살리는 법·푸는 법, 힘을 낼 해와 몸을 낮출 해(세운 등급 그대로), 분야별 방편
+    var daeL = (c.daYun || []).filter(function (x) { return x.y - byear < 100; }), curI = daeL.findIndex(function (x) { return x.p.gz === curD; });
+    var daeT = daeL.map(function (x, i) {
+      var v = pvU(x.p), g1 = groupOf(x.p.tg), g2 = groupOf(x.p.tz), from = x.y - byear, nx = daeL[i + 1], ys = [];
+      for (var Y = x.y; Y < x.y + 10; Y++) { var yp = yearP(dg, Y); ys.push({ y: Y, gz: yp.gz, v: pval(a, yp) }); }
+      var pick = function (s) { return ys.filter(function (q) { return s * q.v >= 0.12; }).sort(function (q, w) { return s * (w.v - q.v); }).slice(0, 3).sort(function (q, w) { return q.y - w.y; }).map(function (q) { return q.y + '년 ' + q.gz; }).join(', '); };
+      var G = daeGuide(a, c, x.p, from, nx && i >= curI ? nx.p : null), gr = grade(v);
+      return {
+        h: from + '~' + (from + 9) + '세', gz: x.p.gz, g: [gr[0].replace(/\(.*\)/, ''), gr[1]], cur: i === curI, past: curI >= 0 && i < curI,
+        sum: mood10(v) + pp('년', '으로', '로') + ', ' + G_EASY[g1] + (g2 !== g1 ? pp(G_EASY[g1], '과', '와') + ' ' + G_EASY[g2] : '') + '의 일이 중심이 됩니다.',
+        t: G.t, adv: G.adv, up: pick(1), dn: pick(-1), fields: G.fields
+      };
     });
     var ins = function (afterH, item) { var i = st.findIndex(function (x) { return x.h === afterH; }); st.splice(i + 1, 0, item); };
     ins('타고난 성향', { h: '글자끼리의 관계', t: relT.join(' ') });
     ins('오행의 짜임', { h: '십성의 짜임', t: sipT.join(' ') });
     byH('이 사주의 열쇠').t += ' ' + ySent;
-    ins('연애와 결혼', { h: '대운으로 본 10년씩', list: daeT, t: '' });
+    ins('연애와 결혼', { h: '대운으로 본 10년씩', lead: '길한 대운은 그 기운을 크게 살리고, 흉한 대운은 부담을 풀어 주는 쪽으로 쓰시면 됩니다. 같은 대운 안에서도 해마다 운이 다르니, 시작과 확장은 힘을 낼 해에, 점검과 정리는 몸을 낮출 해에 두세요.', daes: daeT, t: '' });
     var gyS = gyeokStory(a, c); if (gyS) ins('십성의 짜임', gyS);
     // 인생의 흐름: 0~100세 대운 타임라인과 시기별 풀이
     var flowC = function (v) { return v >= 0.12 ? 'g' : v <= -0.12 ? 'b' : 'n'; }; // grade()의 길·평·흉 경계와 같게
@@ -1899,11 +2012,11 @@
       var t = names + (mem.length > 1 ? '이 이어지는 시기로, ' : '이 드는 시기로, ') + FLW[mem[0].c] + '입니다. 주로 ' + G_EASY[gg[0]] + (gg[1] != null ? pp(G_EASY[gg[0]], '과', '와') + ' ' + G_EASY[gg[1]] : '') + '의 일이 중심이 됩니다. ';
       t += (mem.length > 1 ? '그중 ' + key.gz + ' 대운을 보면 ' : '') + whyD(key);
       var ad = sv / w > 0.05 ? adv[0] : adv[1];
-      if (ad !== lastAdv) t += ' ' + ad + '.';
+      var sb = ad === adv[1], same = ad === lastAdv, G = daeGuide(a, c, key.p, key.from, null);
       lastAdv = ad;
       if (pk && mem.indexOf(pk) >= 0) t += ' 이 사주의 전성기인 ' + pk.gz + ' 대운(' + pk.from + '~' + pk.to + '세)이 이 시기에 들어 있습니다.';
       if (mem.some(function (x) { return x.cur; })) t += ' 지금 이 시기를 지나고 있습니다.';
-      return { h: h + names, t: t };
+      return { h: h + names, t: t, adv: [{ k: sb ? '대처' : '운용', c: sb ? 'b' : 'g', t: (same ? '' : ad + '. ') + (G.tip && (G.tip.c === 'b') === sb || same ? G.tip.t : '') }] };
     });
     var turns = [];
     for (var ti = 1; ti < tl.length; ti++) { var A0 = tl[ti - 1], B0 = tl[ti]; if (A0.pre || B0.from >= 95) continue; if (Math.abs(B0.v - A0.v) > 0.35 && A0.c !== B0.c) turns.push({ age: B0.from, up: B0.v > A0.v, a: A0.gz, b: B0.gz, d: Math.abs(B0.v - A0.v) }); }
@@ -2036,6 +2149,7 @@
       var x = f[2] < 0 ? base + 0.4 * STG_W[s1] + 0.2 * pr2(f[3]) : (function () { var hs = f[1].map(hv).filter(function (q) { return q != null; }); return (hs.length ? 0.6 * hs[0] : 0) + base + 0.2 * pr2(f[3]); })();
       var hg = f[1].filter(function (q) { return q === gS || q === gZ; })[0], hit = f[2] >= 0 && hg != null, g = FG2(x);
       var o2 = { h: f[0], g: g, t: (hit ? G_EASY[hg] + '의 기운(' + GROUP[hg] + ')이 들어옵니다. ' : '') + f[4][g[1] === 'g' ? 0 : g[1] === 'n' ? 1 : 2] };
+      o2.src = hit ? hg : -1; // 이 분야를 움직인 십성 그룹(없으면 -1)
       if (g[1] === 'b') o2.fix = fixFor(a, c, hit ? hg : W, f[0]);
       return o2;
     });
@@ -2085,6 +2199,10 @@
     for (var e = 0; e < 5; e++) v += a.role[grp(a.dg, e)] * b.es[e] / T;
     var yE = (dE + a.yong) % 5;
     return { v: v, yE: yE, yPct: b.es[yE] / T, bad: a.badset.map(function (g) { return (dE + g) % 5; }) };
+  }
+  function yearP(dg, Y) { // 그 해의 세운 기둥(입춘 뒤 기준)
+    var g = ((Y - 4) % 10 + 10) % 10, z = ((Y - 4) % 12 + 12) % 12;
+    return { gz: GAN[g] + ZHI[z], g: g, z: z, tg: tenGod(dg, g), tz: tenGod(dg, GAN.indexOf(HIDE[z][0])) };
   }
   function daeAt(c, Y) { var d = null; (c.daYun || []).forEach(function (x) { if (x.y <= Y) d = x; }); return d; }
   var YK_OK = { spouse: 1, child: 1, parent: 1, sib: 1, kin: 1, friend: 1, work: 1 };
