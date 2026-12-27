@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1b1b1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="명리 캘린더">
-<meta name="app-version" content="2026-12-27b">
+<meta name="app-version" content="2026-12-27c">
 <title>명리 캘린더</title>
 <meta name="claude:search" content="생년월일시를 입력하면 달력의 날짜마다 대운, 세운, 월운, 일운의 간지와 일간 기준 십신을 보여주는 사주 만세력 달력입니다. 날짜마다 일진과 음력, 절기를 표시하고, 날짜를 누르면 12운성과 원국과의 합충을 보고 메모를 남길 수 있습니다. 오행 색으로 간지를 칠한 월별 달력 형태입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,6 +132,7 @@ details.form>summary{display:none}
 .fold>summary{font-size:20px;font-weight:700;cursor:pointer;padding:2px 0}.fold[open]>summary{margin-bottom:10px}
 @media (max-width:700px){.fr{grid-template-columns:minmax(0,1fr);gap:4px}.ptab th{width:84px}.fgl th{font-size:12px}}
 .rxl{font-size:13px;line-height:1.5;color:var(--mute);margin:10px 0 0;word-break:keep-all;min-height:3em}@media (max-width:700px){.rxl{min-height:6em}}
+.dg{display:grid;gap:10px}.dgc{border:1px solid var(--line);border-left-width:4px;border-radius:10px;padding:10px 14px}.dgc.g1,.dgc.g2{border-left-color:var(--wood)}.dgc.b1,.dgc.b2{border-left-color:var(--fire)}.dgc>summary{cursor:pointer}.dgc>summary small{display:block;font-size:15px;color:var(--mute)}.dgc[open]>summary{margin-bottom:8px}.dgc .adv{margin:8px 0}.dgc .dgy{margin:10px 0 4px}.dgf{margin-top:6px}.dgf>summary{cursor:pointer;font-weight:600;font-size:15px}
 .story ul.dl{margin:0;padding-left:1.2em}.story ul.dl li{margin:0 0 6px}
 .story h5{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--ink)}.story h5::before{content:'◆';color:var(--seal);margin-right:6px;font-size:.7em;vertical-align:.15em}.story p{margin:0 0 8px}
 details.more{margin-top:8px;border-top:1px solid var(--line)}details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'▸';transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}
@@ -273,9 +274,9 @@ input[type=time]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;
  <p class="note">만세력: lunar-javascript · 절입 시각은 한국 표준시 기준 · 버전 <span id="ver"></span></p>
 </div>
 <button type="button" id="totop" aria-label="맨 위로">TOP</button>
-<script src="lunar.js?v=2026-12-27b"></script>
-<script src="core.js?v=2026-12-27b"></script>
-<script src="reading.js?v=2026-12-27b"></script>
+<script src="lunar.js?v=2026-12-27c"></script>
+<script src="core.js?v=2026-12-27c"></script>
+<script src="reading.js?v=2026-12-27c"></script>
 <script>
 {
 const $=id=>document.getElementById(id), C=window.SajuCore, WD='일월화수목금토';
@@ -283,7 +284,13 @@ const chunk=t=>{const ss=String(t).trim().split(/(?<=[다요]\.)\s+/),out=[];let
 const tlH=tl=>`<div class="tl" role="img" aria-label="0~100세 대운 흐름">${tl.map(x=>`<div class="tb ${x.c}${x.cur?' cur':''}${x.peak?' pk':''}" style="flex:${x.to-x.from+1}" title="${x.from}~${x.to}세 ${x.gz}">${x.cur?'<i class="now">지금</i>':''}${x.peak?'<i class="star">★</i>':''}${x.pre?'':`<b class="hz">${x.gz}</b>`}${x.gs?`<em class="gs">${x.gs}</em>`:''}<span>${x.from}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g2"></i>길</span><span><i class="sw g1"></i>소길</span><span><i class="sw n"></i>평</span><span><i class="sw b1"></i>소흉</span><span><i class="sw b2"></i>흉</span><span>★ 전성기</span><span>빗금은 대운 전, 숫자는 시작 나이</span></p>`;
 const yrH=ys=>`<div class="yr">${ys.map(x=>`<div class="yb ${x.c}" title="${x.y}년 ${x.gz}"><b><span class="yl">${String(x.y).slice(0,2)}</span>${String(x.y).slice(2)}</b><span class="hz">${x.gz}</span></div>`).join('')}</div><p class="tll"><span><i class="sw g"></i>함께 좋은 해</span><span><i class="sw m"></i>한쪽이 끌어 주는 해</span><span><i class="sw n"></i>무난</span><span><i class="sw b"></i>함께 쉬어 갈 해</span></p>`;
 const glH=(t,arr)=>`<div class="glance"><h5>${t}</h5><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
-const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.tbl?`<table class="ptab bgt"><tr>${x.tbl.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.tbl.r.map(r=>`<tr>${r.map((v,i)=>i?`<td class="${/희용|길/.test(v)?'tg':/기신|구신/.test(v)?'tb':''}">${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')}</tr>`).join('')}</table>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`).join('')}</div>`:''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
+const advH=L=>(L||[]).map(q=>`<span class="adv ${q.c}"><i>${esc(q.k)}</i>${esc(q.t)}</span>`).join('');
+// 원국 분석의 대운별 방편. 지난 대운은 접고, 지금과 앞으로의 대운은 펼쳐 둡니다(분야별은 지금 대운만 펼침)
+const daesH=L=>`<div class="dg">${L.map(x=>`<details class="dgc ${x.g[1]}"${x.past?'':' open'}><summary><b>${x.h} <span class="hz">${x.gz}</span></b> <span class="tag ${x.g[1]}">${x.g[0]}</span>${x.cur?' <span class="tag n">지금</span>':''}<small>${esc(x.sum)}</small></summary>
+ ${chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}${advH(x.adv)}
+ ${x.up||x.dn?`<table class="ptab dgy">${x.up?`<tr><th>힘을 낼 해</th><td>${esc(x.up)}</td></tr>`:''}${x.dn?`<tr><th>몸을 낮출 해</th><td>${esc(x.dn)}</td></tr>`:''}</table>`:''}
+ ${x.fields.length?`<details class="dgf"${x.cur?' open':''}><summary>분야별 방편</summary><table class="ptab">${x.fields.map(f=>`<tr><th>${esc(f.h)}</th><td><span class="tag ${f.g[1]}">${f.g[0]}</span> ${esc(f.t)}</td></tr>`).join('')}</table></details>`:''}</details>`).join('')}</div>`;
+const storyH=arr=>`<div class="story">${arr.map(x=>`<section><h5>${esc(x.h)}</h5>${x.tl?tlH(x.tl):''}${x.years?yrH(x.years):''}${x.lead?`<p>${esc(x.lead)}</p>`:''}${x.tbl?`<table class="ptab bgt"><tr>${x.tbl.h.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${x.tbl.r.map(r=>`<tr>${r.map((v,i)=>i?`<td class="${/희용|길/.test(v)?'tg':/기신|구신/.test(v)?'tb':''}">${esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')}</tr>`).join('')}</table>`:''}${x.stages?`<div class="stg">${x.stages.map(g=>`<div><h6>${esc(g.h)}</h6>${chunk(g.t).map(p=>`<p>${esc(p)}</p>`).join('')}${advH(g.adv)}</div>`).join('')}</div>`:''}${x.daes?daesH(x.daes):''}${x.list?`<ul class="dl">${x.list.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:chunk(x.t).map(p=>`<p>${esc(p)}</p>`).join('')}</section>`).join('')}</div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RELN={self:'본인',spouse:'배우자·연인',child:'자녀',parent:'부모',sib:'형제자매',kin:'친척',friend:'친구',work:'동료',etc:'기타'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
