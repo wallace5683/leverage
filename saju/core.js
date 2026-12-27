@@ -124,6 +124,7 @@
       var n = ymdNum(y, m, d), dy = null;
       for (var i = 0; i < c.daYun.length; i++) if (n >= ymdNum(c.daYun[i].y, c.daYun[i].m, c.daYun[i].d)) dy = c.daYun[i];
       o.dae = dy ? dy.p : null;
+      o.il.un = [{ k: '세운', g: o.se.g, z: o.se.z }, { k: '월운', g: o.wol.g, z: o.wol.z }]; // 일진은 그해 세운·그달 월운과 함께 봅니다(reading.js unAdj)
       o.rel = relations(o.il, c);
     }
     return o;
