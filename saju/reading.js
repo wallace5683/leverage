@@ -1862,7 +1862,7 @@
     ins('연애와 결혼', { h: '대운으로 본 10년씩', list: daeT, t: '' });
     var gyS = gyeokStory(a, c); if (gyS) ins('십성의 짜임', gyS);
     // 인생의 흐름: 0~100세 대운 타임라인과 시기별 풀이
-    var flowC = function (v) { return v > 0.15 ? 'g' : v < -0.15 ? 'b' : 'n'; };
+    var flowC = function (v) { return v >= 0.12 ? 'g' : v <= -0.12 ? 'b' : 'n'; }; // grade()의 길·평·흉 경계와 같게
     var tl = (c.daYun || []).map(function (x) { return { from: x.y - byear, gz: x.p.gz, p: x.p, v: pvU(x.p) }; }).filter(function (x) { return x.from < 100 && x.from + 10 > 0; });
     tl.forEach(function (x, i) { x.to = Math.min(99, (tl[i + 1] ? tl[i + 1].from : x.from + 10) - 1); x.c = flowC(x.v); x.cur = x.gz === curD; });
     var pk = tl.filter(function (x) { return x.from >= 10 && x.from < 80 && x.v > 0.05; }).sort(function (x, y) { return y.v - x.v; })[0];
@@ -1871,7 +1871,7 @@
     var POS = [['년지', c.year, '집안과 바깥 관계'], ['월지', c.month, '직장과 부모'], ['일지', c.day, '나 자신과 배우자'], ['시지', c.time, '자녀와 일의 결실']].filter(function (x) { return x[1]; });
     var whyD = function (x) {
       var r = [], sg = groupOf(x.p.tg), sr = a.role[sg];
-      r.push(el(x.p.g) === yE ? '천간에 열쇠인 ' + EH[yE] + '(' + E_KO[yE] + ') 기운이 직접 들어오고' : sr > 0 ? '천간 ' + x.gz[0] + pp(GK[x.p.g], '이', '가') + ' 나를 돕는 ' + G_EASY[sg] + '의 기운이고' : sr < 0 ? '천간 ' + x.gz[0] + pp(GK[x.p.g], '은', '는') + ' 원국과 결이 달라 한 번 더 살펴 쓸 ' + G_EASY[sg] + '의 기운이고' : '천간 ' + x.gz[0] + pp(GK[x.p.g], '은', '는') + ' 중간 성격의 ' + G_EASY[sg] + ' 기운이고');
+      r.push(el(x.p.g) === yE ? '천간에 열쇠인 ' + EH[yE] + '(' + E_KO[yE] + ') 기운이 직접 들어오고' : sr > 0 ? '천간 ' + x.gz[0] + pp(GK[x.p.g], '이', '가') + ' 나를 돕는 ' + G_EASY[sg] + '의 기운이고' : sr < 0 ? '천간 ' + x.gz[0] + pp(GK[x.p.g], '은', '는') + ' 원국과 결이 달라 한 번 더 살펴 쓸 ' + G_EASY[sg] + '의 기운이고' : '천간 ' + x.gz[0] + pp(GK[x.p.g], '은', '는') + ' 좋고 나쁨이 크지 않은 ' + G_EASY[sg] + '의 기운이고');
       var z = x.p.z, zk = '자축인묘진사오미신유술해'[z], rel = null;
       POS.forEach(function (q) { if (rel) return; var nz = q[1].z; if (Math.abs(nz - z) === 6) rel = ['충', q]; else if ((nz + z) % 12 === 1) rel = ['합', q]; });
       var brk = a.rel.formed.filter(function (f) { return f.m.some(function (m) { return Math.abs(m - z) === 6; }) && a.role[grp(dg, f.e)] < 0; })[0];
@@ -1881,21 +1881,29 @@
       else r.push('지지 ' + x.gz[1] + pp(zk, '은', '는') + ' ' + (zval(a, x.p) > 0.15 ? '계절의 균형을 맞춰 주는 글자입니다' : zval(a, x.p) < -0.15 ? '원국의 치우침을 조금 더 키우는 글자입니다' : '원국과 크게 얽히지 않는 글자입니다'));
       return r.join(', ') + '.';
     };
-    var STG5 = [['초년', 0, 19, ['공부와 재능을 마음껏 넓히기 좋습니다', '기초 체력과 공부 습관을 차분히 다지는 때로 쓰면 좋습니다']], ['청년', 20, 34, ['도전과 경험을 넓혀 자리를 잡기 좋습니다', '실력과 자격을 쌓아 두면 다음 시기에 크게 쓰입니다']], ['중년', 35, 49, ['일과 재물을 크게 키우기 좋습니다', '지출을 다듬고 건강과 가정을 먼저 돌보면 좋습니다']], ['장년', 50, 64, ['쌓아 온 것을 거두고 이름을 남기기 좋습니다', '자산을 지키고 몸을 아끼며 다음을 준비하면 좋습니다']], ['노년', 65, 99, ['배운 것을 나누고 여유를 누리기 좋습니다', '건강 습관과 가까운 관계를 지키는 데 마음을 쓰면 좋습니다']]];
+    // 시기별 풀이: 대운이 바뀌는 나이를 경계로, 길·평·흉이 같은 이웃 대운끼리 묶습니다. ADV는 묶음의 가운데 나이에 맞춘 조언(그 나이까지, [좋을 때, 아닐 때])
+    var ADV = [[19, ['공부와 재능을 마음껏 넓히기 좋습니다', '기초 체력과 공부 습관을 차분히 다지는 때로 쓰면 좋습니다']], [34, ['도전과 경험을 넓혀 자리를 잡기 좋습니다', '실력과 자격을 쌓아 두면 다음 시기에 크게 쓰입니다']], [49, ['일과 재물을 크게 키우기 좋습니다', '지출을 다듬고 건강과 가정을 먼저 돌보면 좋습니다']], [64, ['쌓아 온 것을 거두고 이름을 남기기 좋습니다', '자산을 지키고 몸을 아끼며 다음을 준비하면 좋습니다']], [99, ['배운 것을 나누고 여유를 누리기 좋습니다', '건강 습관과 가까운 관계를 지키는 데 마음을 쓰면 좋습니다']]];
     var FLW = { g: '순풍이 부는 흐름', n: '큰 기복 없이 이어지는 흐름', b: '내실을 다지는 흐름' };
-    var stages = STG5.map(function (sg) {
-      var mem = tl.filter(function (x) { return !x.pre && x.from <= sg[2] && x.to >= sg[1]; });
-      if (!mem.length) return { h: sg[0] + ' · ' + sg[1] + '~' + sg[2] + '세', t: '아직 대운이 들기 전으로, 태어난 달(월주 ' + c.month.gz + ')의 기운 속에서 자라는 시기입니다. ' + sg[3][1] + '.' };
-      var w = 0, sv = 0; mem.forEach(function (x) { var yrs = Math.min(x.to, sg[2]) - Math.max(x.from, sg[1]) + 1; w += yrs; sv += yrs * x.v; });
-      var av = sv / w, fc = flowC(av), mixed = mem.some(function (x) { return x.c === 'g'; }) && mem.some(function (x) { return x.c === 'b'; });
+    var spans = [], lastAdv = '';
+    tl.forEach(function (x) { var q = spans[spans.length - 1]; if (q && q[0].c === x.c) q.push(x); else spans.push([x]); });
+    // 한 흐름이 40년 이상 이어지면 대운 셋(30년) 이하로 고르게 나눕니다
+    spans = spans.reduce(function (o, q) { for (var n = Math.ceil(q.length / 3), i = 0; n > 0; n--) { var k = Math.ceil((q.length - i) / n); o.push(q.slice(i, i + k)); i += k; } return o; }, []);
+    var stages = spans.map(function (mem) {
+      var from = mem[0].from, to = mem[mem.length - 1].to, h = from + (to > from ? '~' + to : '') + '세 · ';
+      var adv = ADV.filter(function (s) { return (from + to) / 2 <= s[0] + 0.5; })[0][1];
+      if (mem[0].pre) { lastAdv = adv[1]; return { h: h + '대운 전', t: '아직 대운이 들기 전으로, 태어난 달(월주 ' + c.month.gz + ')의 기운 속에서 자라는 시기입니다. ' + adv[1] + '.' }; }
+      var w = 0, sv = 0; mem.forEach(function (x) { var yrs = x.to - x.from + 1; w += yrs; sv += yrs * x.v; });
       var key = mem.slice().sort(function (x, y) { return Math.abs(y.v) - Math.abs(x.v); })[0];
-      var gs3 = [], gg = []; mem.forEach(function (x) { [groupOf(x.p.tg), groupOf(x.p.tz)].forEach(function (g) { if (gg.indexOf(g) < 0) gg.push(g); }); });
-      var t = mem.map(function (x) { return x.gz; }).join('·') + ' 대운이 이어지는 시기로, ' + (mixed ? '앞뒤의 결이 달라지는 흐름' : FLW[fc]) + '입니다. 주로 ' + gg.slice(0, 2).map(function (g) { return G_EASY[g]; }).join('과 ') + '의 일이 중심이 됩니다. ';
-      t += key.gz + ' 대운을 보면 ' + whyD(key) + ' ';
-      t += (av > 0.05 ? sg[3][0] : sg[3][1]) + '.';
-      if (mem.some(function (x) { return x.peak; })) t += ' 이 사주의 전성기가 이 시기에 들어 있습니다.';
-      if (thisY - byear >= sg[1] && thisY - byear <= sg[2]) t += ' 지금 이 시기를 지나고 있습니다.';
-      return { h: sg[0] + ' · ' + sg[1] + '~' + sg[2] + '세', t: t };
+      var gg = []; mem.forEach(function (x) { [groupOf(x.p.tg), groupOf(x.p.tz)].forEach(function (g) { if (gg.indexOf(g) < 0) gg.push(g); }); });
+      var names = mem.map(function (x) { return x.gz; }).join('·') + ' 대운';
+      var t = names + (mem.length > 1 ? '이 이어지는 시기로, ' : '이 드는 시기로, ') + FLW[mem[0].c] + '입니다. 주로 ' + G_EASY[gg[0]] + (gg[1] != null ? pp(G_EASY[gg[0]], '과', '와') + ' ' + G_EASY[gg[1]] : '') + '의 일이 중심이 됩니다. ';
+      t += (mem.length > 1 ? '그중 ' + key.gz + ' 대운을 보면 ' : '') + whyD(key);
+      var ad = sv / w > 0.05 ? adv[0] : adv[1];
+      if (ad !== lastAdv) t += ' ' + ad + '.';
+      lastAdv = ad;
+      if (pk && mem.indexOf(pk) >= 0) t += ' 이 사주의 전성기인 ' + pk.gz + ' 대운(' + pk.from + '~' + pk.to + '세)이 이 시기에 들어 있습니다.';
+      if (mem.some(function (x) { return x.cur; })) t += ' 지금 이 시기를 지나고 있습니다.';
+      return { h: h + names, t: t };
     });
     var turns = [];
     for (var ti = 1; ti < tl.length; ti++) { var A0 = tl[ti - 1], B0 = tl[ti]; if (A0.pre || B0.from >= 95) continue; if (Math.abs(B0.v - A0.v) > 0.35 && A0.c !== B0.c) turns.push({ age: B0.from, up: B0.v > A0.v, a: A0.gz, b: B0.gz, d: Math.abs(B0.v - A0.v) }); }
